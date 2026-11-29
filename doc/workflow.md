@@ -35,3 +35,4 @@
 - Agent
   - pi
   - oh-my-pi
+  - opencode-rune(rust重写过的opencode)
