@@ -1,10 +1,10 @@
 # 我的Terminal工作流
 
-**终端**: 使用的是*Konsole*
-**配色方案**: 整体使用Catppuccin Mocha紫色调
+**终端**: 使用的是*Konsole*, Kitty.
+**配色方案**: 整体使用Catppuccin Mocha紫色调(我的最爱)
 **鼠标主题**: Cartoonish-Bold
 **字体**: Maple Mono NF CN
-**Shell**: Fish
+**Shell**: Fish, bash
 
 - 工具:
   - yazi: 文件管理器
@@ -14,9 +14,10 @@
   - herdr: AI时代的tmux(TUI)
     - herdr-sidebar(侧边栏)
     - herdr.auto-title(自动标题)
-  - tuios: 终端里面的窗口平铺器
+  - tuios: 终端里面的窗口平铺器, 目前已经基本代替了herdr
   - atuin: 历史管理器
   - fzf/tv(television)
+  - obsidian(写笔记)
   
 - 玩具:
   - metrocity(屏保) **cargo install metrocity**
