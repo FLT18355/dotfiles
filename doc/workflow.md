@@ -43,3 +43,4 @@
   - caveman: 节省token, 让AI说话像原始人一样, 可以装在pi, oh-my-pi作为插件
   - ponytail: 让你的AI变懒, 同样可以作为插件
   - taste-skill: 那你的AI做的前端效果更棒
+  - impeccable: 去除AI做的前端的AI味
