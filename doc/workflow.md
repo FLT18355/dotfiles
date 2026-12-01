@@ -18,6 +18,7 @@
   - atuin: 历史管理器
   - fzf/tv(television)
   - obsidian(写笔记)
+  - lazygit: git工具, 方便提交, 推送等一系列功能
   
 - 玩具:
   - metrocity(屏保) **cargo install metrocity**
@@ -37,3 +38,8 @@
   - pi
   - oh-my-pi
   - opencode-rune(rust重写过的opencode)
+
+- Skills
+  - caveman: 节省token, 让AI说话像原始人一样, 可以装在pi, oh-my-pi作为插件
+  - ponytail: 让你的AI变懒, 同样可以作为插件
+  - taste-skill: 那你的AI做的前端效果更棒
