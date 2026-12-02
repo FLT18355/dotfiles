@@ -14,7 +14,7 @@
   - herdr: AI时代的tmux(TUI)
     - herdr-sidebar(侧边栏)
     - herdr.auto-title(自动标题)
-  - tuios: 终端里面的窗口平铺器, 目前已经基本代替了herdr
+  - tuios(https://github.com/Gaurav-Gosain/tuios): 终端里面的窗口平铺器, 目前已经基本代替了herdr
   - atuin: 历史管理器
   - fzf/tv(television)
   - obsidian(写笔记)
@@ -32,15 +32,15 @@
 
 - 代码编辑器
   - neovim(lazyvim) 已放弃
-  - fresh(比neovim更快, 更好)
+  - fresh(https://github.com/sinelaw/fresh): 比neovim更快, 更好
 
 - Agent
   - pi
-  - oh-my-pi
+  - oh-my-pi(https://github.com/can1357/oh-my-pi)
   - opencode-rune(rust重写过的opencode)
 
 - Skills
-  - caveman: 节省token, 让AI说话像原始人一样, 可以装在pi, oh-my-pi作为插件
-  - ponytail: 让你的AI变懒, 同样可以作为插件
-  - taste-skill: 那你的AI做的前端效果更棒
-  - impeccable: 去除AI做的前端的AI味
+  - caveman(https://github.com/JuliusBrussee/caveman): 节省token, 让AI说话像原始人一样, 可以装在pi, oh-my-pi作为插件
+  - ponytail(https://github.com/DietrichGebert/ponytail): 让你的AI变懒, 同样可以作为插件
+  - taste-skill(https://github.com/Leonxlnx/taste-skill): 那你的AI做的前端效果更棒
+  - impeccable(https://github.com/pbakaus/impeccable): 去除AI做的前端的AI味
