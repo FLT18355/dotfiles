@@ -1,0 +1,165 @@
+/* ============================================================
+   BewlyCat × Catppuccin Mocha (Mauve) — 自定义CSS
+   模式：暗色
+   ============================================================ */
+
+/* ---------- 1. 设计令牌：Mocha 色阶映射 ---------- */
+:root.dark,
+:host(.dark) {
+  /* 主题色 */
+  --bew-theme-color: #cba6f7;
+  --bew-theme-color-hover: #dbb8fb;
+  --bew-theme-color-active: #b794e0;
+
+  /* 背景层级：Crust → Mantle → Base → Surface0 */
+  --bew-bg: #11111b;
+  --bew-homepage-bg: #11111b;
+  --bew-content: #1e1e2e;
+  --bew-content-solid: #1e1e2e;
+  --bew-content-alt: #181825;
+  --bew-content-alt-solid: #181825;
+  --bew-elevated: #313244;
+  --bew-elevated-solid: #313244;
+
+  /* 填充色 */
+  --bew-fill-1: #313244;
+  --bew-fill-2: #45475a;
+  --bew-fill-3: #585b70;
+
+  /* 文字色阶 */
+  --bew-text-1: #cdd6f4;
+  --bew-text-2: #bac2de;
+  --bew-text-3: #a6adc8;
+  --bew-text-4: #7f849c;
+
+  /* 边框 / 分割线 */
+  --bew-border-color: #45475a;
+  --bew-divider-color: #313244;
+
+  /* 控制类令牌（按钮、输入框等） */
+  --bew-control-bg: #313244;
+  --bew-control-border: #45475a;
+  --bew-control-hover-bg: #45475a;
+
+  /* 灰度色阶（部分原生组件直接使用） */
+  --Ga0: #11111b;
+  --Ga0_s: #181825;
+  --Ga1: #1e1e2e;
+  --Ga1_s: #313244;
+  --Ga2: #45475a;
+  --Ga3: #585b70;
+}
+
+/* ---------- 2. 基础交互与选中 ---------- */
+:root.dark ::selection {
+  background: #cba6f7 !important;
+  color: #11111b !important;
+}
+
+:root.dark a:hover {
+  color: #cba6f7 !important;
+}
+
+/* 分段控件激活项 */
+:root.dark .bew-segment-control__item[data-active="true"] {
+  color: #cba6f7 !important;
+  background: #313244 !important;
+}
+
+/* ---------- 3. 视频卡片：加大信息条黑边（Issue #376 官方建议方案） ---------- */
+/* BewlyCat 默认黑边较窄，纯白封面下文字会看不清，加大上 padding 并加深渐变 */
+:root.dark .bili-video-card__info--bottom,
+:root.dark .bili-video-card__stats {
+  background: linear-gradient(
+    to top,
+    rgba(17, 17, 27, 0.95) 0%,
+    rgba(17, 17, 27, 0.7) 50%,
+    transparent 100%
+  ) !important;
+  padding-top: 32px !important;
+}
+
+/* ---------- 4. 投票选项 / 原生交互组件：修复“黑字残留” ---------- */
+/* 部分 B 站原生组件写死了 color，不跟随令牌，需要强制覆盖 */
+:root.dark .bili-vote-option,
+:root.dark [class*="vote-option"],
+:root.dark .note-editor__public-btn {
+  color: var(--bew-text-1) !important;
+  background-color: var(--bew-fill-1) !important;
+  border-color: var(--bew-border-color) !important;
+}
+
+/* 单选/复选框统一主题色 */
+:root.dark input[type="checkbox"]:checked,
+:root.dark input[type="radio"]:checked {
+  accent-color: #cba6f7 !important;
+}
+
+/* ---------- 5. 弹窗 / 下拉 / 右键菜单：分层清晰 ---------- */
+:root.dark .bew-popover,
+:root.dark .bew-dropdown,
+:root.dark .bew-context-menu,
+:root.dark [role="menu"] {
+  background: #181825 !important;
+  border: 1px solid #313244 !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55) !important;
+}
+
+:root.dark [role="menuitem"]:hover,
+:root.dark .bew-dropdown-item:hover {
+  background: #313244 !important;
+  color: #cba6f7 !important;
+}
+
+/* ---------- 6. 输入框 / 搜索框 / 文本域 ---------- */
+:root.dark input:not([type="checkbox"]):not([type="radio"]),
+:root.dark textarea,
+:root.dark select {
+  background: #313244 !important;
+  border-color: #45475a !important;
+  color: #cdd6f4 !important;
+}
+
+:root.dark input:focus,
+:root.dark textarea:focus,
+:root.dark select:focus {
+  border-color: #cba6f7 !important;
+  outline: none !important;
+}
+
+/* ---------- 7. 播放器 ---------- */
+:root.dark .bpx-player-progress-schedule-current,
+:root.dark .bpx-player-volume-schedule-current {
+  background: #cba6f7 !important;
+}
+
+:root.dark .bpx-player-progress-schedule-btn,
+:root.dark .bpx-player-volume-schedule-btn {
+  background: #cba6f7 !important;
+  border-color: #cba6f7 !important;
+}
+
+/* ---------- 8. 滚动条 ---------- */
+:root.dark ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+:root.dark ::-webkit-scrollbar-track {
+  background: #181825;
+}
+:root.dark ::-webkit-scrollbar-thumb {
+  background: #45475a;
+  border-radius: 4px;
+}
+:root.dark ::-webkit-scrollbar-thumb:hover {
+  background: #585b70;
+}
+
+/* ---------- 9. 动态卡片兜底 ---------- */
+:root.dark .bili-dyn-list__item {
+  background: #1e1e2e !important;
+  border-color: #313244 !important;
+}
+:root.dark .bili-dyn-list__item:hover {
+  border-color: #45475a !important;
+}
