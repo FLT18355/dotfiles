@@ -1,0 +1,25 @@
+#!/usr/bin/env python3
+"""󰜹 replace - 喵呜！用一个地方的文件替换另一个地方的文件
+用法: replace <替换文件> <被替换文件>
+"""
+import shutil, sys
+from pathlib import Path
+
+def main() -> int:
+    if len(sys.argv) != 3:
+        print(f"󰜹 用法: {Path(sys.argv[0]).name} <替换文件> <被替换文件>", file=sys.stderr)
+        return 2
+    src, dst = Path(sys.argv[1]), Path(sys.argv[2])
+    if not src.is_file():
+        print(f"󰜹 错误: 替换文件不存在或不是文件: {src}", file=sys.stderr)
+        return 1
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    if dst.is_dir():
+        print(f"󰜹 错误: 被替换目标是目录: {dst}", file=sys.stderr)
+        return 1
+    shutil.copyfile(src, dst)
+    print(f"󰜹 喵呜！已替换: {src} → {dst}")
+    return 0
+
+if __name__ == "__main__":
+    sys.exit(main())
