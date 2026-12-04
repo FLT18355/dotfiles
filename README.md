@@ -4,6 +4,8 @@
 
 **我在 Arch 上喵呜**
 
+> 注意: 本项目需要Python喵 (mod/)
+
 <img src="./assets/1544x1544_circle.png" width="180" style="border-radius: 50%;" alt="Logo">
 
 **一个充满Catppuccin的世界**<br>
