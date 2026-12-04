@@ -16,7 +16,7 @@
     - herdr.auto-title(自动标题)
   - tuios(https://github.com/Gaurav-Gosain/tuios): 终端里面的窗口平铺器, 目前已经基本代替了herdr
   - atuin: 历史管理器
-  - fzf/tv(television)
+  - fzf(不再使用tv)
   - obsidian(写笔记)
   - lazygit: git工具, 方便提交, 推送等一系列功能
   
