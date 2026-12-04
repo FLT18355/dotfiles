@@ -1,0 +1,296 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+x.py - 快速解压常见压缩包（调用系统 7z / unzip / unrar / tar）
+用法: x <压缩包路径> [密码]
+"""
+
+import argparse
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+# ---------- Nerd Font 图标 ----------
+ICON_ARCHIVE = "󰉋"
+ICON_OK = "󰄬"
+ICON_FAIL = "󰅚"
+ICON_LOCK = "󰌾"
+ICON_INFO = "󰋼"
+ICON_TOOL = "󰒓"
+
+
+def meow(msg: str, icon: str = ICON_INFO) -> None:
+    print(f"  {icon}  {msg} 喵~")
+
+
+def meow_error(msg: str) -> None:
+    print(f"  {ICON_FAIL}  {msg} 喵呜……", file=sys.stderr)
+
+
+def find_tool(*names: str) -> str | None:
+    """返回第一个在 PATH 中找到的工具路径，找不到返回 None。"""
+    for name in names:
+        path = shutil.which(name)
+        if path:
+            return path
+    return None
+
+
+def find_7z() -> str | None:
+    """7z 在不同发行版里有多个名字：7z / 7zz / 7za。"""
+    return find_tool("7z", "7zz", "7za")
+
+
+# ---------- 格式探测 ----------
+def detect_format(path: Path) -> str:
+    name = path.name.lower()
+    if name.endswith((".tar.gz", ".tgz")):
+        return "tar.gz"
+    if name.endswith((".tar.bz2", ".tbz2", ".tbz")):
+        return "tar.bz2"
+    if name.endswith((".tar.xz", ".txz")):
+        return "tar.xz"
+    if name.endswith(".tar"):
+        return "tar"
+    if name.endswith(".zip"):
+        return "zip"
+    if name.endswith(".7z"):
+        return "7z"
+    if name.endswith(".rar"):
+        return "rar"
+    if name.endswith(".gz"):
+        return "gz"
+    if name.endswith(".bz2"):
+        return "bz2"
+    if name.endswith(".xz"):
+        return "xz"
+    return "unknown"
+
+
+# ---------- 命令执行辅助 ----------
+def run(cmd: list[str]) -> subprocess.CompletedProcess:
+    """执行命令。stdin 设为 DEVNULL，避免工具在缺少密码时交互式卡住。"""
+    return subprocess.run(
+        cmd,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+
+
+def tail(text: str, n: int = 3) -> str:
+    """取输出末尾 n 行，用于错误信息。"""
+    lines = [ln for ln in text.strip().splitlines() if ln.strip()]
+    return " | ".join(lines[-n:]) if lines else ""
+
+
+def looks_like_password_error(text: str) -> bool:
+    """根据工具输出粗略判断是否是密码问题。"""
+    low = text.lower()
+    return any(k in low for k in (
+        "wrong password",
+        "password",
+        "encrypted",
+        "incorrect",
+        "bad password",
+    ))
+
+
+# ---------- 各工具的解压实现 ----------
+def extract_with_7z(tool: str, path: Path, dest: Path, password: str | None) -> None:
+    """7z 最通用，能处理 tar / zip / 7z / rar 等，密码支持也最全。"""
+    cmd = [tool, "x", str(path), f"-o{dest}", "-y"]
+    if password:
+        cmd.append(f"-p{password}")
+    r = run(cmd)
+
+    out = (r.stderr or "") + "\n" + (r.stdout or "")
+    if r.returncode >= 2:
+        if looks_like_password_error(out):
+            raise RuntimeError("密码错误或压缩包已加密，请通过第二个参数传入密码")
+        raise RuntimeError(f"7z 解压失败: {tail(out)}")
+    if r.returncode == 1:
+        meow(f"7z 有警告: {tail(out)}", ICON_INFO)
+
+
+def extract_with_tar(tool: str, path: Path, dest: Path, password: str | None) -> None:
+    """系统 tar 解压 tar 系列。tar 本身不支持密码。"""
+    if password:
+        meow("tar 格式本身不支持密码，已忽略密码", ICON_LOCK)
+    cmd = [tool, "-xf", str(path), "-C", str(dest)]
+    r = run(cmd)
+    if r.returncode != 0:
+        raise RuntimeError(f"tar 解压失败: {tail(r.stderr)}")
+
+
+def extract_with_unzip(tool: str, path: Path, dest: Path, password: str | None) -> None:
+    """unzip 解压 zip。注意 unzip 只支持传统 ZipCrypto，不支持 AES 加密。"""
+    cmd = [tool, "-o", str(path), "-d", str(dest)]
+    if password:
+        cmd.extend(["-P", password])
+    r = run(cmd)
+    if r.returncode != 0:
+        out = (r.stderr or "") + "\n" + (r.stdout or "")
+        low = out.lower()
+        if "unsupported compression method" in low or "aes" in low:
+            raise RuntimeError("该 zip 使用了 AES 加密，unzip 不支持，请安装 7z")
+        if looks_like_password_error(out):
+            raise RuntimeError("zip 密码错误或压缩包已加密")
+        raise RuntimeError(f"unzip 解压失败: {tail(out)}")
+
+
+def extract_with_unrar(tool: str, path: Path, dest: Path, password: str | None) -> None:
+    """unrar 解压 rar。"""
+    cmd = [tool, "x", "-o+", str(path), str(dest) + "/"]
+    if password:
+        cmd.append(f"-p{password}")
+    r = run(cmd)
+    if r.returncode != 0:
+        out = (r.stderr or "") + "\n" + (r.stdout or "")
+        if looks_like_password_error(out):
+            raise RuntimeError("rar 密码错误或压缩包已加密")
+        raise RuntimeError(f"unrar 解压失败: {tail(out)}")
+
+
+def extract_with_unar(tool: str, path: Path, dest: Path, password: str | None) -> None:
+    """unar 是另一个 rar 解压工具，命令风格和 unrar 不同。"""
+    cmd = [tool, "-o", str(dest), "-f"]
+    if password:
+        cmd.extend(["-p", password])
+    cmd.append(str(path))
+    r = run(cmd)
+    if r.returncode != 0:
+        raise RuntimeError(f"unar 解压失败: {tail(r.stderr)}")
+
+
+# 单文件压缩（gz / bz2 / xz）对应的系统工具
+SINGLE_TOOLS = {"gz": "gzip", "bz2": "bzip2", "xz": "xz"}
+
+
+def extract_single(tool: str, path: Path, dest: Path, fmt: str) -> None:
+    """解压单文件压缩到 dest 目录，输出文件名为去掉后缀后的名字。"""
+    out_name = path.name
+    for ext in (".gz", ".bz2", ".xz"):
+        if out_name.lower().endswith(ext):
+            out_name = out_name[: -len(ext)]
+            break
+    out_path = dest / out_name
+
+    # 用 -dc 解压到 stdout，再写入目标文件，避免依赖当前工作目录
+    cmd = [tool, "-dc", str(path)]
+    try:
+        with open(out_path, "wb") as f:
+            r = subprocess.run(
+                cmd,
+                stdin=subprocess.DEVNULL,
+                stdout=f,
+                stderr=subprocess.PIPE,
+            )
+        if r.returncode != 0:
+            raise RuntimeError(
+                f"{fmt} 解压失败: {tail(r.stderr.decode(errors='replace'))}"
+            )
+    except RuntimeError:
+        raise
+    except Exception as e:
+        raise RuntimeError(f"{fmt} 解压失败: {e}") from e
+
+
+# ---------- 主调度 ----------
+def extract(path: Path, dest: Path, password: str | None) -> None:
+    fmt = detect_format(path)
+    if fmt == "unknown":
+        raise RuntimeError(f"无法识别压缩格式: {path.name}")
+
+    meow(f"检测到格式: {fmt}", ICON_ARCHIVE)
+
+    # 优先使用 7z：支持格式最全，密码支持也最完整（含 AES zip / rar / 7z）
+    seven = find_7z()
+    if seven:
+        meow(f"使用 7z: {seven}", ICON_TOOL)
+        extract_with_7z(seven, path, dest, password)
+        return
+
+    # 没有 7z 时按格式回退到专用工具
+    if fmt.startswith("tar"):
+        tool = shutil.which("tar")
+        if not tool:
+            raise RuntimeError("需要系统 tar 或 7z 才能解压 tar 系列")
+        meow(f"使用 tar: {tool}", ICON_TOOL)
+        extract_with_tar(tool, path, dest, password)
+
+    elif fmt == "zip":
+        tool = shutil.which("unzip")
+        if not tool:
+            raise RuntimeError("需要系统 unzip 或 7z 才能解压 zip")
+        meow(f"使用 unzip: {tool}", ICON_TOOL)
+        extract_with_unzip(tool, path, dest, password)
+
+    elif fmt == "7z":
+        raise RuntimeError("解压 7z 需要系统 7z（p7zip / 7-zip），请先安装")
+
+    elif fmt == "rar":
+        tool = shutil.which("unrar")
+        if tool:
+            meow(f"使用 unrar: {tool}", ICON_TOOL)
+            extract_with_unrar(tool, path, dest, password)
+        elif (tool := shutil.which("unar")):
+            meow(f"使用 unar: {tool}", ICON_TOOL)
+            extract_with_unar(tool, path, dest, password)
+        else:
+            raise RuntimeError("解压 rar 需要 unrar / unar 或 7z，请先安装")
+
+    elif fmt in ("gz", "bz2", "xz"):
+        if password:
+            meow("单文件压缩不支持密码，已忽略", ICON_LOCK)
+        tool = shutil.which(SINGLE_TOOLS[fmt])
+        if not tool:
+            raise RuntimeError(f"需要系统 {SINGLE_TOOLS[fmt]} 或 7z 才能解压 {fmt}")
+        meow(f"使用 {SINGLE_TOOLS[fmt]}: {tool}", ICON_TOOL)
+        extract_single(tool, path, dest, fmt)
+
+    else:
+        raise RuntimeError(f"暂不支持格式: {fmt}")
+
+
+# ---------- CLI ----------
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="喵速解压：调用系统 7z / unzip / unrar / tar 快速解压常见压缩包",
+        add_help=False,
+    )
+    parser.add_argument("archive", help="压缩包路径")
+    parser.add_argument("password", nargs="?", default=None, help="密码（可选）")
+    parser.add_argument(
+        "-o", "--output", default=None,
+        help="解压目标目录（默认当前目录下的同名目录）",
+    )
+    parser.add_argument("-h", "--help", action="help", help="显示帮助")
+    args = parser.parse_args()
+
+    src = Path(args.archive)
+    if not src.exists():
+        meow_error(f"文件不存在: {src}")
+        sys.exit(1)
+
+    dest = Path(args.output) if args.output else Path.cwd() / src.stem
+    dest.mkdir(parents=True, exist_ok=True)
+
+    try:
+        extract(src, dest, args.password)
+        meow(f"解压完成 → {dest}", ICON_OK)
+    except RuntimeError as e:
+        meow_error(str(e))
+        sys.exit(1)
+    except KeyboardInterrupt:
+        meow_error("解压被中断")
+        sys.exit(130)
+    except Exception as e:
+        meow_error(f"未知错误: {e}")
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()
