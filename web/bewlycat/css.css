@@ -1,165 +1,231 @@
 /* ============================================================
-   BewlyCat × Catppuccin Mocha (Mauve) — 自定义CSS
-   模式：暗色
+   BewlyCat × Catppuccin Mocha — 视频页全面深度美化版
    ============================================================ */
 
-/* ---------- 1. 设计令牌：Mocha 色阶映射 ---------- */
-:root.dark,
-:host(.dark) {
-  /* 主题色 */
-  --bew-theme-color: #cba6f7;
+:root.dark, :host(.dark) {
+  /* 核心主题色 */
+  --bew-theme-color: #cba6f7;          /* Mauve */
   --bew-theme-color-hover: #dbb8fb;
-  --bew-theme-color-active: #b794e0;
+  --bew-theme-color-10: rgba(203, 166, 247, 0.1);
+  --bew-theme-color-20: rgba(203, 166, 247, 0.2);
 
-  /* 背景层级：Crust → Mantle → Base → Surface0 */
+  /* 背景与填充 */
   --bew-bg: #11111b;
-  --bew-homepage-bg: #11111b;
   --bew-content: #1e1e2e;
-  --bew-content-solid: #1e1e2e;
   --bew-content-alt: #181825;
-  --bew-content-alt-solid: #181825;
   --bew-elevated: #313244;
-  --bew-elevated-solid: #313244;
-
-  /* 填充色 */
   --bew-fill-1: #313244;
   --bew-fill-2: #45475a;
-  --bew-fill-3: #585b70;
 
-  /* 文字色阶 */
+  /* 文字与边框 */
   --bew-text-1: #cdd6f4;
   --bew-text-2: #bac2de;
   --bew-text-3: #a6adc8;
-  --bew-text-4: #7f849c;
-
-  /* 边框 / 分割线 */
   --bew-border-color: #45475a;
   --bew-divider-color: #313244;
-
-  /* 控制类令牌（按钮、输入框等） */
-  --bew-control-bg: #313244;
-  --bew-control-border: #45475a;
-  --bew-control-hover-bg: #45475a;
-
-  /* 灰度色阶（部分原生组件直接使用） */
-  --Ga0: #11111b;
-  --Ga0_s: #181825;
-  --Ga1: #1e1e2e;
-  --Ga1_s: #313244;
-  --Ga2: #45475a;
-  --Ga3: #585b70;
 }
 
-/* ---------- 2. 基础交互与选中 ---------- */
-:root.dark ::selection {
-  background: #cba6f7 !important;
-  color: #11111b !important;
+/* ===== 1. 视频页：右侧推荐列表 & 原生文字修复 ===== */
+/* BewlyCat 未完全接管原生元素，需直接覆盖 B 站原始类名 */
+:root.dark #reco_list,
+:root.dark .recommend-list-v1,
+:root.dark .rec-list {
+  background-color: transparent !important;
 }
 
-:root.dark a:hover {
-  color: #cba6f7 !important;
+/* 推荐卡片标题与作者名 */
+:root.dark .video-page-card-small .title,
+:root.dark .video-page-card-small .upname,
+:root.dark .rec-list .title {
+  color: var(--bew-text-1) !important;
 }
 
-/* 分段控件激活项 */
-:root.dark .bew-segment-control__item[data-active="true"] {
-  color: #cba6f7 !important;
-  background: #313244 !important;
+/* 推荐卡片悬停变色 */
+:root.dark .video-page-card-small:hover .title,
+:root.dark .rec-list .video-page-card-small:hover .title {
+  color: var(--bew-theme-color) !important;
 }
 
-/* ---------- 3. 视频卡片：加大信息条黑边（Issue #376 官方建议方案） ---------- */
-/* BewlyCat 默认黑边较窄，纯白封面下文字会看不清，加大上 padding 并加深渐变 */
-:root.dark .bili-video-card__info--bottom,
-:root.dark .bili-video-card__stats {
-  background: linear-gradient(
-    to top,
-    rgba(17, 17, 27, 0.95) 0%,
-    rgba(17, 17, 27, 0.7) 50%,
-    transparent 100%
-  ) !important;
-  padding-top: 32px !important;
+/* 播放量 / 弹幕数等次要信息 */
+:root.dark .video-page-card-small .detail,
+:root.dark .rec-list .detail {
+  color: var(--bew-text-3) !important;
 }
 
-/* ---------- 4. 投票选项 / 原生交互组件：修复“黑字残留” ---------- */
-/* 部分 B 站原生组件写死了 color，不跟随令牌，需要强制覆盖 */
+/* 推荐卡片背景与圆角 */
+:root.dark .video-page-card-small .card-box,
+:root.dark .rec-list .card-box {
+  background-color: var(--bew-content) !important;
+  border-radius: 10px !important;
+  transition: background-color 0.2s ease;
+}
+:root.dark .video-page-card-small .card-box:hover {
+  background-color: var(--bew-elevated) !important;
+}
+
+/* ===== 2. 视频页：原生播放器控制栏深度覆盖 ===== */
+/* 控制栏背景（半透明渐变） */
+:root.dark .bpx-player-control-wrap {
+  background: linear-gradient(to top, rgba(17, 17, 27, 0.9) 0%, transparent 100%) !important;
+}
+
+/* 进度条 & 音量条 —— 播放过的部分用 Mauve */
+:root.dark .bpx-player-progress-schedule-current,
+:root.dark .bpx-player-volume-schedule-current {
+  background: var(--bew-theme-color) !important;
+}
+
+/* 进度条 & 音量条 —— 拖动圆点 */
+:root.dark .bpx-player-progress-schedule-btn,
+:root.dark .bpx-player-volume-schedule-btn {
+  background: var(--bew-theme-color) !important;
+  border-color: var(--bew-theme-color) !important;
+  box-shadow: 0 0 6px var(--bew-theme-color-20) !important;
+}
+
+/* 缓冲条颜色（稍暗的紫色） */
+:root.dark .bpx-player-progress-schedule-buffer {
+  background: rgba(203, 166, 247, 0.35) !important;
+}
+
+/* 控制栏按钮（播放、设置、全屏等）悬停变紫 */
+:root.dark .bpx-player-ctrl-btn:hover,
+:root.dark .bpx-player-ctrl-btn:hover .bpx-common-svg-icon {
+  color: var(--bew-theme-color) !important;
+  fill: var(--bew-theme-color) !important;
+}
+
+/* 弹幕输入框 */
+:root.dark .bpx-player-dm-input {
+  background: var(--bew-fill-1) !important;
+  border: 1px solid var(--bew-border-color) !important;
+  color: var(--bew-text-1) !important;
+  border-radius: 6px !important;
+}
+:root.dark .bpx-player-dm-input:focus {
+  border-color: var(--bew-theme-color) !important;
+  outline: none !important;
+}
+
+/* 弹幕发送按钮 */
+:root.dark .bpx-player-dm-btn-send {
+  background: var(--bew-theme-color) !important;
+  color: var(--bew-bg) !important;
+  border-radius: 6px !important;
+}
+
+/* 画质 / 倍速等菜单项悬停 */
+:root.dark .bpx-player-ctrl-setting-menu-item:hover,
+:root.dark .bpx-player-ctrl-playbackrate-menu-item:hover {
+  background: var(--bew-theme-color-10) !important;
+  color: var(--bew-theme-color) !important;
+}
+
+/* ===== 3. 评论区（基础样式 + Shadow DOM 提示） ===== */
+/* 原生评论区外框 */
+:root.dark .reply-box,
+:root.dark .comment-list,
+:root.dark #comment {
+  background: var(--bew-content) !important;
+  border-radius: 12px !important;
+}
+
+/* 评论项分割线 */
+:root.dark .reply-item {
+  border-bottom: 1px solid var(--bew-divider-color) !important;
+}
+
+/* 评论者昵称 */
+:root.dark .reply-item .user-name,
+:root.dark .sub-user-name {
+  color: var(--bew-text-2) !important;
+}
+:root.dark .reply-item .user-name:hover {
+  color: var(--bew-theme-color) !important;
+}
+
+/* 评论正文 */
+:root.dark .reply-content,
+:root.dark .comment-content {
+  color: var(--bew-text-1) !important;
+}
+
+/* 评论操作按钮（回复、点赞等） */
+:root.dark .reply-btn,
+:root.dark .comment-action-btn {
+  color: var(--bew-text-3) !important;
+}
+:root.dark .reply-btn:hover,
+:root.dark .comment-action-btn:hover {
+  color: var(--bew-theme-color) !important;
+}
+
+/* 评论输入框 */
+:root.dark .reply-box .comment-send-box textarea {
+  background: var(--bew-fill-1) !important;
+  color: var(--bew-text-1) !important;
+  border: 1px solid var(--bew-border-color) !important;
+  border-radius: 8px !important;
+}
+:root.dark .reply-box .comment-send-box textarea:focus {
+  border-color: var(--bew-theme-color) !important;
+}
+
+/* 发送按钮 */
+:root.dark .reply-box .comment-send-box .btn-send {
+  background: var(--bew-theme-color) !important;
+  color: var(--bew-bg) !important;
+}
+
+/* ===== 4. 视频页全局兜底（防止残留白底/黑字） ===== */
+:root.dark .video-container-v1,
+:root.dark #mirror-vdcon,
+:root.dark .left-container,
+:root.dark .right-container {
+  background: transparent !important;
+}
+
+/* 视频标题 */
+:root.dark .video-title,
+:root.dark h1.video-title {
+  color: var(--bew-text-1) !important;
+}
+
+/* UP 主名字 */
+:root.dark .up-name,
+:root.dark .username {
+  color: var(--bew-text-2) !important;
+}
+:root.dark .up-name:hover {
+  color: var(--bew-theme-color) !important;
+}
+
+/* 视频信息栏（播放量、日期等） */
+:root.dark .video-info-detail,
+:root.dark .video-info-meta {
+  color: var(--bew-text-3) !important;
+}
+
+/* 投票选项文字强制覆盖（Issue #475 修复） */
 :root.dark .bili-vote-option,
-:root.dark [class*="vote-option"],
-:root.dark .note-editor__public-btn {
+:root.dark [class*="vote-option"] {
   color: var(--bew-text-1) !important;
   background-color: var(--bew-fill-1) !important;
   border-color: var(--bew-border-color) !important;
 }
 
-/* 单选/复选框统一主题色 */
-:root.dark input[type="checkbox"]:checked,
-:root.dark input[type="radio"]:checked {
-  accent-color: #cba6f7 !important;
-}
-
-/* ---------- 5. 弹窗 / 下拉 / 右键菜单：分层清晰 ---------- */
-:root.dark .bew-popover,
-:root.dark .bew-dropdown,
-:root.dark .bew-context-menu,
-:root.dark [role="menu"] {
-  background: #181825 !important;
-  border: 1px solid #313244 !important;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55) !important;
-}
-
-:root.dark [role="menuitem"]:hover,
-:root.dark .bew-dropdown-item:hover {
-  background: #313244 !important;
-  color: #cba6f7 !important;
-}
-
-/* ---------- 6. 输入框 / 搜索框 / 文本域 ---------- */
-:root.dark input:not([type="checkbox"]):not([type="radio"]),
-:root.dark textarea,
-:root.dark select {
-  background: #313244 !important;
-  border-color: #45475a !important;
-  color: #cdd6f4 !important;
-}
-
-:root.dark input:focus,
-:root.dark textarea:focus,
-:root.dark select:focus {
-  border-color: #cba6f7 !important;
-  outline: none !important;
-}
-
-/* ---------- 7. 播放器 ---------- */
-:root.dark .bpx-player-progress-schedule-current,
-:root.dark .bpx-player-volume-schedule-current {
-  background: #cba6f7 !important;
-}
-
-:root.dark .bpx-player-progress-schedule-btn,
-:root.dark .bpx-player-volume-schedule-btn {
-  background: #cba6f7 !important;
-  border-color: #cba6f7 !important;
-}
-
-/* ---------- 8. 滚动条 ---------- */
+/* ===== 5. 滚动条统一 ===== */
 :root.dark ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 :root.dark ::-webkit-scrollbar-track {
-  background: #181825;
+  background: transparent;
 }
 :root.dark ::-webkit-scrollbar-thumb {
-  background: #45475a;
+  background: var(--bew-fill-2);
   border-radius: 4px;
 }
 :root.dark ::-webkit-scrollbar-thumb:hover {
-  background: #585b70;
-}
-
-/* ---------- 9. 动态卡片兜底 ---------- */
-:root.dark .bili-dyn-list__item {
-  background: #1e1e2e !important;
-  border-color: #313244 !important;
-}
-:root.dark .bili-dyn-list__item:hover {
-  border-color: #45475a !important;
+  background: var(--bew-theme-color);
 }
