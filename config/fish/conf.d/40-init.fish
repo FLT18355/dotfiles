@@ -3,7 +3,6 @@
 # ============================================
 
 # 第一步就是启用brew
-# 优化 brew 加载
 if not set -q HOMEBREW_PREFIX
     eval (/home/linuxbrew/.linuxbrew/bin/brew shellenv)
 end
@@ -11,7 +10,7 @@ end
 # 禁用默认欢迎语
 set -g fish_greeting ""
 
-# 仅在交互式 Shell 中加载以下配置，避免影响非交互式脚本执行速度
+# 仅在交互式 Shell 中加载以下配置
 if status is-interactive
 
     # 1. 设置终端主题
@@ -19,30 +18,24 @@ if status is-interactive
 
     # 2. 提示符配置 (Starship)
     starship init fish | source
-    # 瞬态提示符：enable_transience 不是所有 fish 版本都有，没有就跳过
     if type -q enable_transience
         enable_transience
     end
 
-    # 3. 历史记录管理 (Atuin)
-    # 禁用默认快捷键绑定，防止与原生 Fish 历史搜索冲突
-    set -gx ATUIN_NOBIND "true"
-    atuin init fish | source
-    # 自定义 Atuin 呼出快捷键 (Ctrl+R)
-    bind ctrl-r
-     _atuin_search
-    bind -M insert ctrl-r _atuin_search
-    
-    # 4. 模糊搜索与目录跳转
-    fzf --fish | source
+    # 3. 模糊搜索与目录跳转 (注意：fzf 必须放在 Atuin 前面)
+    if type -q fzf
+        fzf --fish | source
+    end
     zoxide init fish | source
 
+    # 4. 历史记录管理 (Atuin)
+    # 禁用 Atuin 自动绑键，防止冲突
+    set -gx ATUIN_NOBIND "true"
+    atuin init fish | source
     
-
-    # 5. 补全系统 (可选)
-    # carapace _carapace | source
-
-    # 6. Vi 模式 (可选)
-    # set -g fish_key_bindings fish_vi_key_bindings
+    # 【核心修复】强行把 fzf 抢走的 Ctrl+R 夺回来交给 Atuin
+    # 在 Fish 中 \cr 代表 Ctrl+R，比直接写 ctrl-r 更可靠
+    bind \cr _atuin_search
+    bind -M insert \cr _atuin_search
 
 end
