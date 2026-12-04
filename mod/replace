@@ -1,24 +1,35 @@
 #!/usr/bin/env python3
-"""󰜹 replace - 喵呜！用一个地方的文件替换另一个地方的文件
-用法: replace <替换文件> <被替换文件>
+"""󰜹 replace - 喵呜！用一个地方的文件或目录替换另一个地方的文件或目录
+用法: replace <替换源> <被替换目标>
 """
 import shutil, sys
 from pathlib import Path
 
 def main() -> int:
     if len(sys.argv) != 3:
-        print(f"󰜹 用法: {Path(sys.argv[0]).name} <替换文件> <被替换文件>", file=sys.stderr)
+        print(f"󰜹 用法: {Path(sys.argv[0]).name} <替换源> <被替换目标>", file=sys.stderr)
         return 2
     src, dst = Path(sys.argv[1]), Path(sys.argv[2])
-    if not src.is_file():
-        print(f"󰜹 错误: 替换文件不存在或不是文件: {src}", file=sys.stderr)
+    if not src.exists():
+        print(f"󰜹 错误: 替换源不存在: {src}", file=sys.stderr)
+        return 1
+    # 防护: 目标在源内部或为源自身 → 会自毁，拒绝
+    if src == dst or dst in src.parents or src in dst.parents:
+        print(f"󰜹 错误: 目标与源存在包含关系，拒绝替换: {dst}", file=sys.stderr)
         return 1
     dst.parent.mkdir(parents=True, exist_ok=True)
-    if dst.is_dir():
-        print(f"󰜹 错误: 被替换目标是目录: {dst}", file=sys.stderr)
-        return 1
-    shutil.copyfile(src, dst)
-    print(f"󰜹 喵呜！已替换: {src} → {dst}")
+    if src.is_dir():
+        if dst.exists():
+            shutil.rmtree(dst)
+        shutil.copytree(src, dst)
+        print(f"󰜹 喵呜！已替换目录: {src} → {dst}")
+    else:
+        if dst.is_dir():
+            print(f"󰜹 错误: 目标是目录但源是文件: {dst}", file=sys.stderr)
+            return 1
+        shutil.copyfile(src, dst)
+        shutil.copystat(src, dst)
+        print(f"󰜹 喵呜！已替换文件: {src} → {dst}")
     return 0
 
 if __name__ == "__main__":
