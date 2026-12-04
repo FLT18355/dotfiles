@@ -2,12 +2,12 @@
 
 # 🚀 FLT18355's Dotfiles
 
-**i use Arch btw.**
+**我在 Arch 上喵呜**
 
 <img src="./assets/1544x1544_circle.png" width="180" style="border-radius: 50%;" alt="Logo">
 
 **一个充满Catppuccin的世界**<br>
-*Built with ❤️ & ☕ on Arch Linux ARM*
+*在 Arch Linux ARM 上用 ❤️ & ☕ 撸出来的喵*
 
 <br>
 
@@ -30,12 +30,12 @@
 
 <img src="./assets/p1.png">
 
-## ✨ 核心特性
+## ✨ 核心喵性
 
-- 🎨 **统一美学**：从终端到窗口管理器，全面应用 Catppuccin 配色。
-- ⚡ **极速启动**：基于 Openbox + 高度精简的配置，低配/移动设备也能起飞。
-- 🐚 **Fish Shell**：提供智能补全、语法高亮与极致的交互体验。
-- 🛠️ **自建工具链**：无缝集成自己编写的 CLI 工具（如 `gitx`），打通 GitHub 工作流。
+- 🎨 **统一美学**：从终端到窗口管理器，全面应用 Catppuccin 配色喵。
+- ⚡ **极速启动**：基于 Openbox + 高度精简的配置，低配/移动设备也能起飞喵。
+- 🐚 **Fish Shell**：提供智能补全、语法高亮与极致的交互体验喵。
+- 🛠️ **自建工具链**：无缝集成自己编写的 CLI 工具（如 `gitx`），打通 GitHub 工作流喵。
 
 ## 📦 安装
 
@@ -50,7 +50,7 @@ cd dotfiles
 映射规则：`config/*` → `~/.config/*`，`.local/*/*` → `~/.local/*/*`。
 脚本（`scripts/`）不会自动安装，按需自行复制或加到 PATH。
 
-当前项目适合直接让AI部署, 可以让AI读doc/
+当前项目适合直接让AI部署, 可以让AI读doc/ 喵
 
 ## 🧹 清理包管理器缓存
 
