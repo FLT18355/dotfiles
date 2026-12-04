@@ -23,20 +23,20 @@ if status is-interactive
     if type -q enable_transience
         enable_transience
     end
-    
+
+    # 3. 历史记录管理 (Atuin)
+    # 禁用默认快捷键绑定，防止与原生 Fish 历史搜索冲突
+    set -gx ATUIN_NOBIND "true"
+    atuin init fish | source
     # 自定义 Atuin 呼出快捷键 (Ctrl+R)
     bind ctrl-r
      _atuin_search
     bind -M insert ctrl-r _atuin_search
-
-    # 3. 模糊搜索与目录跳转
+    
+    # 4. 模糊搜索与目录跳转
     fzf --fish | source
     zoxide init fish | source
 
-    # 4. 历史记录管理 (Atuin)
-    # 禁用默认快捷键绑定，防止与原生 Fish 历史搜索冲突
-    set -gx ATUIN_NOBIND "true"
-    atuin init fish | source
     
 
     # 5. 补全系统 (可选)
