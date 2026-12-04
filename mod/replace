@@ -1,36 +1,318 @@
 #!/usr/bin/env python3
-"""󰜹 replace - 喵呜！用一个地方的文件或目录替换另一个地方的文件或目录
-用法: replace <替换源> <被替换目标>
+"""󰜹 replace - 用一个地方的文件或目录替换另一个地方的文件或目录
+
+用法:
+    replace <替换源> <被替换目标> [选项]
+
+选项:
+    --backup          保留原目标为 <目标>.bak（已存在则自动加序号）
+    --no-preserve     不保留文件属性（权限、时间戳等）
+    -n, --dry-run     只预览，不做任何改动
+    -q, --quiet       安静模式（隐藏过程信息）
+
+示例:
+    replace ./build /opt/app
+    replace new.yml old.yml --backup
+    replace src dst -n
 """
-import shutil, sys
+from __future__ import annotations
+
+import argparse
+import os
+import shutil
+import sys
 from pathlib import Path
 
-def main() -> int:
-    if len(sys.argv) != 3:
-        print(f"󰜹 用法: {Path(sys.argv[0]).name} <替换源> <被替换目标>", file=sys.stderr)
-        return 2
-    src, dst = Path(sys.argv[1]), Path(sys.argv[2])
-    if not src.exists():
-        print(f"󰜹 错误: 替换源不存在: {src}", file=sys.stderr)
-        return 1
-    # 防护: 目标在源内部或为源自身 → 会自毁，拒绝
-    if src == dst or dst in src.parents or src in dst.parents:
-        print(f"󰜹 错误: 目标与源存在包含关系，拒绝替换: {dst}", file=sys.stderr)
-        return 1
+# ---------- 颜色（非 tty 或 NO_COLOR 时自动禁用） ----------
+_USE_COLOR = sys.stdout.isatty() and os.environ.get("NO_COLOR") is None
+
+
+class C:
+    RESET = "\033[0m" if _USE_COLOR else ""
+    BOLD = "\033[1m" if _USE_COLOR else ""
+    DIM = "\033[2m" if _USE_COLOR else ""
+    RED = "\033[31m" if _USE_COLOR else ""
+    GREEN = "\033[32m" if _USE_COLOR else ""
+    YELLOW = "\033[33m" if _USE_COLOR else ""
+    CYAN = "\033[36m" if _USE_COLOR else ""
+
+
+# ---------- Nerd Font 图标 ----------
+ICON_MAIN = "󰜹"
+ICON_OK = "󰄬"
+ICON_ERR = "󰅚"
+ICON_INFO = "󰋼"
+ICON_WARN = "󰀦"
+ICON_BACKUP = "󰆓"
+
+
+# ---------- 输出封装 ----------
+class Logger:
+    """统一喵化输出；quiet 只隐藏过程信息，不影响 ok/warn/err。"""
+
+    def __init__(self, quiet: bool = False) -> None:
+        self.quiet = quiet
+
+    def _emit(self, msg: str, icon: str, color: str = "",
+              to_stderr: bool = False, always: bool = False) -> None:
+        if self.quiet and not always:
+            return
+        stream = sys.stderr if to_stderr else sys.stdout
+        print(f"  {color}{icon}{C.RESET}  {msg}", file=stream)
+
+    def title(self, msg: str) -> None:
+        if not self.quiet:
+            print(f"{C.BOLD}{msg}{C.RESET}")
+
+    def info(self, msg: str) -> None:
+        self._emit(msg, ICON_INFO, C.CYAN)
+
+    def ok(self, msg: str) -> None:
+        self._emit(msg, ICON_OK, C.GREEN, always=True)
+
+    def warn(self, msg: str) -> None:
+        self._emit(msg, ICON_WARN, C.YELLOW, to_stderr=True, always=True)
+
+    def err(self, msg: str) -> None:
+        self._emit(msg, ICON_ERR, C.RED, to_stderr=True, always=True)
+
+    def backup(self, msg: str) -> None:
+        self._emit(msg, ICON_BACKUP, C.CYAN, always=True)
+
+
+# ---------- 工具 ----------
+def human_size(n: int) -> str:
+    if n < 1024:
+        return f"{n} B"
+    for unit in ("KB", "MB", "GB", "TB", "PB"):
+        n /= 1024
+        if n < 1024:
+            return f"{n:.1f} {unit}"
+    return f"{n:.1f} EB"
+
+
+def stat_tree(path: Path) -> tuple[int, int]:
+    """返回 (文件数, 总字节)。不跟随符号链接，避免环。"""
+    files, size = 0, 0
+    stack = [path]
+    while stack:
+        cur = stack.pop()
+        try:
+            with os.scandir(cur) as it:
+                for entry in it:
+                    try:
+                        if entry.is_dir(follow_symlinks=False):
+                            stack.append(Path(entry.path))
+                        elif entry.is_file(follow_symlinks=False):
+                            files += 1
+                            size += entry.stat(follow_symlinks=False).st_size
+                    except OSError:
+                        pass
+        except OSError:
+            pass
+    return files, size
+
+
+def describe(path: Path) -> str:
+    """返回路径的简短描述，如 '目录, 12 文件, 4.5 MB'。"""
+    try:
+        if path.is_symlink():
+            return f"符号链接 → {os.readlink(path)}"
+        if path.is_dir():
+            n, s = stat_tree(path)
+            return f"目录, {n} 文件, {human_size(s)}"
+        if path.is_file():
+            return f"文件, {human_size(path.stat().st_size)}"
+    except OSError:
+        pass
+    return "未知"
+
+
+def relative_conflict(src: Path, dst: Path) -> str | None:
+    """检测源/目标的包含关系；有冲突返回原因，无冲突返回 None。"""
+    try:
+        src_r, dst_r = src.resolve(), dst.resolve()
+    except OSError as e:
+        return f"无法解析路径: {e}"
+    if src_r == dst_r:
+        return "源和目标指向同一路径"
+    if dst_r in src_r.parents:
+        return f"目标 {dst} 是源 {src} 的祖先，替换会销毁源"
+    if src_r in dst_r.parents:
+        return f"源 {src} 是目标 {dst} 的祖先，会造成循环/嵌套"
+    return None
+
+
+def _rm(p: Path) -> None:
+    """删除文件、目录或符号链接。"""
+    if p.is_symlink() or p.is_file():
+        p.unlink()
+    elif p.is_dir():
+        shutil.rmtree(p)
+
+
+def _safe_rm(p: Path) -> None:
+    try:
+        _rm(p)
+    except OSError:
+        pass
+
+
+def _backup_path(dst: Path) -> Path:
+    """返回未占用的备份路径：<name>.bak 或 <name>.bak.N。"""
+    base = dst.with_name(dst.name + ".bak")
+    if not base.exists() and not base.is_symlink():
+        return base
+    i = 1
+    while True:
+        cand = base.with_name(f"{base.name}.{i}")
+        if not cand.exists() and not cand.is_symlink():
+            return cand
+        i += 1
+
+
+def _copy_dir(src: Path, dst: Path, preserve: bool) -> None:
+    copy_fn = shutil.copy2 if preserve else shutil.copyfile
+    shutil.copytree(src, dst, symlinks=True, copy_function=copy_fn)
+
+
+def _copy_file(src: Path, dst: Path, preserve: bool) -> None:
+    (shutil.copy2 if preserve else shutil.copyfile)(src, dst)
+
+
+# ---------- 原子化替换 ----------
+def _replace(src: Path, dst: Path, *, preserve: bool, backup: bool,
+             dry_run: bool, log: Logger) -> Path | None:
+    """执行替换；返回备份路径（若有），失败时抛出 OSError。"""
+    if dry_run:
+        log.info(f"[dry-run] 用 {src} 替换 {dst}")
+        if backup and (dst.exists() or dst.is_symlink()):
+            log.info(f"[dry-run] 会备份原目标 → {_backup_path(dst)}")
+        return None
+
     dst.parent.mkdir(parents=True, exist_ok=True)
-    if src.is_dir():
-        if dst.exists():
-            shutil.rmtree(dst)
-        shutil.copytree(src, dst)
-        print(f"󰜹 喵呜！已替换目录: {src} → {dst}")
+    pid = os.getpid()
+    tmp = dst.parent / f".{dst.name}.tmp.{pid}"
+    old = dst.parent / f".{dst.name}.old.{pid}"
+    has_old = dst.exists() or dst.is_symlink()
+    backup_path: Path | None = None
+
+    try:
+        # 阶段 1：源 → 临时位置
+        if src.is_dir():
+            _copy_dir(src, tmp, preserve)
+        else:
+            _copy_file(src, tmp, preserve)
+
+        # 阶段 2：旧目标移到一边
+        if has_old:
+            dst.rename(old)
+
+        # 阶段 3：临时 → 目标（同一目录，rename 快速且原子）
+        try:
+            tmp.rename(dst)
+        except OSError:
+            # 失败尝试回滚
+            if has_old and old.exists():
+                try:
+                    old.rename(dst)
+                except OSError:
+                    log.warn(f"无法回滚，原目标保留在 {old}")
+            raise
+    finally:
+        _safe_rm(tmp)
+
+    # 阶段 4：处理旧目标（无回滚需求）
+    if has_old:
+        if backup:
+            backup_path = _backup_path(dst)
+            old.rename(backup_path)
+            log.backup(f"原目标已备份 → {backup_path}")
+        else:
+            _safe_rm(old)
+
+    return backup_path
+
+
+# ---------- CLI ----------
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        prog=Path(sys.argv[0]).name,
+        add_help=False,
+        description="用一个地方的文件或目录替换另一个",
+        epilog=(
+            "示例:\n"
+            "  replace ./build /opt/app\n"
+            "  replace new.yml old.yml --backup\n"
+            "  replace src dst -n"
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    parser.add_argument("src", help="替换源")
+    parser.add_argument("dst", help="被替换的目标")
+    parser.add_argument("--backup", action="store_true",
+                        help="保留原目标为 <目标>.bak")
+    parser.add_argument("--no-preserve", action="store_true",
+                        help="不保留文件属性（权限、时间戳）")
+    parser.add_argument("-n", "--dry-run", action="store_true",
+                        help="只预览，不执行")
+    parser.add_argument("-q", "--quiet", action="store_true",
+                        help="安静模式")
+    parser.add_argument("-h", "--help", action="help", help="显示帮助")
+    args = parser.parse_args(argv)
+
+    log = Logger(quiet=args.quiet)
+    log.title(f"{ICON_MAIN} replace  喵~")
+
+    src, dst = Path(args.src), Path(args.dst)
+
+    # 安全检查
+    if not src.exists() and not src.is_symlink():
+        log.err(f"替换源不存在: {src}")
+        return 1
+    conflict = relative_conflict(src, dst)
+    if conflict:
+        log.err(f"拒绝替换: {conflict}")
+        return 1
+
+    # 概览
+    log.info(f"源:   {C.BOLD}{src}{C.RESET}  ({describe(src)})")
+    if dst.exists() or dst.is_symlink():
+        log.info(f"目标: {C.BOLD}{dst}{C.RESET}  ({describe(dst)})")
     else:
-        if dst.is_dir():
-            print(f"󰜹 错误: 目标是目录但源是文件: {dst}", file=sys.stderr)
+        log.info(f"目标: {C.BOLD}{dst}{C.RESET}  ({C.DIM}不存在，将创建{C.RESET})")
+
+    # 类型一致性（不跟随符号链接，允许用户用文件替换链接）
+    if not dst.is_symlink() and (dst.exists() or dst.is_dir()):
+        if src.is_dir() and dst.is_file():
+            log.err(f"源是目录，但目标是文件: {dst}")
             return 1
-        shutil.copyfile(src, dst)
-        shutil.copystat(src, dst)
-        print(f"󰜹 喵呜！已替换文件: {src} → {dst}")
+        if src.is_file() and dst.is_dir():
+            log.err(f"源是文件，但目标是目录: {dst}")
+            return 1
+
+    # 执行
+    try:
+        _replace(
+            src, dst,
+            preserve=not args.no_preserve,
+            backup=args.backup,
+            dry_run=args.dry_run,
+            log=log,
+        )
+    except KeyboardInterrupt:
+        log.warn("被中断")
+        return 130
+    except OSError as e:
+        log.err(f"替换失败: {e}")
+        return 1
+
+    if args.dry_run:
+        log.info("dry-run 结束，未做任何改动")
+    else:
+        log.ok(f"喵呜！已替换: {src} → {dst}")
     return 0
+
 
 if __name__ == "__main__":
     sys.exit(main())
