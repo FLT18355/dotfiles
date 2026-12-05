@@ -1,6 +1,4 @@
-/home/flt18355/.cache/.bun/install/global node_modules (214 installed)
-├── @earendil-works/pi-coding-agent@1.5.2
-├── @oh-my-pi/pi-natives@18.20.0
-├── billion-context@0.1.216
-├── uuid@14.0.1
-└── ws@8.21.0
+/home/flt18355/.bun/install/global node_modules (477 installed)
+├── @deepseek-harness-tui/dsh-tui@0.17.0
+├── opencode-sessions-sidebar@0.2.0
+└── opencode-user-timeline@0.2.4
