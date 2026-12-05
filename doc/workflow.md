@@ -35,9 +35,9 @@
   - fresh(https://github.com/sinelaw/fresh): 比neovim更快, 更好
 
 - Agent
-  - pi
-  - oh-my-pi(https://github.com/can1357/oh-my-pi)
-  - opencode-rune(rust重写过的opencode)
+  - pi[很少使用]
+  - oh-my-pi(https://github.com/can1357/oh-my-pi)[最主要使用]
+  - opencode-rune(rust重写过的opencode)[尝鲜]
 
 - Skills
   - caveman(https://github.com/JuliusBrussee/caveman): 节省token, 让AI说话像原始人一样, 可以装在pi, oh-my-pi作为插件
