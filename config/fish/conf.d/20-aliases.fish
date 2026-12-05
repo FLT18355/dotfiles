@@ -114,11 +114,8 @@ end
 function n --wraps=neko --description neko音乐播放器
     command neko $argv
 end
-# i use arch btw.
-function btw --wraps=pacman --description pacman-\>btw
-    command sudo pacman $argv
-end
-# brew为什么不能是blue?
-function blue --wraps=brew --description homeblue
-    command brew $argv
-end
+
+# ---- 普通alias ----
+alias rust="cargo"
+alias blue="brew"
+alias btw="sudo pacman"
