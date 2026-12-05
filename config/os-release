@@ -1,5 +1,5 @@
-NAME="NekOS"
-PRETTY_NAME="NekOS Nox-0.3.2"
+NAME="Nyako"
+PRETTY_NAME="Nyako"
 ID=archarm
 ID_LIKE=arch
 BUILD_ID=rolling
