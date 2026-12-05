@@ -37,6 +37,7 @@
 - Agent
   - pi[很少使用]
   - oh-my-pi(https://github.com/can1357/oh-my-pi)[最主要使用]
+  - opencode
   - opencode-rune(rust重写过的opencode)[尝鲜]
 
 - Skills
