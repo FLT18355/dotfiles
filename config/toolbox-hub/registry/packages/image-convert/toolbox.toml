@@ -1,0 +1,16 @@
+[package]
+id = "image-convert"
+name = "图片格式转换"
+version = "1.0.0"
+summary = "ffmpeg 图片互转，png/jpg/webp/bmp 等"
+description = """
+利用系统已安装的 ffmpeg 转换单张图片格式。
+输出后缀决定目标格式。
+"""
+categories = ["media"]
+tags = ["image", "ffmpeg", "convert"]
+author = "FLT18355"
+license = "MIT"
+requires_root = false
+danger = "safe"
+install = "安装 ffmpeg：pacman -S ffmpeg / apt install ffmpeg"

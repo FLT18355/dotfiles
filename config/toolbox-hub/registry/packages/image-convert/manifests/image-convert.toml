@@ -1,0 +1,31 @@
+[[action]]
+id = "convert-image"
+name = "图片格式转换"
+summary = "ffmpeg 转换单张图片到目标格式"
+domain = "图像"
+program = "ffmpeg"
+mode = "capture"
+danger = "safe"
+input = "源图片文件"
+output = "转换后的图片文件"
+features = "自动按输出后缀选择格式"
+
+[action.mcp]
+enabled = true
+name = "ffmpeg_image_convert"
+description = "使用 ffmpeg 转换图片格式"
+
+[[action.argument]]
+key = "input"
+label = "输入图片"
+kind = "path"
+required = true
+flag = "-i"
+help = "原始图片路径"
+
+[[action.argument]]
+key = "output"
+label = "输出路径（带后缀）"
+kind = "path"
+required = true
+help = "示例：result.webp"
