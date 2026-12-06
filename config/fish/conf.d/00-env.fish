@@ -71,3 +71,7 @@ set -gx HOMEBREW_NO_AUTO_UPDATE 1
 # 指向第三方兼容端点及默认模型。
 set -gx COPILOT_PROVIDER_BASE_URL https://apihub.agnes-ai.cn/v1
 set -gx COPILOT_MODEL agnes-2.5-flash
+
+# --- ToolBox-Hub ---
+# 路径不定
+export TOOLBOX_HUB_FEATURED=/home/flt18355/Daily/gitx_ws/toolbox-hub/registry/featured

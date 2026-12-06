@@ -23,9 +23,7 @@ if status is-interactive
     end
 
     # 3. 模糊搜索与目录跳转 (注意：fzf 必须放在 Atuin 前面)
-    if type -q fzf
-        fzf --fish | source
-    end
+    fzf --fish | source
     zoxide init fish | source
 
     # 4. 历史记录管理 (Atuin)
@@ -37,5 +35,8 @@ if status is-interactive
     # 在 Fish 中 \cr 代表 Ctrl+R，比直接写 ctrl-r 更可靠
     bind \cr _atuin_search
     bind -M insert \cr _atuin_search
+    
+    # 5.其它
+    toolbox-hub widget fish | source
 
 end
