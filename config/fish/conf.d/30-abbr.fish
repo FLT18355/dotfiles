@@ -32,3 +32,4 @@ abbr --add ffc fastfetch
 abbr --add h herdr
 abbr --add l lazygit
 abbr --add j just
+abbr --add tbh toolbox-hub
