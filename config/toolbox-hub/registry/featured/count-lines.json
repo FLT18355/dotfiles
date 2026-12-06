@@ -1,0 +1,22 @@
+{
+  "id": "count-lines",
+  "title": "统计代码行数",
+  "description": "计算指定文件的总行数",
+  "command": "wc",
+  "source": "custom",
+  "args": [
+    "-l",
+    "{target}"
+  ],
+  "params": [
+    {
+      "name": "target",
+      "label": "目标文件",
+      "description": "要统计的文件路径",
+      "required": true,
+      "type": "text"
+    }
+  ],
+  "tags": ["dev", "text"],
+  "safety": "safe"
+}
