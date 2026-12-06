@@ -13,8 +13,6 @@ brew "herdr"
 brew "just"
 # Simple terminal UI for git commands
 brew "lazygit"
-# Ambitious Vim-fork focused on extensibility and agility
-brew "neovim"
 # Animated pipes terminal screensaver
 brew "pipes-sh"
 # Search tool like grep and The Silver Searcher
@@ -38,12 +36,10 @@ brew "flt18355/nekos/gtx"
 # Terminal music player
 brew "flt18355/nekos/neko"
 # AI coding agent CLI (oh-my-pi)
-brew "flt18355/nekos/omp"
+brew "flt18355/nekos/omp", pin: true
 cargo "cargo-cache"
 cargo "metrocity"
 cargo "nya"
 uv "ftbcli"
 uv "gitx"
-uv "ipython"
-uv "markitdown"
 uv "yt-dlp"
