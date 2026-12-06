@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "recipes": [
+    {
+      "id": "gh-workflow-run",
+      "file": "gh-workflow-run.json",
+      "sha256": "25350f41e739f21c124ccab9de9a742e63f76b71b3b8bcc874d5ed096af4b1e6"
+    }
+  ]
+}

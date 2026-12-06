@@ -1,0 +1,32 @@
+{
+  "id": "gh-workflow-run",
+  "title": "GitHub Workflow Run",
+  "description": "手动触发 GitHub Actions 的 workflow_dispatch 事件",
+  "command": "gh",
+  "source": "github",
+  "args": [
+    "workflow",
+    "run",
+    "{workflow}",
+    "-R",
+    "{repo}"
+  ],
+  "params": [
+    {
+      "name": "workflow",
+      "label": "Workflow 文件",
+      "description": "例如 release.yml",
+      "required": true,
+      "type": "text"
+    },
+    {
+      "name": "repo",
+      "label": "仓库 (Owner/Repo)",
+      "description": "例如 FLT18355/tuios",
+      "required": true,
+      "type": "text"
+    }
+  ],
+  "tags": ["github", "gh"],
+  "safety": "safe"
+}
