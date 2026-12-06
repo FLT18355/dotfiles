@@ -19,6 +19,7 @@
   - fzf(不再使用tv)
   - obsidian(写笔记)
   - lazygit: git工具, 方便提交, 推送等一系列功能
+  - toolbox-hub(https://github.com/emoeem/toolbox-hub): 工具箱
   
 - 玩具:
   - metrocity(屏保) **cargo install metrocity**
@@ -45,3 +46,6 @@
   - ponytail(https://github.com/DietrichGebert/ponytail): 让你的AI变懒, 同样可以作为插件
   - taste-skill(https://github.com/Leonxlnx/taste-skill): 那你的AI做的前端效果更棒
   - impeccable(https://github.com/pbakaus/impeccable): 去除AI做的前端的AI味
+
+- Proot(termux)
+  - proot-distro-i18n(https://github.com/masgzy/proot-distro-i18n): proot-distro强化版
