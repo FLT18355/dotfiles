@@ -1,0 +1,11 @@
+[package]
+id = "pkg-cleaner"
+name = "包管理器缓存清理"
+version = "0.1.0"
+summary = "清理 npm, bun, uv, cargo, pip, pnpm, yarn 缓存，默认全部不勾选"
+description = "选择需要清理的包管理器缓存，自动判断命令是否存在，不存在则跳过。"
+categories = ["工具"]
+tags = ["cache", "clean", "package-manager"]
+author = "FLT18355"
+license = "MIT"
+danger = "caution"

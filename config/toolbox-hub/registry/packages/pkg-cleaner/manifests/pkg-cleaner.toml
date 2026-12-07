@@ -1,0 +1,57 @@
+[[action]]
+id = "clean-pkg-cache"
+name = "清理包管理器缓存"
+summary = "按需清理各包管理器缓存，默认全部不勾选"
+domain = "工具"
+program = "pkg-cleaner"
+mode = "capture"
+danger = "caution"
+
+[[action.argument]]
+key = "npm"
+label = "清理 npm 缓存"
+kind = "toggle"
+default = "false"
+flag = "--npm"
+
+[[action.argument]]
+key = "bun"
+label = "清理 bun 缓存"
+kind = "toggle"
+default = "false"
+flag = "--bun"
+
+[[action.argument]]
+key = "uv"
+label = "清理 uv 缓存"
+kind = "toggle"
+default = "false"
+flag = "--uv"
+
+[[action.argument]]
+key = "cargo"
+label = "清理 cargo 缓存"
+kind = "toggle"
+default = "false"
+flag = "--cargo"
+
+[[action.argument]]
+key = "pip"
+label = "清理 pip 缓存"
+kind = "toggle"
+default = "false"
+flag = "--pip"
+
+[[action.argument]]
+key = "pnpm"
+label = "清理 pnpm 缓存"
+kind = "toggle"
+default = "false"
+flag = "--pnpm"
+
+[[action.argument]]
+key = "yarn"
+label = "清理 yarn 缓存"
+kind = "toggle"
+default = "false"
+flag = "--yarn"

@@ -1,0 +1,57 @@
+#!/bin/sh
+set -eu
+
+NPM=false
+BUN=false
+UV=false
+CARGO=false
+PIP=false
+PNPM=false
+YARN=false
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --npm) NPM=true ;;
+        --bun) BUN=true ;;
+        --uv) UV=true ;;
+        --cargo) CARGO=true ;;
+        --pip) PIP=true ;;
+        --pnpm) PNPM=true ;;
+        --yarn) YARN=true ;;
+    esac
+    shift
+done
+
+run() {
+  cmd="$1"
+  echo "=> Running: $cmd" >&2
+  if command -v "$(echo "$cmd" | awk '{print $1}')" >/dev/null 2>&1; then
+    eval "$cmd"
+  else
+    echo "⚠ $cmd: command not found, skip" >&2
+  fi
+}
+
+if [ "$NPM" = "true" ]; then
+  run "npm cache clean --force"
+fi
+if [ "$BUN" = "true" ]; then
+  run "bun pm cache rm"
+fi
+if [ "$UV" = "true" ]; then
+  run "uv cache clean"
+fi
+if [ "$CARGO" = "true" ]; then
+  run "cargo cache clean"
+fi
+if [ "$PIP" = "true" ]; then
+  run "pip cache purge"
+fi
+if [ "$PNPM" = "true" ]; then
+  run "pnpm store prune"
+fi
+if [ "$YARN" = "true" ]; then
+  run "yarn cache clean"
+fi
+
+echo "✅ 选中的包管理器清理完成"
