@@ -1,0 +1,11 @@
+{
+  "id": "bun-cache-rm",
+  "title": "清理 Bun 缓存",
+  "description": "执行 bun pm cache rm，清空 bun 全局包缓存",
+  "command": "bun",
+  "args": ["pm", "cache", "rm"],
+  "safety": "caution",
+  "source": "local",
+  "tags": ["bun", "cache", "clean", "包管理"],
+  "params": []
+}

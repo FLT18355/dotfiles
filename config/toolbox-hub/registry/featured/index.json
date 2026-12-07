@@ -2,6 +2,11 @@
   "schema_version": 1,
   "recipes": [
     {
+      "id": "bun-cache-rm",
+      "file": "bun-cache-rm.json",
+      "sha256": "19c979cba47c102d0d9c5101bb32ed3677eeec3d3bba8a8b97634f7dcb4d015e"
+    },
+    {
       "id": "count-lines",
       "file": "count-lines.json",
       "sha256": "001328839b3b6f43783afcb09906ac158196ba11171caebd1438ce831755b798"
