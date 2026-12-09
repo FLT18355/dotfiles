@@ -1,6 +1,8 @@
 [tools]
 atuin = "latest"
 bun = "latest"
+gh = "latest"
+"github:BurntSushi/ripgrep" = "latest"
 node = "latest"
 uv = "latest"
 
