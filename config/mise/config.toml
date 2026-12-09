@@ -1,0 +1,16 @@
+[tools]
+bun = "latest"
+node = "latest"
+uv = "latest"
+
+[settings]
+# 开启自动识别 .python-version 文件
+idiomatic_version_file_enable_tools = ["python"]
+# 告诉 mise 自动激活 uv 管理的虚拟环境
+python.uv_venv_auto = "source" 
+
+[settings.node]
+mirror_url = "https://npmmirror.com/mirrors/node/"
+
+[settings.url_replacements]
+"https://github.com/" = "https://v4.gh-proxy.org/https://github.com/"
