@@ -1,4 +1,5 @@
 [tools]
+atuin = "latest"
 bun = "latest"
 node = "latest"
 uv = "latest"
