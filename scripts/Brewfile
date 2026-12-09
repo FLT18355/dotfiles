@@ -13,6 +13,8 @@ brew "herdr"
 brew "just"
 # Simple terminal UI for git commands
 brew "lazygit"
+# Polyglot runtime manager (asdf rust clone)
+brew "mise"
 # Animated pipes terminal screensaver
 brew "pipes-sh"
 # Search tool like grep and The Silver Searcher
@@ -38,8 +40,7 @@ brew "flt18355/nekos/neko"
 # AI coding agent CLI (oh-my-pi)
 brew "flt18355/nekos/omp", pin: true
 cargo "cargo-cache"
+cargo "gitx"
 cargo "metrocity"
-cargo "nya"
 uv "ftbcli"
-uv "gitx"
 uv "yt-dlp"
