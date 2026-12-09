@@ -58,12 +58,13 @@ set -gx PULSE_SERVER 127.0.0.1
 # --- pip / uv 镜像 ---
 set -gx UV_DEFAULT_INDEX https://pypi.tuna.tsinghua.edu.cn/simple
 
-# --- Homebrew（清华镜像）---
+# --- Homebrew (中科大镜像) ---
 # 覆盖 brew/core 的 Git 源、API 索引与预编译 bottle 下载地址。
-set -gx HOMEBREW_BREW_GIT_REMOTE "https://mirrors.tuna.tsinghua.edu.cn/git/homebrew/brew.git"
-set -gx HOMEBREW_CORE_GIT_REMOTE "https://mirrors.tuna.tsinghua.edu.cn/git/homebrew/homebrew-core.git"
-set -gx HOMEBREW_API_DOMAIN       "https://mirrors.tuna.tsinghua.edu.cn/homebrew-bottles/api"
-set -gx HOMEBREW_BOTTLE_DOMAIN    "https://mirrors.tuna.tsinghua.edu.cn/homebrew-bottles"
+set -gx HOMEBREW_BREW_GIT_REMOTE "https://mirrors.ustc.edu.cn/brew.git"
+set -gx HOMEBREW_CORE_GIT_REMOTE "https://mirrors.ustc.edu.cn/homebrew-core.git"
+set -gx HOMEBREW_API_DOMAIN "https://mirrors.ustc.edu.cn/homebrew-bottles/api"
+set -gx HOMEBREW_BOTTLE_DOMAIN "https://mirrors.ustc.edu.cn/homebrew-bottles"
+
 # 禁止每次安装时自动更新
 set -gx HOMEBREW_NO_AUTO_UPDATE 1
 

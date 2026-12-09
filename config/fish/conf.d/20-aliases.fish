@@ -118,4 +118,5 @@ end
 # ---- 普通alias ----
 alias rust="cargo"
 alias blue="brew"
-alias btw="sudo pacman"
+alias btw="sudo pacma"
+alias gdu="gdu-go"
