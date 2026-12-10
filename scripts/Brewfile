@@ -5,28 +5,18 @@ brew "fastfetch"
 brew "fzf"
 # Disk usage analyzer with console interface written in Go
 brew "gdu"
-# GitHub command-line tool
-brew "gh"
 # Agent multiplexer that lives in your terminal
 brew "herdr"
 # Handy way to save and run project-specific commands
 brew "just"
 # Simple terminal UI for git commands
 brew "lazygit"
-# Polyglot runtime manager (asdf rust clone)
-brew "mise"
 # Animated pipes terminal screensaver
 brew "pipes-sh"
-# Search tool like grep and The Silver Searcher
-brew "ripgrep"
 # Cross-shell prompt for astronauts
 brew "starship"
-# General purpose fuzzy finder TUI
-brew "television"
 # Terminal UI OS (Terminal Multiplexer)
 brew "tuios"
-# Extremely fast Python package installer and resolver, written in Rust
-brew "uv"
 # Blazing fast terminal file manager written in Rust, based on async I/O
 brew "yazi"
 # Shell extension to navigate your filesystem faster
@@ -42,5 +32,5 @@ brew "flt18355/nekos/omp", pin: true
 cargo "cargo-cache"
 cargo "gitx"
 cargo "metrocity"
-uv "ftbcli"
+uv "terrahour"
 uv "yt-dlp"
