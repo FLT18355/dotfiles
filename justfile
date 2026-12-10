@@ -1,3 +1,5 @@
+bin_dir := env_var_or_default('HOME', '') + '/.local/bin'
+
 # 默认执行：列出所有可用命令
 default:
     @just --list --unsorted
@@ -96,3 +98,22 @@ update script="":
     echo "󰁔 正在执行：$FILE"
     python "$FILE"
     echo "󰄬 脚本执行完毕！"
+    
+mod:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    echo "󰏗 开始暴力部署 mod/ 下的所有工具到 {{bin_dir}}..."
+    mkdir -p "{{bin_dir}}"
+    echo "󰄬 正在同步..."
+    for file in mod/* mod/.[!.]*; do
+        [ -e "$file" ] || continue
+        [ -f "$file" ] || continue
+        filename=$(basename "$file")
+        case "$filename" in
+            *.md|*.toml|*.lock) continue ;;
+        esac
+        echo " 󰄬 覆盖: $filename"
+        rm -rf "{{bin_dir}}/$filename"
+        cp -a "$file" "{{bin_dir}}/"
+    done
+    echo "✨ 部署完成！已覆盖至 {{bin_dir}}"
