@@ -13,8 +13,9 @@ set -g fish_greeting ""
 # 仅在交互式 Shell 中加载以下配置
 if status is-interactive
 
-    # 1. 设置终端主题
+    # 1. 设置终端主题 + mise
     fish_config theme choose catppuccin-mocha
+    ~/.local/bin/mise activate fish | source
 
     # 2. 提示符配置 (Starship)
     starship init fish | source
