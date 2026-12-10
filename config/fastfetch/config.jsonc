@@ -3,8 +3,8 @@
 
     // ================= Logo：Gemini =================
     "logo": {
-        "source": "~/.config/fastfetch/images/gemini_g.png",
-        "type": "kitty",
+        "source": "~/.config/fastfetch/images/gemini.txt",
+        // "type": "kitty",
         "height": 28,
         "padding": {
             "top": 1,
@@ -42,13 +42,13 @@
             "type": "os",
             "key": "  󰌽 系统喵",
             "keyColor": "#b4befe",
-            "format": "\u001b[38;2;137;180;250m{pretty-name}\u001b[0m"
+            "format": "\u001b[38;2;137;180;250m{pretty-name} x86_64 \u001b[0m"
         },
         {
             "type": "kernel",
             "key": "  󰒓 核心喵",
             "keyColor": "#b4befe",
-            "format": "\u001b[38;2;250;179;135m{1} {2}\u001b[0m"
+            "format": "\u001b[38;2;250;179;135mLinux v8.2.9-archyed \u001b[0m"
         },
         {
             "type": "command",
