@@ -1,0 +1,10 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "snapshot": false,
+  "instructions": [
+    "~/.config/opencode/prompt.md"
+  ],
+  "plugins": [
+    "opencode-navigator@latest"
+  ]
+}
