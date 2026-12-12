@@ -8,24 +8,18 @@ import tempfile
 import shutil
 from pathlib import Path
 
-try:
-    from rich.progress import Progress, DownloadColumn, TransferSpeedColumn, TimeRemainingColumn, BarColumn, TextColumn
-    from rich.console import Console
-except ImportError:
-    print("󰅚 请先安装 rich 库: pip install rich")
-    sys.exit(1)
-
-console = Console()
+from _style import console, header, step, path, dim, done, make_progress
 
 REPO = "jdx/mise"
 PROXY = "https://v4.gh-proxy.org/"
 # 根据你的截图，寻找这个特定的后缀 (GNU 版)
-TARGET_SUFFIX = "linux-arm64.tar.xz" 
+TARGET_SUFFIX = "linux-arm64.tar.xz"
 INSTALL_DIR = Path.home() / ".local" / "bin"
 TARGET_FILE = INSTALL_DIR / "mise"
 
 def main():
-    console.print(f"[cyan]󰍉 正在获取 {REPO} 的最新版本信息...[/cyan]")
+    header("mise updater", f"从 {REPO} 同步最新版本喵~")
+    step(f"正在获取 {dim(REPO)} 的最新版本信息...", "info")
 
     # 1. 获取最新 Release 信息
     api_url = f"{PROXY}https://api.github.com/repos/{REPO}/releases/latest"
@@ -34,7 +28,7 @@ def main():
         with urllib.request.urlopen(req) as response:
             data = json.loads(response.read().decode())
     except Exception as e:
-        console.print(f"[red]󰅚 获取版本信息失败: {e}[/red]")
+        step(f"获取版本信息失败: {e}", "err")
         sys.exit(1)
 
     tag_name = data.get("tag_name", "Unknown")
@@ -50,36 +44,29 @@ def main():
             break
 
     if not download_url:
-        console.print(f"[red]󰅚 未找到适用于 {TARGET_SUFFIX} 的下载包。[/red]")
+        step(f"未找到适用于 {TARGET_SUFFIX} 的下载包。", "err")
         sys.exit(1)
 
     # 没有 digest 就不装：中转站/链路被篡改时拿不到可信值
     if not asset_digest:
-        console.print("[red]󰅚 该 Release 未提供 digest，无法校验，已中止。[/red]")
+        step("该 Release 未提供 digest，无法校验，已中止。", "err")
         sys.exit(1)
 
     accel_url = f"{PROXY}{download_url}"
-    console.print(f"[green]󰄬 找到最新版本: {tag_name}[/green]")
-    console.print(f"[blue]󰁔 下载地址: {accel_url}[/blue]")
+    step(f"找到最新版本: {tag_name}")
+    step(f"下载地址: {path(accel_url)}", "info")
 
     # 3. 确保安装目录存在
     INSTALL_DIR.mkdir(parents=True, exist_ok=True)
 
     # 4. 带进度条下载
-    console.print("[yellow]󰇚 开始下载...[/yellow]")
+    step("开始下载...", "warn")
     try:
         req = urllib.request.Request(accel_url, headers={"User-Agent": "Python-Updater"})
         with urllib.request.urlopen(req) as response:
             total_size = int(response.info().get("Content-Length", 0))
 
-            with Progress(
-                TextColumn("[bold blue]{task.fields[filename]}", justify="right"),
-                BarColumn(),
-                DownloadColumn(),
-                TransferSpeedColumn(),
-                TimeRemainingColumn(),
-                console=console
-            ) as progress:
+            with make_progress() as progress:
                 task = progress.add_task("下载中...", total=total_size, filename="mise.tar.xz")
 
                 with tempfile.NamedTemporaryFile(delete=False, suffix=".tar.xz") as tmp_file:
@@ -92,7 +79,7 @@ def main():
                         progress.update(task, advance=len(chunk))
 
         # 5. 校验 sha256（中转站也可能改包，至少挡住链路篡改）
-        console.print("[yellow]󰒃 正在校验 sha256...[/yellow]")
+        step("正在校验 sha256...", "warn")
         h = hashlib.sha256()
         with open(tmp_path, "rb") as fh:
             for chunk in iter(lambda: fh.read(1 << 20), b""):
@@ -100,10 +87,10 @@ def main():
         actual = "sha256:" + h.hexdigest()
         if actual != asset_digest:
             raise Exception(f"sha256 校验失败: 期望 {asset_digest}, 实际 {actual}")
-        console.print("[green]󰄬 sha256 校验通过[/green]")
+        step("sha256 校验通过")
 
         # 6. 解压 (注意后缀变成了 .tar.xz，模式用 r:xz)
-        console.print("[yellow]󰃢 正在解压并提取文件...[/yellow]")
+        step("正在解压并提取文件...", "warn")
         tmp_target = TARGET_FILE.with_name(TARGET_FILE.name + ".tmp")
         with tarfile.open(tmp_path, "r:xz") as tar:
             mise_member = None
@@ -123,10 +110,11 @@ def main():
         # 7. 赋予执行权限并原子替换
         tmp_target.chmod(0o755)
         tmp_target.replace(TARGET_FILE)
-        console.print(f"[bold green]󰄬 更新成功! 已安装到: {TARGET_FILE}[/bold green]")
+        step(f"更新成功! 已安装到: {path(TARGET_FILE)}")
+        done("更新完成啦~")
 
     except Exception as e:
-        console.print(f"[red]󰅚 操作失败: {e}[/red]")
+        step(f"操作失败: {e}", "err")
         sys.exit(1)
     finally:
         if 'tmp_path' in locals() and tmp_path.exists():
