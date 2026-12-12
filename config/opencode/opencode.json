@@ -5,6 +5,7 @@
     "~/.config/opencode/prompt.md"
   ],
   "plugins": [
-    "opencode-navigator@latest"
+    "opencode-navigator@latest",
+    "@vasilvestre/opencode-hashline-edit"
   ]
 }
