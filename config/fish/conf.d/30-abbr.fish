@@ -54,7 +54,7 @@ abbr -a zipf 'zip -r'
 abbr -a un7z '7z x'
 
 # ---- 开发工具 ----
-abbr -a py 'python3'
+abbr -a py 'python3.15'
 abbr -a v 'nvim'
 abbr -a cg 'cargo'
 
