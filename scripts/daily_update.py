@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """daily_update — 每日系统更新喵~ ✦
-sudo pacman -Syu 与 brew update 并行 → brew upgrade → mise upgrade → 清理各包管理器缓存。
+sudo pacman -Syu 与 brew update 依次运行 → brew upgrade → mise upgrade → 清理各包管理器缓存。
 每一步都会先询问用户是否运行(默认 Y)。输出风格复用 scripts/_style.py: rich + Catppuccin Mocha。
 """
 
@@ -22,23 +22,6 @@ def run_cmd(cmd: str, desc: str) -> None:
         step(f"{desc} 完成")
     else:
         step(f"{desc} 退出码 {rc}", "err")
-
-
-def run_parallel(pairs) -> None:
-    """sudo pacman -Syu 和 brew update 同时运行喵~"""
-    procs = []
-    for desc, cmd in pairs:
-        if not confirm(f"运行 {dim(cmd)} ?"):
-            step(f"跳过: {desc}", "info")
-            continue
-        step(f"并行启动: {dim(cmd)}", "warn")
-        procs.append((desc, subprocess.Popen(cmd, shell=True)))
-    for desc, p in procs:
-        rc = p.wait()
-        if rc == 0:
-            step(f"{desc} 完成")
-        else:
-            step(f"{desc} 退出码 {rc}", "err")
 
 
 # ── 各包管理器缓存清理命令喵~ (检测工具, 命令, 描述)
@@ -68,11 +51,10 @@ def clean_caches() -> None:
 def main() -> None:
     header("daily update", "每日系统更新喵~ 更新 + 升级 + 清理缓存")
 
-    step("第一步: 并行更新系统包", "warn")
-    run_parallel([
-        ("pacman 更新", "sudo pacman -Syu"),
-        ("brew update", "brew update"),
-    ])
+    # sudo 要输密码喵~ 跟 brew 并行会抢同一个终端导致密码乱掉, 所以依次来
+    step("第一步: 更新系统包", "warn")
+    run_cmd("sudo pacman -Syu", "pacman 更新")
+    run_cmd("brew update", "brew update")
 
     step("第二步: 升级 Homebrew 包", "warn")
     run_cmd("brew upgrade", "brew upgrade")
