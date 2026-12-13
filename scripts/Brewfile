@@ -17,6 +17,8 @@ brew "pipes-sh"
 brew "starship"
 # Terminal UI OS (Terminal Multiplexer)
 brew "tuios"
+# Bootstrap 1000+ command-line tools in seconds
+brew "x-cmd"
 # Blazing fast terminal file manager written in Rust, based on async I/O
 brew "yazi"
 # Shell extension to navigate your filesystem faster
