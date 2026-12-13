@@ -4,7 +4,7 @@ theme:
   light: dark-catppuccin
 modelRoles:
   vision: modelscope/Qwen/Qwen3.8-Flash-Next
-  default: agnes/agnes-3.0-flash:xhigh
+  default: bansos/deepseek-v4.1-flash-free:max
 statusLine:
   separator: powerline-thin
   preset: default
@@ -16,3 +16,5 @@ retry:
   fallbackChains: {}
 update:
   auto: false
+compaction:
+  thresholdPercent: 85
