@@ -7,6 +7,7 @@ sudo pacman -Syu 与 brew update 依次运行 → brew upgrade → mise upgrade 
 
 import shutil
 import subprocess
+import sys
 
 from _style import console, header, step, path, dim, hl, done, confirm  # noqa: E402
 
@@ -17,7 +18,20 @@ def run_cmd(cmd: str, desc: str) -> None:
         step(f"跳过: {desc}", "info")
         return
     step(f"运行: {dim(cmd)}", "warn")
-    rc = subprocess.run(cmd, shell=True).returncode
+    
+    # 修复 sudo 密码输入问题：显式传入 stdin=sys.stdin
+    try:
+        rc = subprocess.run(
+            cmd, 
+            shell=True, 
+            stdin=sys.stdin, 
+            stdout=sys.stdout, 
+            stderr=sys.stderr
+        ).returncode
+    except KeyboardInterrupt:
+        console.print(f"\n  {dim('操作已取消')}")
+        return
+
     if rc == 0:
         step(f"{desc} 完成")
     else:
