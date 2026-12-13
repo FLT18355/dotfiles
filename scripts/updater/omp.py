@@ -5,6 +5,8 @@ import json
 import hashlib
 from pathlib import Path
 
+# _style.py 已移到 scripts/ 根目录喵~ 补上父目录到模块搜索路径
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from _style import console, header, step, path, dim, done, make_progress
 
 REPO = "can1357/oh-my-pi"
