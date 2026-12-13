@@ -2,15 +2,6 @@
 # 缩写 (Abbreviations)
 # ============================================
 
-# ---- Git ----
-abbr --add g git
-abbr --add gst "git status"
-abbr --add ga "git add"
-abbr --add gc "git commit"
-abbr --add gd "git diff"
-abbr --add gp "git push"
-abbr --add gl "git pull"
-
 # ---- GitHub Actions ----
 abbr --add gha "gh workflow"
 abbr --add gal "gh run list"
@@ -23,10 +14,6 @@ abbr --add gar "gh workflow run"
 
 # ---- pacman ----
 abbr --add pcm "sudo pacman"
-abbr --add pcmi "sudo pacman -S"
-abbr --add pcmy "sudo pacman -Sy"
-abbr --add pcmyy "sudo pacman -Syy"
-abbr --add pcmu "sudo pacman -Syu"
 
 # ---- 目录导航 ----
 abbr -a th 'cd ~'
