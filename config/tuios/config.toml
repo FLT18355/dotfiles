@@ -40,6 +40,13 @@ show_ram = true
 clock_format = '15:04:05'
 dock_workspace_label_max = 12
 scrollback_lines = 10000
+border_style = "rounded"
+frame_panels = false
+pane_overlays = false
+shared_borders = false
+time_marks = false
+zen_mode = "disabled"
+session_border = false
 
 [appearance.selection]
 search_fg = '#F5E7C8'
@@ -157,3 +164,7 @@ command = "lazygit"        # 执行的命令
 description = "Lazygit"    # 描述
 width = "80%"              # 窗口宽度
 height = "80%"             # 窗口高度
+
+[appearance.scrollbar]
+style = "thin"
+tint = "#cba6f7"
