@@ -150,6 +150,8 @@ agent_detect_seconds = 0
 [startup]
 daemon = true
 tiled = true
+preferred_shell = "fish"
+layout = "bsp"
 
 [spotlight]
 enabled = false
