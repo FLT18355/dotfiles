@@ -1,0 +1,27 @@
+{
+  "replaceNativeWelcome": true,
+  "gradient": true,
+  "title": "\uf1b0 {app} v{version} · 喵~",
+  "greeting": "\uf1b0 nya~ 欢迎回来，{user}！今天也要加油喵~",
+  "logo": [
+    "█▀▀█ █▀▄▀█ █▀▀█",
+    "█  █ █ █ █ █  █",
+    "▀▀▀▀ ▀ ▀ ▀ █▀▀▀"
+  ],
+  "info": [
+    "\uf085 {model}",
+    "\ue725 {provider} · {branch}",
+    "\uf07b {dir}"
+  ],
+  "left": ["greeting", "blank", "logo", "blank", "info"],
+  "right": ["shortcuts", "sessions"],
+  "shortcuts": [
+    { "key": "#", "label": "\uf002 喵喵动作 / prompt actions" },
+    { "key": "/", "label": "\uf120 喵喵命令 / commands" },
+    { "key": "!", "label": "\uf121 喵喵终端 / run bash" },
+    { "key": "$", "label": "\uf1da 喵喵脚本 / run python" }
+  ],
+  "sessions": 4,
+  "dismiss": true,
+  "command": "dashboard"
+}
