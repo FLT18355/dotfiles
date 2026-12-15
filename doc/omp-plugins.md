@@ -7,3 +7,5 @@
 
 - **pi-bansos**
   自动检测并剔除失效的模型 Provider 节点。
+
+- **omp-startup**
