@@ -4,7 +4,7 @@ theme:
   light: dark-catppuccin
 modelRoles:
   vision: modelscope/Qwen/Qwen3.8-Flash-Next
-  default: bansos/deepseek-v4.1-flash-free:max
+  default: Sensenova/sensenova-6.8-flash:low
 statusLine:
   separator: powerline-thin
   preset: default
@@ -18,3 +18,7 @@ update:
   auto: false
 compaction:
   thresholdPercent: 85
+tui:
+  textSizing: false
+startup:
+  quiet: true
