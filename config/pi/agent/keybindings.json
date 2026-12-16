@@ -1,3 +1,4 @@
 {
-  "tui.editor.cursorLeft": []
+  "$schema": "https://pi.dev/schemas/keybindings.schema.json",
+  "tui.editor.cursorLeft": "left"
 }
