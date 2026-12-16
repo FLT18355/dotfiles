@@ -1,0 +1,43 @@
+{
+  "pill": {
+    "segments": [
+      "model",
+      "thinking",
+      "runtime",
+      "cwd",
+      "git",
+      "context",
+      "cost",
+      "throughput",
+      "queue",
+      "subagents",
+      "time"
+    ]
+  },
+  "colors": {
+    "model": "bold #cba6f7",
+    "thinking": "#b4befe",
+    "runtime": "#94a3b8",
+    "cwd": "#a6e3a1",
+    "gitBranch": "#f9e2af",
+    "gitDirty": "bold #f38ba8",
+    "gitPr": "#f5a97f",
+    "context": "#89dceb",
+    "cost": "#fab387",
+    "throughput": "#74c7ec",
+    "balance": "#cba6f7",
+    "queue": "#eba0ac",
+    "subagents": "#a6e3a1",
+    "time": "#9399b2"
+  },
+  "icons": {
+    "mode": "nerdFont"
+  },
+  "mouse": {
+    "copyNotice": false,
+    "clickToToggleExpandable": true
+  },
+  "editor": {
+    "editorMinRows": 2
+  }
+}

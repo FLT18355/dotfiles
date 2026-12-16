@@ -1,0 +1,18 @@
+{
+  "lastChangelogVersion": "1.10.0",
+  "packages": [
+    "npm:catppuccin-pi-theme",
+    "npm:pi-starline",
+    "npm:pi-tidy",
+    "npm:@bytetrue/pi-web-search",
+    "npm:pi-bansos",
+    "npm:pi-patty-bg-tasks",
+    "npm:pi-compact-ex",
+    "npm:pi-splash",
+    "npm:pi-ask-user"
+  ],
+  "theme": "catppuccin-mocha",
+  "extensionChangelogVersions": {
+    "{\"source\":\"npm:pi-tidy\",\"scope\":\"user\"}": "0.14.2"
+  }
+}
