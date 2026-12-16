@@ -12,6 +12,10 @@ default:
 pi-list:
     @scripts/pi-list.sh
 
+# 同步 ~/.pi/agent 的配置到 config/pi/agent/：just pi-sync [-n]
+pi-sync *args:
+    @scripts/pi_sync.py {{args}}
+
 # 生成已安装包清单到 doc/（pacman/brew 各一个 txt）：just get-packages [pacman|brew]
 get-packages *args:
     @scripts/get-packages.sh {{args}}
