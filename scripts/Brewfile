@@ -30,8 +30,9 @@ brew "flt18355/nekos/gtx"
 # Terminal music player
 brew "flt18355/nekos/neko"
 # AI coding agent CLI (oh-my-pi)
-brew "flt18355/nekos/omp"
+brew "flt18355/nekos/omp", pin: true
 cargo "cargo-cache"
 cargo "gitx"
 cargo "metrocity"
+cargo "six-seven"
 uv "yt-dlp"
