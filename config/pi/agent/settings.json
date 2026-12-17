@@ -7,12 +7,14 @@
     "npm:@bytetrue/pi-web-search",
     "npm:pi-bansos",
     "npm:pi-patty-bg-tasks",
-    "npm:pi-compact-ex",
-    "npm:pi-ask-user"
+    "npm:pi-ask-user",
+    "npm:@timmyjl12/pi-model-picker",
+    "npm:pi-tuck"
   ],
-  "theme": "catppuccin-mocha",
+  "theme": "catppuccin",
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-tidy\",\"scope\":\"user\"}": "0.14.2",
-    "{\"source\":\"npm:@prjct.app/pi-header\",\"scope\":\"user\"}": "0.3.1"
+    "{\"source\":\"npm:@prjct.app/pi-header\",\"scope\":\"user\"}": "0.3.1",
+    "{\"source\":\"npm:@timmyjl12/pi-model-picker\",\"scope\":\"user\"}": "0.2.3"
   }
 }
