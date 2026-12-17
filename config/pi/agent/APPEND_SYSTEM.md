@@ -17,7 +17,7 @@
   - 如果是你使用git提交, 一律加上[AI]前缀
 
 ### Rust开发:
-rust开发禁止使用rustup, 尽量不使用cargo build --release进行测试代码是否有错误, 多用cargo test, cargo build, 并且不要重复的多次cargo build
+rust开发禁止使用rustup, 禁止cargo build --release进行测试代码是否有错误 用户说了才可以, 多用cargo test, cargo build, 并且不要重复的多次cargo build
 
 > 最好使用脚本进行测试 如果用户说明要用herdr, 就用herdr
 

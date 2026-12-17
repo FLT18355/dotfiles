@@ -8,11 +8,11 @@
     "npm:pi-bansos",
     "npm:pi-patty-bg-tasks",
     "npm:pi-compact-ex",
-    "npm:pi-splash",
     "npm:pi-ask-user"
   ],
   "theme": "catppuccin-mocha",
   "extensionChangelogVersions": {
-    "{\"source\":\"npm:pi-tidy\",\"scope\":\"user\"}": "0.14.2"
+    "{\"source\":\"npm:pi-tidy\",\"scope\":\"user\"}": "0.14.2",
+    "{\"source\":\"npm:@prjct.app/pi-header\",\"scope\":\"user\"}": "0.3.1"
   }
 }
