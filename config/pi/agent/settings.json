@@ -5,11 +5,11 @@
     "npm:pi-tidy",
     "npm:@bytetrue/pi-web-search",
     "npm:pi-bansos",
-    "npm:pi-patty-bg-tasks",
     "npm:pi-ask-user",
     "npm:@timmyjl12/pi-model-picker",
     "npm:pi-tuck",
-    "npm:pi-starline"
+    "npm:pi-starline",
+    "npm:pi-background-tasks"
   ],
   "theme": "catppuccin",
   "extensionChangelogVersions": {
@@ -18,6 +18,5 @@
     "{\"source\":\"npm:@timmyjl12/pi-model-picker\",\"scope\":\"user\"}": "0.2.3",
     "{\"source\":\"npm:pi-tuck\",\"scope\":\"user\"}": "1.19.8",
     "{\"source\":\"npm:pi-powerline-footer\",\"scope\":\"user\"}": "0.22.0"
-  },
-  "workingVibe": true
+  }
 }
