@@ -14,7 +14,6 @@
   - 如果要求阅读这个项目, 千万不要全读文件, 只读你需要的部分
   - 如果用户没有说测试, 就不用测试
   - TUI项目一律不能使用emoji, 使用nerd font
-  - 如果是你使用git提交, 一律加上[AI]前缀
 
 ### Rust开发:
 rust开发禁止使用rustup, 禁止cargo build --release进行测试代码是否有错误 用户说了才可以, 多用cargo test, cargo build, 并且不要重复的多次cargo build

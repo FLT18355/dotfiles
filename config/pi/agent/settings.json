@@ -2,19 +2,22 @@
   "lastChangelogVersion": "1.10.0",
   "packages": [
     "npm:catppuccin-pi-theme",
-    "npm:pi-starline",
     "npm:pi-tidy",
     "npm:@bytetrue/pi-web-search",
     "npm:pi-bansos",
     "npm:pi-patty-bg-tasks",
     "npm:pi-ask-user",
     "npm:@timmyjl12/pi-model-picker",
-    "npm:pi-tuck"
+    "npm:pi-tuck",
+    "npm:pi-starline"
   ],
   "theme": "catppuccin",
   "extensionChangelogVersions": {
     "{\"source\":\"npm:pi-tidy\",\"scope\":\"user\"}": "0.14.2",
     "{\"source\":\"npm:@prjct.app/pi-header\",\"scope\":\"user\"}": "0.3.1",
-    "{\"source\":\"npm:@timmyjl12/pi-model-picker\",\"scope\":\"user\"}": "0.2.3"
-  }
+    "{\"source\":\"npm:@timmyjl12/pi-model-picker\",\"scope\":\"user\"}": "0.2.3",
+    "{\"source\":\"npm:pi-tuck\",\"scope\":\"user\"}": "1.19.8",
+    "{\"source\":\"npm:pi-powerline-footer\",\"scope\":\"user\"}": "0.22.0"
+  },
+  "workingVibe": true
 }
