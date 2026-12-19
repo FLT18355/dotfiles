@@ -36,12 +36,11 @@
   - fresh(https://github.com/sinelaw/fresh): 比neovim更快, 更好
 
 - Agent
-  - oh-my-pi(https://github.com/can1357/oh-my-pi)[最主要使用]
+  - oh-my-pi(https://github.com/can1357/oh-my-pi)
+  - pi(主力Agent)
   - opencode
 
 - Skills
-  - caveman(https://github.com/JuliusBrussee/caveman): 节省token, 让AI说话像原始人一样, 可以装在pi, oh-my-pi作为插件
-  - ponytail(https://github.com/DietrichGebert/ponytail): 让你的AI变懒, 同样可以作为插件
   - taste-skill(https://github.com/Leonxlnx/taste-skill): 那你的AI做的前端效果更棒
   - impeccable(https://github.com/pbakaus/impeccable): 去除AI做的前端的AI味
 
