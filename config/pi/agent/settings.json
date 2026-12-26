@@ -1,0 +1,16 @@
+{
+  "defaultModel": "opencode-zen-free/deepseek-v4.1-flash-free",
+  "defaultProvider": "magpie",
+  "lastChangelogVersion": "1.11.0",
+  "packages": [
+    "npm:@bytetrue/pi-web-search",
+    "npm:pi-bansos",
+    "npm:pi-ask-user",
+    "npm:@timmyjl12/pi-model-picker",
+    "npm:pi-tuck",
+    "npm:pi-background-tasks",
+    "npm:@narumitw/pi-starship",
+    "npm:pi-tidy"
+  ],
+  "theme": "catppuccin-mocha"
+}

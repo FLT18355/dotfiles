@@ -1,0 +1,29 @@
+{
+  "theme": "dark",
+  "contrast": "normal",
+  "accent": "#cba6f7",
+  "wallpaper": 1797681556628,
+  "lang": "system",
+  "tray": "panel",
+  "currency": "usd",
+  "dockSettled": true,
+  "otel": {},
+  "sessionReads": {
+    "asked": false
+  },
+  "updateEvery": 360,
+  "updateMirror": "https://v4.gh-proxy.org/",
+  "trayUsageEvery": 3,
+  "useFor": [
+    "own",
+    "sub",
+    "pool"
+  ],
+  "useForChosen": true,
+  "useForHintOff": true,
+  "chinaMirror": true,
+  "textSize": 110,
+  "modelOutputs": {
+    "sensenova/*": 32000
+  }
+}

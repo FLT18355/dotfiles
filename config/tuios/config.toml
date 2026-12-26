@@ -1,0 +1,189 @@
+# TUIOS Configuration File
+# This file allows you to customize appearance and keybindings
+#
+# Configuration location: ~/.config/tuios/config.toml
+# Documentation: https://github.com/Gaurav-Gosain/tuios
+# For keybindings documentation, run: tuios keybinds list
+#
+# tuios watches this file. A save takes effect at once, with no restart.
+# tuios does not apply a file that has an error. It keeps the settings that
+# are in use and shows the error on screen.
+
+# ============================================================================
+# APPEARANCE SETTINGS (融合自 Mocha Cozy 主题)
+# ============================================================================
+[appearance]
+# 基础背景与透明度
+background = 'theme'
+desktop_background = '#11111b'
+dock_background = '#11111b'
+
+# 核心美学：渐变边框、胶囊标题、圆点按钮
+border_focused_gradient = '#cba6f7 #f5c2e7 #fab387'
+border_gradient_angle = 30
+border_unfocused_color = '#45475a'
+dim_unfocused = 12
+
+window_title_align = "center"
+window_title_style = "pill"
+
+# Dock 栏设置 (移到顶部)
+dockbar_position = "bottom"
+dock_workspace_tab_format = '{icon} {name}'
+dock_compact = true
+
+# 其他交互外观
+theme = 'look-mocha-cozy'
+gap = 1
+show_clock = true
+show_ram = true
+clock_format = '15:04:05'
+dock_workspace_label_max = 12
+scrollback_lines = 10000
+border_style = "rounded"
+frame_panels = false
+pane_overlays = false
+shared_borders = false
+time_marks = false
+zen_mode = "disabled"
+session_border = false
+
+[appearance.selection]
+search_fg = '#F5E7C8'
+match_fg = '#1C1B19'
+cursor_fg = "#CBA6F7"
+
+# 侧边栏设置 (融合自 Mocha Cozy)
+[appearance.sidebar]
+background = '#181825'
+density = 'roomy'
+header_style = 'icon'
+row_style = 'pill'
+sections = 'sessions,terminals,files'
+width = 26
+
+# 侧边栏其他细节
+show_numbers = false
+enabled = true
+
+# ============================================================================
+# DOCK COMPONENTS (融合自 Mocha Cozy)
+# ============================================================================
+[dock]
+center = []
+left = ['mode', 'workspaces']
+right = ['clock', 'session-controls']
+
+[dock.clock]
+format = '15:04'
+
+[dock.tabs]
+# 自定义工作区图标 (类似 Nerd Font 的文件、音乐、代码图片)
+number_glyphs = ['󰝤', '󰝥', '󰝦', '󰝧', '󰝨', '󰝩', '󰝪', '󰝫']
+
+# ============================================================================
+# NOTIFICATIONS
+# ============================================================================
+
+# ============================================================================
+# KEYBINDINGS (你的原生配置)
+# ============================================================================
+[keybindings]
+
+[keybindings.system]
+toggle_spotlight = ['b']
+
+[keybindings.prefix_mode]
+prefix_close_window = ['x']
+prefix_command_palette = ['P']
+prefix_equalize_splits = ['=']
+prefix_help = ['?']
+prefix_new_window = ['c']
+prefix_rotate_split = ['R']
+prefix_settings = [',']
+prefix_split_horizontal = ['-']
+prefix_split_vertical = ['|', '\']
+terminal_focus_down = ['down']
+terminal_focus_up = ['up']
+
+[keybindings.window_prefix]
+window_prefix_cancel = ['esc']
+window_prefix_close = ['x']
+window_prefix_new = ['n']
+window_prefix_next = ['tab']
+window_prefix_prev = ['shift+tab']
+window_prefix_tiling = ['t']
+
+[keybindings.minimize_prefix]
+minimize_prefix_cancel = ['esc']
+minimize_prefix_restore_all = ['M']
+
+[keybindings.workspace_prefix]
+workspace_prefix_cancel = ['esc']
+
+[keybindings.debug_prefix]
+debug_prefix_cancel = ['esc']
+
+[keybindings.tape_prefix]
+tape_prefix_cancel = ['esc']
+tape_prefix_manager = ['m']
+
+[keybindings.layout_prefix]
+layout_prefix_cancel = ['esc']
+
+[keybindings.terminal_mode]
+terminal_focus_down = ['alt+down']
+terminal_focus_up = ['alt+up']
+terminal_paste_host = ['ctrl+shift+v', 'super+v', 'shift+super+v']
+
+[keybindings.inbox]
+inbox_close = ['esc', 'q']
+inbox_deny_reason = ['n']
+inbox_down = ['j', 'down', 'ctrl+n']
+inbox_up = ['k', 'up', 'ctrl+p']
+
+# ============================================================================
+# DAEMON & STARTUP
+# ============================================================================
+[daemon]
+agent_detect_seconds = 0
+
+[startup]
+daemon = true
+tiled = true
+preferred_shell = "fish"
+layout = "bsp"
+
+[spotlight]
+enabled = false
+
+# ============================================================================
+# 自定义命令 (Lazygit 弹窗)
+# ============================================================================
+[[keybindings.command]]
+key = "prefix+alt+g"       # 快捷键：Ctrl+B -> Alt+G
+type = "popup"             # 临时弹窗，退出 lazygit 自动关闭
+command = "lazygit"        # 执行的命令
+description = "Lazygit"    # 描述
+width = "80%"              # 窗口宽度
+height = "80%"             # 窗口高度
+
+[appearance.scrollbar]
+style = "thin"
+tint = "#cba6f7"
+
+[appearance.sidebar.left]
+enabled = false
+
+[appearance.sidebar.right]
+enabled = true
+
+[motion]
+workspace = "none"
+layout = "off"
+zoom = "off"
+overlays = "off"
+sidebar = "off"
+scroll = "off"
+copy = "off"
+confetti = "off"

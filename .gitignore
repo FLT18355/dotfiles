@@ -1,0 +1,19 @@
+# 运行时生成的本机状态，不进仓库
+config/fish/fish_variables
+config/herdr/plugins.json
+config/crush/crush.json
+
+# 私密密钥：真实值放 ~/.secrets/，这里永远不该出现喵~
+secrets*
+*_API_KEY
+*.secret
+
+# Python
+__pycache__/
+*.pyc
+
+# 安装脚本备份
+*.bak.*
+
+tmp/
+.pi/

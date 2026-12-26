@@ -1,0 +1,33 @@
+# ============================================
+# 插件初始化
+# ============================================
+
+# 禁用默认欢迎语
+set -g fish_greeting ""
+
+# 仅在交互式 Shell 中加载以下配置
+if status is-interactive
+
+    # 1. 工具链版本管理 (mise)
+    type -q mise; and mise activate fish | source
+
+    # 2. 提示符配置 (Starship)
+    starship init fish | source
+    if type -q enable_transience
+        enable_transience
+    end
+
+    # 3. 模糊搜索与目录跳转 (注意：fzf 必须放在 Atuin 前面)
+    fzf --fish | source
+    zoxide init fish | source
+
+    # 4. 历史记录管理 (Atuin)
+    # 禁用 Atuin 自动绑键，防止冲突
+    set -gx ATUIN_NOBIND "true"
+    atuin init fish | source
+    
+    # 在 Fish 中 \cr 代表 Ctrl+R，比直接写 ctrl-r 更可靠
+    bind \cr _atuin_search
+    bind -M insert \cr _atuin_search
+
+end

@@ -1,0 +1,222 @@
+# A TOML linter such as https://taplo.tamasfe.dev/ can use this schema to validate your config.
+# If you encounter any issues, please make an issue at https://github.com/yazi-rs/schemas.
+# schema = "https://yazi-rs.github.io/schemas/yazi.json"
+
+[mgr]
+linemode = "size_and_mtime"
+ratio = [1, 3, 2]
+show_hidden = false
+show_symlink = true
+sort_by = "natural"
+sort_dir_first = true
+sort_reverse = true
+sort_sensitive = true
+
+[preview]
+image_delay = 0
+max_height = 5000
+max_width = 5000
+tab_size = 2
+ueberzug_offset = [0, 0, 0, 0]
+ueberzug_scale = 1
+
+[opener]
+extract = [
+  { run = 'unar "$1"', desc = "Extract here", for = "unix" },
+  { run = 'unar "%1"', desc = "Extract here", for = "windows" },
+]
+open = [
+  { run = 'xdg-open "$@"', desc = "Open", for = "linux" },
+  { run = 'open "$@"', desc = "Open", for = "macos" },
+  { run = 'start "" "%1"', orphan = true, desc = "Open", for = "windows" },
+]
+play = [
+  { run = 'open "$@"', orphan = true, for = "unix" },
+  { run = 'mpv --vo=libmpv --geometry=50% --no-border --focus-on=open --mute=yes "$@"', orphan = true, for = "unix" },
+  { run = 'mpv "%1"', orphan = true, for = "windows" },
+  { run = '''mediainfo "$1"; echo "Press enter to exit"; read''', block = true, desc = "Show media info", for = "unix" },
+]
+iina = [
+  { run = 'exec python3 -S "${XDG_CONFIG_HOME:-$HOME/.config}/yazi/scripts/yazi_iina.py" -- "$@"', desc = "IINA (reuse instance)", for = "macos" },
+]
+reveal = [
+  { run = 'open -R "$1"', desc = "Reveal", for = "macos" },
+  { run = 'explorer /select, "%1"', orphan = true, desc = "Reveal", for = "windows" },
+  { run = '''exiftool "$1"; echo "Press enter to exit"; read''', block = true, desc = "Show EXIF", for = "unix" },
+]
+rootbrowse = [{ run = 'rootbrowse "$1"', orphan = true, for = "unix" }]
+rbtuple = [{ run = '''bash -lc 'source "$HOME/dotfiles/bash/functions"; rbtuple "$@"' rbtuple "$@"''', desc = "rbtuple", orphan = true, for = "unix" }]
+root = [{ run = 'exec "${XDG_CONFIG_HOME:-$HOME/.config}/yazi/scripts/yazi_root.sh" "$@"', block = false, orphan = true, for = "unix", desc = "Load macro in bkg" }]
+root_on_mac = [{ run = 'python3 "${YAZI_CONFIG_HOME:-${XDG_CONFIG_HOME:-$HOME/.config}/yazi}/scripts/kzw_root_macro.py" %s', block = true, for = "linux", desc = "Run in Local ROOT" }]
+root_no_pull = [{ run = 'exec "${XDG_CONFIG_HOME:-$HOME/.config}/yazi/scripts/yazi_root_without_pull.sh" "$1"', block = false, orphan = true, for = "unix", desc = "Display without pull" }]
+root_zoom = [{ run = 'exec "${XDG_CONFIG_HOME:-$HOME/.config}/yazi/scripts/yazi_root_zoom_prompt.sh" "$1"', block = true, orphan = false, for = "unix", desc = "Display with axis zoom" }]
+root_compare_2d = [{ run = 'exec "${XDG_CONFIG_HOME:-$HOME/.config}/yazi/scripts/yazi_root_compare_2d.sh" "$@"', block = false, orphan = true, for = "unix", desc = "Compare selected 2D macro pairs" }]
+rootpair = [{ run = '''dir="$1"; set --; for name in h_mjpsipi2h.C h_mjpsipih.C h_mjpsik2h.C h_mjpsikh.C; do macro="$dir/$name"; [ -f "$macro" ] && set -- "$@" "$macro"; done; [ "$#" -gt 0 ] && exec "${XDG_CONFIG_HOME:-$HOME/.config}/yazi/scripts/yazi_root.sh" "$@"''', block = false, orphan = true, for = "unix", desc = "Open h and 2h pi/K macros" }]
+exotics10x = [{ run = 'YAZI_SCALE_EXOTICS=10 exec "${XDG_CONFIG_HOME:-$HOME/.config}/yazi/scripts/yazi_root.sh" "$@"', block = false, orphan = true, for = "unix", desc = "Load macro, scale exotic PDFs 10x" }]
+sioyek = [{ run = 'sioyek "$1"', orphan = true, for = "unix" }]
+skim = [
+  { run = 'open -a Skim %s', desc = "Skim", orphan = true, for = "macos" },
+  { run = 'python3 "${YAZI_CONFIG_HOME:-${XDG_CONFIG_HOME:-$HOME/.config}/yazi}/scripts/kzw_viewer.py" pdf %s', desc = "Live PDF on Mac", block = true, for = "linux" },
+]
+preview_image = [
+  { run = 'open -b com.apple.Preview %s', desc = "Preview", orphan = true, for = "macos" },
+  { run = 'python3 "${YAZI_CONFIG_HOME:-${XDG_CONFIG_HOME:-$HOME/.config}/yazi}/scripts/kzw_viewer.py" image %s', desc = "Preview on Mac", block = true, for = "linux" },
+]
+x11_pdf = [{ run = 'bash "${XDG_CONFIG_HOME:-$HOME/.config}/yazi/scripts/yazi_x11_pdf.sh" "$@"', desc = "Open via X11", for = "linux" }]
+x11_png = [{ run = '''if [ -n "$SSH_CONNECTION" ] && [ -n "$DISPLAY" ]; then for viewer in mupdf-gl feh nsxiv sxiv imv eog ristretto; do if command -v "$viewer" >/dev/null; then exec "$viewer" "$@"; fi; done; fi; exec xdg-open "$@"''', desc = "Open via X11", for = "linux" }]
+zathura = [{ run = 'zathura "$1"', orphan = true, for = "unix" }]
+yac = [{ name = "YAC", run = 'open -a "YACReader" "$1"', orphan = true, for = "macos"}]
+
+[open]
+prepend_rules = [
+  { mime = "video/*", use = ["iina", "play", "reveal"] },
+  # FreeCAD documents are ZIP containers. Use their macOS file association.
+  { url = "*.[fF][cC][sS][tT][dD]", use = ["open", "reveal"] },
+  { url = "*/", use = [
+    "rootpair",
+    "edit",
+    "open",
+    "reveal",
+  ] },
+  # MIME detection may still be pending, or the PDF may be mid-rebuild.
+  { url = "*.[pP][dD][fF]", use = ["skim", "x11_pdf", "open", "zathura", "reveal"] },
+  { mime = "application/pdf", use = [
+    "skim",
+    "x11_pdf",
+    "open",
+    "zathura",
+    "reveal",
+  ] },
+  { mime = "image/*", use = [
+    "preview_image",
+    "x11_png",
+    "open",
+  ] },
+  { url = "*.root", use = [
+    "rbtuple",
+  ] },
+  { mime = "application/zip", use = [
+    "yac",
+  ] },
+    { url = "*.C", use = [
+      "edit",
+      "root_on_mac",
+      "root",
+      "root_compare_2d",
+      "root_no_pull",
+      "root_zoom",
+      "exotics10x",
+   ] },
+]
+
+[tasks]
+bizarre_retry = 5
+image_alloc = 536870912  # 512MB
+image_bound = [0, 0]
+macro_workers = 25
+micro_workers = 10
+suppress_preload = false
+
+[plugin]
+prepend_preloaders = [
+  { url = "/Users/*/SSHFS/**", run = "noop" },
+  { url = "/Volumes/**", run = "noop" },
+]
+preloaders = [
+  { mime = "image/{avif,hei?,jxl}", run = "nopreview magick" },
+  { mime = "image/svg+xml", run = "nopreview svg" },
+  { mime = "image/*", run = "nopreview image" },
+  { mime = "video/*", run = "nopreview video" },
+  { mime = "font/*", run = "nopreview font" },
+  { mime = "application/ms-opentype", run = "nopreview font" },
+]
+# prepend_previewers = [
+#   { name = "/Users/*/SSHFS/**", run = "noop" },
+#   { url = "/Users/*/SSHFS/**", run = "noop" },
+# ]
+previewers = [
+  { url = "*/", run = "folder", sync = true },
+  { url = "/Users/*/SSHFS/**/*.pdf", run = "nopreview fit-pdf --remote" },
+  { url = "*.C", run = "nopreview root-preview --fallback=code" },
+  # Code
+  { mime = "text/*", run = "nopreview code" },
+  { mime = "*/xml", run = "nopreview code" },
+  { mime = "*/javascript", run = "nopreview code" },
+  { mime = "*/x-wine-extension-ini", run = "nopreview code" },
+  # JSON
+  { mime = "application/json", run = "nopreview json" },
+  # Image
+  { mime = "image/vnd.djvu", run = "noop" },
+  { mime = "image/*", run = "nopreview fit-image" },
+  # Video
+  { mime = "video/*", run = "nopreview fit-video" },
+  # PDF
+  { mime = "application/pdf", run = "nopreview fit-pdf" },
+  # Archive
+  { mime = "application/zip", run = "nopreview archive" },
+  { mime = "application/gzip", run = "nopreview archive" },
+  { mime = "application/x-tar", run = "nopreview archive" },
+  { mime = "application/x-bzip", run = "nopreview archive" },
+  { mime = "application/x-bzip2", run = "nopreview archive" },
+  { mime = "application/x-7z-compressed", run = "nopreview archive" },
+  { mime = "application/x-rar", run = "nopreview archive" },
+  { mime = "application/xz", run = "nopreview archive" },
+]
+
+[input]
+# cd
+cd_offset = [0, 2, 50, 3]
+cd_origin = "top-center"
+cd_title = "Change directory:"
+
+# create
+create_offset = [0, 2, 50, 3]
+create_origin = "top-center"
+create_title = ["Create:", "Create (dir):"]
+
+# rename
+rename_offset = [0, 1, 50, 3]
+rename_origin = "hovered"
+rename_title = "Rename:"
+
+# filter
+filter_offset = [0, 2, 50, 3]
+filter_origin = "top-center"
+filter_title = "Filter:"
+
+# find
+find_offset = [0, 2, 50, 3]
+find_origin = "top-center"
+find_title = ["Find next:", "Find previous:"]
+
+# search
+search_offset = [0, 2, 50, 3]
+search_origin = "top-center"
+search_title = "Search:"
+
+# shell
+shell_offset = [0, 2, 50, 3]
+shell_origin = "top-center"
+shell_title = ["Shell:", "Shell (block):"]
+
+[confirm]
+trash_offset = [0, 2, 50, 3]
+trash_origin = "top-center"
+trash_title = "Move {n} selected file{s} to trash? (y/N)"
+
+delete_offset = [0, 2, 50, 3]
+delete_origin = "top-center"
+delete_title = "Delete {n} selected file{s} permanently? (y/N)"
+
+overwrite_offset = [0, 2, 50, 3]
+overwrite_origin = "top-center"
+overwrite_title = "Overwrite an existing file? (y/N)"
+
+quit_offset = [0, 2, 50, 3]
+quit_origin = "top-center"
+quit_title = "{n} task{s} running, sure to quit? (y/N)"
+
+[pick]
+open_offset = [0, 1, 50, 7]
+open_origin = "hovered"
+open_title = "Open with:"

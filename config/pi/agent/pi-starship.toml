@@ -1,0 +1,122 @@
+# ==========================================
+# pi-starship - Catppuccin Mocha Purple Powerline
+# 顺序: Mauve -> Pink -> Lavender -> Blue -> Yellow -> Surface1
+# ==========================================
+
+palette = "catppuccin_mocha"
+
+format = """
+[](mauve)\
+$brand\
+$model\
+[](bg:pink fg:mauve)\
+$directory\
+[](bg:lavender fg:pink)\
+$git_branch\
+$git_status\
+[](bg:blue fg:lavender)\
+$thinking\
+$activity\
+[](bg:yellow fg:blue)\
+$context\
+[](bg:surface1 fg:yellow)\
+$time\
+[ ](fg:surface1)\
+"""
+
+# ==========================================
+# 1. Mauve: brand + model
+# ==========================================
+[brand]
+format = "[ $symbol ]($style)"
+symbol = ""
+style = "bg:mauve fg:crust bold"
+
+[model]
+format = "[$model ]($style)"
+style = "bg:mauve fg:crust bold"
+
+# ==========================================
+# 2. Pink: directory
+# ==========================================
+[directory]
+format = "[ 󰉋 $path ]($style)"
+style = "bg:pink fg:crust bold"
+truncation_length = 3
+truncation_symbol = "…/"
+
+# ==========================================
+# 3. Lavender: git
+# ==========================================
+[git_branch]
+format = "[ $symbol $branch ]($style)"
+symbol = "󰊢"
+style = "bg:lavender fg:crust bold"
+
+[git_status]
+format = "[$all_status$ahead_behind ]($style)"
+style = "bg:lavender fg:crust bold"
+
+# ==========================================
+# 4. Blue: thinking + activity (无重复图标)
+# ==========================================
+[thinking]
+format = "[ $symbol $level ]($style)"
+symbol = "󰔟"
+style = "bg:blue fg:crust bold"
+
+[activity]
+format = "[ $text ]($style)"
+symbol = ""                     # 移除 symbol，只用 $text，避免图标重复
+style = "bg:blue fg:crust bold"
+
+# ==========================================
+# 5. Yellow: context (修复 style 警告)
+# ==========================================
+[context]
+format = "[ $symbol $percentage ]($style)"
+symbol = "󰍛"
+# ❌ 不要在这里写 style
+
+[[context.display]]
+threshold = 0
+style = "bg:yellow fg:crust bold"
+hidden = false
+
+# ==========================================
+# 6. Surface1: time
+# ==========================================
+[time]
+format = "[ 󱑎 $time ]($style)"
+style = "bg:surface1 fg:text bold"
+
+# ==========================================
+# Catppuccin Mocha 完整调色板
+# ==========================================
+[palettes.catppuccin_mocha]
+rosewater = "#f5e0dc"
+flamingo = "#f2cdcd"
+pink = "#f5c2e7"
+mauve = "#cba6f7"
+red = "#f38ba8"
+maroon = "#eba0ac"
+peach = "#fab387"
+yellow = "#f9e2af"
+green = "#a6e3a1"
+teal = "#94e2d5"
+sky = "#89dceb"
+sapphire = "#74c7ec"
+blue = "#89b4fa"
+lavender = "#b4befe"
+text = "#cdd6f4"
+subtext1 = "#bac2de"
+subtext0 = "#a6adc8"
+overlay2 = "#9399b2"
+overlay1 = "#7f849c"
+overlay0 = "#6c7086"
+surface2 = "#585b70"
+surface1 = "#45475a"
+surface0 = "#313244"
+base = "#1e1e2e"
+mantle = "#181825"
+crust = "#11111b"

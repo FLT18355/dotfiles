@@ -1,0 +1,288 @@
+# 喵~ dotfiles 的 mise 任务清单，仓库唯一的任务入口
+# 用法：mise run <任务> [参数...]，不带参数就列出所有任务
+# 小贴士：mise 会用 Tera 渲染 run 脚本，别在 bash 里写 ${#...} 喵，那会被当成注释！
+
+# ==========================================
+#  默认任务：列出所有可用命令
+# ==========================================
+[tasks.default]
+description = "列出所有可用任务"
+run = "mise tasks"
+
+# ==========================================
+#  文档与配置同步
+# ==========================================
+
+# 列出所有可同步的目标（内部用，不列在 mise tasks 里）
+[tasks."sync-list"]
+description = "列出所有可同步的目标（内部用）"
+hide = true
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+echo "󰍉 可同步的目标有："
+echo " 󰁔 mise run sync pi-list        生成 pi 扩展清单 → doc/pi-extensions.md"
+echo " 󰁔 mise run sync get-packages   导出包清单 [pacman|bun]"
+echo " 󰁔 mise run sync pi-sync        同步 pi 配置 [-n 预览]"
+echo " 󰁔 mise run sync ocjson         同步 opencode 配置（去密，单向）[-n 预览]"
+echo " 󰁔 mise run sync crush          同步 crush 配置 [-n 预览] [--push 反向] [--prune]"
+echo " 󰁔 mise run sync fish           同步 fish 配置 [-n 预览] [--push 反向] [--prune]"
+echo " 󰁔 mise run sync mise           同步 mise 配置 [-n 预览] [--push 反向] [--prune]"
+echo " 󰁔 mise run sync git            同步 lazygit / gitconfig / 配色 [-n 预览] [--push 反向] [--prune]"
+echo " 󰁔 mise run sync all            依次跑 pi-list + get-packages + pi-sync + ocjson + mise + git"
+echo " 󰁔 mise run sync check          看看本地和仓库差在哪（只读，安全）"
+'''
+
+# 文档生成 + 配置同步：mise run sync [目标] [参数...]
+[tasks.sync]
+description = "文档生成 + 配置同步"
+usage = '''
+arg "[target]" default="" help="同步目标"
+arg "[args]" var=#true help="额外参数，只传给选中的目标"
+'''
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+
+TARGET="${usage_target:-}"
+# ✦ 可变参数是一整个 shell-quoted 字符串，eval 一下变数组喵
+eval "ARGS=(${usage_args:-})"
+
+# ✦ 不带参数就列清单，比默认跑全量安全喵
+if [ -z "$TARGET" ]; then
+    mise -C "{{ config_root }}" run sync-list
+    exit 0
+fi
+
+# ✦ 参数只交给选中的那个目标，不一股脑塞给所有脚本
+case "$TARGET" in
+    pi-list)
+        scripts/sync/pi_list.py
+        ;;
+    get-packages)
+        scripts/sync/get_packages.py "${ARGS[@]}"
+        ;;
+    pi-sync)
+        scripts/sync/conf_sync.py pi "${ARGS[@]}"
+        ;;
+    ocjson)
+        scripts/sync/conf_sync.py ocjson "${ARGS[@]}"
+        ;;
+    crush)
+        scripts/sync/conf_sync.py crush "${ARGS[@]}"
+        ;;
+    fish)
+        scripts/sync/conf_sync.py fish "${ARGS[@]}"
+        ;;
+    mise)
+        scripts/sync/conf_sync.py mise "${ARGS[@]}"
+        ;;
+    git)
+        scripts/sync/conf_sync.py git "${ARGS[@]}"
+        ;;
+    check)
+        # 只读预览，哪个失败都不影响后面的喵
+        echo "✦ pi 配置差异"
+        scripts/sync/conf_sync.py pi -n -q || true
+        echo
+        echo "✦ opencode 配置差异"
+        scripts/sync/conf_sync.py ocjson -n -q || true
+        echo
+        echo "✦ fish 配置差异"
+        scripts/sync/conf_sync.py fish -n -q || true
+        echo
+        echo "✦ crush 配置差异"
+        scripts/sync/conf_sync.py crush -n -q || true
+        echo
+        echo "✦ mise 配置差异"
+        scripts/sync/conf_sync.py mise -n -q || true
+        echo
+        echo "✦ git 工作流配置差异"
+        scripts/sync/conf_sync.py git -n -q || true
+        ;;
+    all)
+        # ✦ fish 方向敏感，故意不放进 all
+        if [ -n "${ARGS[*]:-}" ]; then
+            echo "󰀦  all 不接受额外参数喵，想预览请对单个目标传 -n"
+            exit 1
+        fi
+        echo "✦ 生成 pi 扩展清单..."
+        scripts/sync/pi_list.py
+        echo "✦ 导出包清单..."
+        scripts/sync/get_packages.py
+        echo "✦ 同步 pi 配置..."
+        scripts/sync/conf_sync.py pi
+        echo "✦ 同步 opencode 配置..."
+        scripts/sync/conf_sync.py ocjson
+        echo "✦ 同步 mise 配置..."
+        scripts/sync/conf_sync.py mise
+        echo "✦ 同步 git 工作流配置..."
+        scripts/sync/conf_sync.py git
+        ;;
+    *)
+        echo "󰅚 未知目标：$TARGET"
+        mise -C "{{ config_root }}" run sync-list
+        exit 1
+        ;;
+esac
+
+echo "✓ 全部搞定啦~ ✦"
+'''
+
+# ==========================================
+#  缓存清理
+# ==========================================
+
+# 看看哪些管理器装了：mise run clean-cache-list
+[tasks."clean-cache-list"]
+description = "列出可清理的包管理器"
+run = "scripts/cache/clean.sh -l"
+
+# 预览要执行的清理命令：mise run clean-cache-dry [pip bun ...]
+[tasks."clean-cache-dry"]
+description = "预览缓存清理命令"
+usage = 'arg "[managers]" var=#true help="指定包管理器"'
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+eval "ARGS=(${usage_managers:-})"
+scripts/cache/clean.sh -n "${ARGS[@]}"
+'''
+
+# 清理包管理器缓存（交互，可指定管理器）：mise run clean-cache [pip bun ...]
+[tasks."clean-cache"]
+description = "清理包管理器缓存（交互）"
+usage = 'arg "[managers]" var=#true help="指定包管理器"'
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+eval "ARGS=(${usage_managers:-})"
+scripts/cache/clean.sh "${ARGS[@]}"
+'''
+
+# ==========================================
+#  更新脚本管理
+# ==========================================
+
+# 列出所有可用的更新脚本
+[tasks."update-list"]
+description = "列出所有可用的更新脚本"
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+echo "󰍉 可用的更新脚本有："
+ls scripts/updater/*.py | xargs -n 1 basename | sed 's/\.py$//' | awk '{print " 󰁔 mise run update " $1}'
+'''
+
+# 运行更新脚本：mise run update <脚本名>（不带参数则列出所有可用脚本）
+[tasks.update]
+description = "运行更新脚本"
+usage = '''
+arg "[script]" default="" help="更新脚本名（不含 .py）"
+'''
+run = '''
+#!/usr/bin/env bash
+set -e
+
+SCRIPT="${usage_script:-}"
+
+if [ -z "$SCRIPT" ]; then
+    mise -C "{{ config_root }}" run update-list
+    exit 0
+fi
+
+FILE="scripts/updater/$SCRIPT.py"
+
+if [ ! -f "$FILE" ]; then
+    echo "󰅚 错误：找不到脚本 $FILE"
+    mise -C "{{ config_root }}" run update-list
+    exit 1
+fi
+
+echo "󰁔 正在执行：$FILE"
+python "$FILE"
+echo "󰄬 脚本执行完毕！"
+'''
+
+# ==========================================
+#  部署
+# ==========================================
+
+# 部署 mod/ 下所有工具到 ~/.local/bin：mise run mod
+[tasks.mod]
+description = "部署 mod/ 下所有工具到 ~/.local/bin"
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+BIN_DIR="${HOME}/.local/bin"
+echo "󰏗 开始暴力部署 mod/ 下的所有工具到 ${BIN_DIR}..."
+mkdir -p "${BIN_DIR}"
+echo "󰄬 正在同步..."
+for file in mod/*; do
+    [ -f "$file" ] || continue
+    filename=$(basename "$file")
+    case "$filename" in
+        *.md|*.toml|*.lock) continue ;;
+    esac
+    echo " 󰄬 覆盖: $filename"
+    rm -rf "${BIN_DIR}/$filename"
+    cp -a "$file" "${BIN_DIR}/"
+done
+echo "✨ 部署完成！已覆盖至 ${BIN_DIR}"
+'''
+
+# ==========================================
+#  Git 自动化
+# ==========================================
+
+# 提交并推送：mise run ship "提交信息"
+[tasks.ship]
+description = "提交并推送当前分支"
+usage = '''
+arg "<msg>" help="提交信息"
+'''
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+MSG="${usage_msg?}"
+BRANCH=$(git branch --show-current)
+if [ -z "$BRANCH" ]; then
+    echo "󰀦  当前处于 detached HEAD，无法推送。请先 checkout 到一个分支。"
+    exit 1
+fi
+if [ -z "$(git status --porcelain)" ]; then
+    echo "󰀦  没有需要提交的变更。"
+    exit 0
+fi
+git add .
+git commit -m "$MSG"
+echo "󰁔  推送分支 $BRANCH..."
+git push origin "$BRANCH"
+'''
+
+# 安全的打标签：mise run tag v1.0.0 "发布说明"
+[tasks.tag]
+description = "打附注标签并推送"
+usage = '''
+arg "<version>" help="版本号，比如 v1.0.0"
+arg "<message>" help="发布说明"
+'''
+run = '''
+#!/usr/bin/env bash
+set -euo pipefail
+VERSION="${usage_version?}"
+MESSAGE="${usage_message?}"
+if [ -n "$(git status --porcelain)" ]; then
+    echo "󰀦  工作区有未提交的改动，先提交再打标签！"
+    exit 1
+fi
+if git rev-parse -q --verify "refs/tags/$VERSION" >/dev/null; then
+    echo "󰀦  标签 $VERSION 已存在，先删掉再来喵"
+    exit 1
+fi
+echo "󰓻  正在创建标签 $VERSION..."
+git tag -a "$VERSION" -m "$MESSAGE"
+echo "󰁔  推送标签到远端..."
+git push origin "$VERSION"
+echo "󰄬  标签 $VERSION 已创建并推送！"
+'''

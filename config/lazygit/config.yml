@@ -1,0 +1,85 @@
+gui:
+  theme: # Catppuccin Mocha · 紫色主调（基础层，深浅终端通用）
+    activeBorderColor:
+      - '#cba6f7' # Mauve (激活边框 · 主紫)
+      - bold
+    inactiveBorderColor:
+      - '#a6adc8' # Subtext0 (非激活边框)
+    optionsTextColor:
+      - '#b4befe' # Lavender (选项文字 · 淡紫)
+    selectedLineBgColor:
+      - '#313244' # Surface0 (选中行背景)
+    selectedRangeBgColor:
+      - '#45475a' # Surface1 (多选范围背景)
+    cherryPickedCommitBgColor:
+      - '#45475a' # Surface1
+    cherryPickedCommitFgColor:
+      - '#f5c2e7' # Pink (cherry-pick 提交)
+    unstagedChangesColor:
+      - '#f38ba8' # Red (未暂存更改，保留红色以免被紫色淹没)
+    defaultFgColor:
+      - '#cdd6f4' # Text (默认前景色)
+    searchingActiveBorderColor:
+      - '#cba6f7' # Mauve (搜索时的边框 · 与激活边框统一)
+    authorColors:
+      '*': '#b4befe' # Lavender (作者名)
+
+  darkTheme: # v0.69.0 新增：深色终端下覆盖 theme，补全新 UI 元素的配色
+    selectedLineFgColor:
+      - '#cdd6f4' # Text：选中行文字保持默认前景色，避免被默认粗体/颜色干扰
+    selectedLineBgColor:
+      - '#313244' # Surface0：与 theme 一致，显式声明
+    inactiveViewSelectedLineBgColor:
+      - '#313244' # Surface0：非聚焦视图的选中行背景，避免回退到默认灰色
+    activeBorderColor:
+      - '#cba6f7' # Mauve
+      - bold
+    inactiveBorderColor:
+      - '#a6adc8' # Subtext0
+    searchingActiveBorderColor:
+      - '#cba6f7' # Mauve
+    optionsTextColor:
+      - '#b4befe' # Lavender
+    defaultFgColor:
+      - '#cdd6f4' # Text
+    unstagedChangesColor:
+      - '#f38ba8' # Red
+    authorColors:
+      '*': '#b4befe' # Lavender
+
+  showBottomLine: false
+  border: rounded
+  nerdFontsVersion: "3" # 开启 Nerd Font v3 图标
+  showRandomTip: false
+  showCommandLog: false
+  showFileTree: true # 左侧显示文件树
+  showListFooter: false # 隐藏底部列表统计
+
+  spinner:
+    frames:
+      - '⣾'
+      - '⣽'
+      - '⣻'
+      - '⢿'
+      - '⡿'
+      - '⣟'
+      - '⣯'
+      - '⣷'
+
+git:
+  diffRenderers:
+    - command: delta --dark --paging=never --syntax-theme="Catppuccin Mocha"
+      colorArg: always
+
+os:
+  edit: 'ttt {{filename}}'
+  editInTerminal: true
+
+promptToReturnFromSubprocess: false
+
+keybinding:
+  universal:
+    quit: [q, <c-c>]
+  commits:
+    moveDownCommit: <c-x>
+    moveUpCommit: <c-w>

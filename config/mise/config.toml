@@ -1,0 +1,23 @@
+[tools]
+atuin = "latest"
+bun = "latest"
+gh = "latest"
+"github:FLT18355/gitx-tui" = "latest"
+"github:FLT18355/neko" = "latest"
+"github:Gaurav-Gosain/tuios" = "latest"
+"github:eugenioenko/ttt" = "latest"
+"github:herdrdev/herdr" = "latest"
+hugo-extended = "latest"
+node = "latest"
+uv = "latest"
+
+[settings]
+# 告诉 mise 自动激活 uv 管理的虚拟环境
+python.uv_venv_auto = "source" 
+disable_tools = ["rust", "python"]
+
+[settings.node]
+mirror_url = "https://npmmirror.com/mirrors/node/"
+
+[settings.url_replacements]
+"https://github.com/" = "https://v4.gh-proxy.org/https://github.com/"
