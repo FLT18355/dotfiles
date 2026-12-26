@@ -6,7 +6,7 @@
         // png 是本地文件不进仓库；新机器没有的话会自动回退 Arch 预设 logo 喵~
         "source": "~/.config/fastfetch/images/gemini_g.png",
         "type": "kitty",
-        "height": 28,
+        "height": 24,
         "padding": {
             "top": 1,
             "left": 1,
@@ -19,9 +19,6 @@
         "separator": "  󰁔  ",
         "color": {
             "keys": "#b4befe"
-        },
-        "percent": {
-            "type": 3
         }
     },
 
@@ -94,7 +91,8 @@
 
         {
             "type": "title",
-            "key": "  󰀄 铲屎官"
+            "key": "  󰀄 铲屎官喵~",
+            "keyColor": "#cba6f7"
         },
         {
             "type": "custom",
@@ -105,7 +103,7 @@
             "type": "cpu",
             "key": "  󰻠 大脑喵",
             "keyColor": "#cba6f7",
-            "format": "\u001b[38;2;245;194;231m{1}\u001b[0m"
+            "format": "\u001b[38;2;245;194;231m{1} ({cores-logical}T)\u001b[0m"
         },
         
         // GPU
@@ -176,7 +174,7 @@
             "type": "uptime",
             "key": "  󰔛 醒着喵",
             "keyColor": "#f38ba8",
-            "format": "\u001b[38;2;249;226;175m{days}d {hours}h {minutes}m\u001b[0m"
+            "format": "\u001b[38;2;249;226;175m{days} 天 {hours} 时 {minutes} 分\u001b[0m"
         },
         {
             "type": "custom",
@@ -208,7 +206,7 @@
             "type": "command",
             "key": "  󰃭 几岁喵",
             "keyColor": "#f9e2af",
-            "text": "if [ -f /etc/install-date ]; then install_date=$(date -d \"$(cat /etc/install-date)\" +%s); current=$(date +%s); echo $(( (current - install_date) / 86400 )) days; else echo '未知喵~'; fi"
+            "text": "if [ -f /etc/install-date ]; then install_date=$(date -d \"$(cat /etc/install-date)\" +%s); current=$(date +%s); echo $(( (current - install_date) / 86400 )) 天; else echo '未知喵~'; fi"
         },
         {
             "type": "custom",
