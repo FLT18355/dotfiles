@@ -10,6 +10,7 @@
   pi        ~/.pi/agent                   → config/pi/agent     (白名单 + 黑名单)
   git       lazygit / ~/.config/git / 配色 → config/*，~/.gitconfig 脱敏后进仓库
   yazi      ~/.config/yazi                → config/yazi         (sshfs.list 等单机状态不同步)
+  tuios     ~/.config/tuios               → config/tuios        (.apply-config / look 快照不同步)
   ocjson    ~/.config/opencode/opencode.json → config/opencode/  (去密，单向)
 
 默认方向是「收进仓库」，换机器部署用 --push 反向喵~
@@ -262,6 +263,14 @@ TARGETS: dict[str, tuple[str, list[Job]]] = {
              deny_names=frozenset({".DS_Store", "sshfs.list"}),
              deny_dirs=frozenset({"__pycache__"}),
              deny_globs=("*.bak.*", "*.swp", "*.log", "__pycache__/*")),
+    ]),
+    # ── tuios：整目录，挡掉本机状态喵~（apply 时间戳、look 快照）
+    "tuios": ("tuios 配置", [
+        _job("", HOME / ".config" / "tuios", REPO / "config" / "tuios",
+             deny_names=frozenset({".apply-config", "look.saved.json",
+                                   ".DS_Store"}),
+             deny_dirs=frozenset({"__pycache__"}),
+             deny_globs=("*.bak.*", "*.swp", "*.log", "*.saved.json")),
     ]),
     # ── opencode：去密，单向喵~
     "ocjson": ("opencode 配置（去密，单向）", [
