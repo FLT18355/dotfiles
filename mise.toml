@@ -52,9 +52,13 @@ TARGET="${usage_target:-}"
 # ✦ 可变参数是一整个 shell-quoted 字符串，eval 一下变数组喵
 eval "ARGS=(${usage_args:-})"
 
-# ✦ 不带参数就列清单，比默认跑全量安全喵
+# ✦ 不带参数：交互终端弹 gum 选择器，否则列清单（比默认跑全量安全喵）
 if [ -z "$TARGET" ]; then
-    mise -C "{{ config_root }}" run sync-list
+    if [ -t 0 ] && [ -t 1 ] && command -v gum >/dev/null 2>&1; then
+        scripts/sync/conf_sync.py
+    else
+        mise -C "{{ config_root }}" run sync-list
+    fi
     exit 0
 fi
 

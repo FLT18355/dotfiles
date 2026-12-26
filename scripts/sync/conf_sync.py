@@ -18,7 +18,7 @@
 默认方向是「收进仓库」，换机器部署用 --push 反向喵~
 
 用法:
-  scripts/sync/conf_sync.py                # 列出所有目标
+  scripts/sync/conf_sync.py                # 交互终端里弹 gum 选择器，否则列清单
   scripts/sync/conf_sync.py fish           # 本地 → 仓库（日常）
   scripts/sync/conf_sync.py fish -n        # 只看看会做什么(dry-run)
   scripts/sync/conf_sync.py fish --push    # 仓库 → 本地（部署到新机器）
@@ -41,6 +41,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lib"))
 
 from _style import (  # noqa: E402
     console, header, step, path, dim, hl, done, warn, err, blank,
+    choose_multi, gum_ready,
 )
 
 HOME = Path.home()
@@ -503,33 +504,23 @@ def list_targets() -> None:
         console.print(f"  [{'lavender'}]{name.ljust(width)}[/]  [dim]{desc}[/]")
 
 
-def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(
-        description="dotfiles 唯一的配置同步器喵~（默认本地 → 仓库）",
-    )
-    parser.add_argument("target", nargs="?", help="同步目标，不带就列清单")
-    parser.add_argument("-n", "--dry-run", action="store_true",
-                        help="只预览，不真的写入")
-    parser.add_argument("--push", action="store_true",
-                        help="反向：仓库 → 本机（部署到新机器）")
-    parser.add_argument("--prune", action="store_true",
-                        help="删除对侧多出来、本侧没有的文件")
-    parser.add_argument("-q", "--quiet", action="store_true",
-                        help="只显示有变化的文件")
-    args = parser.parse_args(argv)
+def pick_targets() -> list[str]:
+    """gum 多选菜单喵~ 返回选中的目标名列表（取消就返回空）"""
+    width = max(len(t) for t in TARGETS)
+    labels, mapping = [], {}
+    for name, (desc, _jobs) in TARGETS.items():
+        label = f"{name.ljust(width)}  {desc}"
+        labels.append(label)
+        mapping[label] = name
+    picked = choose_multi("要同步哪些配置喵~", labels)
+    return [mapping[l] for l in picked if l in mapping]
 
-    if not args.target:
-        list_targets()
-        return 0
 
-    if args.target not in TARGETS:
-        err(f"未知目标：{hl(args.target)}")
-        list_targets()
-        return 1
-
-    desc, jobs = TARGETS[args.target]
+def run_target(name: str, args) -> bool:
+    """跑单个同步目标喵~ 返回是否成功"""
+    desc, jobs = TARGETS[name]
     arrow = "→" if args.push else "←"
-    header(f"conf_sync {arrow} {args.target}", desc)
+    header(f"conf_sync {arrow} {name}", desc)
 
     stats = {"new": 0, "upd": 0, "same": 0, "only": 0, "pruned": 0}
 
@@ -551,6 +542,51 @@ def main(argv=None) -> int:
         console.print(f"  {dim('dry-run 模式，什么都没写喵~')}")
     elif ok_all:
         done("配置搬好啦~")
+
+    return ok_all
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(
+        description="dotfiles 唯一的配置同步器喵~（默认本地 → 仓库）",
+    )
+    parser.add_argument("target", nargs="?",
+                        help="同步目标，不带就弹 gum 选择器 / 列清单")
+    parser.add_argument("-n", "--dry-run", action="store_true",
+                        help="只预览，不真的写入")
+    parser.add_argument("--push", action="store_true",
+                        help="反向：仓库 → 本机（部署到新机器）")
+    parser.add_argument("--prune", action="store_true",
+                        help="删除对侧多出来、本侧没有的文件")
+    parser.add_argument("-q", "--quiet", action="store_true",
+                        help="只显示有变化的文件")
+    args = parser.parse_args(argv)
+
+    # ✦ 不带目标：交互终端弹 gum 选择器，管道/CI 里退回清单喵~
+    if not args.target:
+        if not gum_ready():
+            list_targets()
+            return 0
+        targets = pick_targets()
+        if not targets:
+            console.print(f"  {dim('没选目标，什么都没做喵~')}")
+            return 0
+    else:
+        if args.target not in TARGETS:
+            err(f"未知目标：{hl(args.target)}")
+            list_targets()
+            return 1
+        targets = [args.target]
+
+    ok_all = True
+    for name in targets:
+        ok_all &= run_target(name, args)
+
+    if len(targets) > 1:
+        blank()
+        console.print(f"  {dim('一共跑了 ' + str(len(targets)) + ' 个目标喵~')}")
+        if ok_all:
+            done("全部搞定啦~")
 
     # ✦ 只有真出错才返回非零，让 `mise run sync all` 不会因为「仅单侧」中断
     return 0 if ok_all else 1
