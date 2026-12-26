@@ -12,6 +12,7 @@
   yazi      ~/.config/yazi                → config/yazi         (sshfs.list 等单机状态不同步)
   tuios     ~/.config/tuios               → config/tuios        (.apply-config / look 快照不同步)
   magpie    ~/.config/magpie              → config/magpie       (白名单，providers 密钥剥掉)
+  dust      ~/.config/dust                → config/dust         (只同步 config.toml)
   ocjson    ~/.config/opencode/opencode.json → config/opencode/  (去密，单向)
 
 默认方向是「收进仓库」，换机器部署用 --push 反向喵~
@@ -321,6 +322,13 @@ TARGETS: dict[str, tuple[str, list[Job]]] = {
              REPO / "config" / "magpie" / "providers.json",
              text_out=strip_magpie_providers,
              text_in=restore_magpie_providers),
+    ]),
+    # ── dust：只同步 config.toml 喵~
+    "dust": ("dust 配置", [
+        _job("", HOME / ".config" / "dust", REPO / "config" / "dust",
+             files=("config.toml",),
+             deny_names=frozenset({".DS_Store"}),
+             deny_globs=("*.bak", "*.bak.*", "*.swp")),
     ]),
     # ── opencode：去密，单向喵~
     "ocjson": ("opencode 配置（去密，单向）", [
