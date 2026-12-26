@@ -1,0 +1,8 @@
+{
+  "plugins": [
+    {
+      "spec": "@magpie-community/opencode-zen-free-auth@latest",
+      "addedAt": "2026-12-19T12:04:50.218384625Z"
+    }
+  ]
+}

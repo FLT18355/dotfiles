@@ -11,6 +11,7 @@
   git       lazygit / ~/.config/git / 配色 → config/*，~/.gitconfig 脱敏后进仓库
   yazi      ~/.config/yazi                → config/yazi         (sshfs.list 等单机状态不同步)
   tuios     ~/.config/tuios               → config/tuios        (.apply-config / look 快照不同步)
+  magpie    ~/.config/magpie              → config/magpie       (白名单，providers 密钥剥掉)
   ocjson    ~/.config/opencode/opencode.json → config/opencode/  (去密，单向)
 
 默认方向是「收进仓库」，换机器部署用 --push 反向喵~
@@ -63,6 +64,43 @@ def strip_ocjson(text: str):
     # ✦ 统一序列化，比较和写盘都用它，免得每次跑出假 diff
     note = f"已移除 {hl(', '.join(removed))}" if removed else ""
     return json.dumps(cfg, indent=2, ensure_ascii=False), note
+
+
+# ── magpie providers.json：provider 密钥剥掉喵~ ──────────────
+MAGPIE_KEY_FIELD = "key"
+
+
+def strip_magpie_providers(text: str):
+    """去掉各 provider 的 API key 喵~ 返回 (新文本, 提示)"""
+    cfg = json.loads(text)
+    hidden = []
+    for prov in cfg.get("providers", []):
+        if prov.get(MAGPIE_KEY_FIELD):
+            prov[MAGPIE_KEY_FIELD] = ""
+            hidden.append(prov.get("id", "?"))
+    note = f"已剥掉 {hl(len(hidden))} 个 provider 密钥" if hidden else ""
+    return json.dumps(cfg, indent=2, ensure_ascii=False) + "\n", note
+
+
+def restore_magpie_providers(repo_text: str, local_text: str):
+    """反向部署时把本机 provider 密钥补回去喵~ 返回 (新文本, 提示)"""
+    cfg = json.loads(repo_text)
+    local_keys = {}
+    if local_text:
+        try:
+            for prov in json.loads(local_text).get("providers", []):
+                if prov.get(MAGPIE_KEY_FIELD):
+                    local_keys[prov.get("id")] = prov[MAGPIE_KEY_FIELD]
+        except json.JSONDecodeError:
+            pass
+    restored = 0
+    for prov in cfg.get("providers", []):
+        key = local_keys.get(prov.get("id"))
+        if key and not prov.get(MAGPIE_KEY_FIELD):
+            prov[MAGPIE_KEY_FIELD] = key
+            restored += 1
+    note = f"补回本机 {hl(restored)} 个 provider 密钥" if restored else ""
+    return json.dumps(cfg, indent=2, ensure_ascii=False) + "\n", note
 
 
 # ── .gitconfig：敏感字段脱敏喵~ ─────────────────────────────
@@ -272,6 +310,18 @@ TARGETS: dict[str, tuple[str, list[Job]]] = {
              deny_dirs=frozenset({"__pycache__"}),
              deny_globs=("*.bak.*", "*.swp", "*.log", "*.saved.json")),
     ]),
+    # ── magpie：白名单，provider 密钥剥掉喵~
+    "magpie": ("magpie 配置", [
+        _job("", HOME / ".config" / "magpie", REPO / "config" / "magpie",
+             files=("settings.json", "plugins.json", "plugins.yml"),
+             deny_names=frozenset({".DS_Store"}),
+             deny_globs=("*.bak", "*.bak.*", "*.lock", "*.swp")),
+        # ✦ providers.json 单独一份，钩子只对 JSON 生效喵~
+        _job("providers", HOME / ".config" / "magpie" / "providers.json",
+             REPO / "config" / "magpie" / "providers.json",
+             text_out=strip_magpie_providers,
+             text_in=restore_magpie_providers),
+    ]),
     # ── opencode：去密，单向喵~
     "ocjson": ("opencode 配置（去密，单向）", [
         _job("", HOME / ".config" / "opencode" / "opencode.json",
@@ -355,16 +405,19 @@ def copy_file(src: Path, dst: Path, dry_run: bool) -> str:
     return status
 
 
-def sync_file(job: Job, src: Path, dst: Path, dry_run: bool) -> tuple[str, str]:
+def sync_file(job: Job, src: Path, dst: Path, dry_run: bool,
+              push: bool = False) -> tuple[str, str]:
     """同步单个文件喵~ 返回 (状态字, 提示)"""
     # ✦ 有清洗钩子的文本文件：先洗再比，保证目标永远不带密件喵
     if job.text_out or job.text_in:
         src_text = src.read_text(encoding="utf-8")
-        if job.text_in:  # push：仓库 → 本机，可能要还原本机敏感段
+        if push and job.text_in:  # push：仓库 → 本机，可能要还原本机敏感段
             local_text = dst.read_text(encoding="utf-8") if dst.exists() else ""
             content, note = job.text_in(src_text, local_text)
-        else:
+        elif job.text_out:
             content, note = job.text_out(src_text)
+        else:  # 只有 text_in 的钩子，pull 时原样搬运
+            content, note = src_text, ""
         return write_bytes(dst, content.encode("utf-8"), dry_run), note
 
     return copy_file(src, dst, dry_run), ""
@@ -385,7 +438,7 @@ def run_job(job: Job, push: bool, dry_run: bool, prune: bool, quiet: bool,
         if not src_root.exists():
             warn(f"{path(src_root)} 不存在，跳过喵")
             return True
-        status, note = sync_file(job, src_root, dst_root, dry_run)
+        status, note = sync_file(job, src_root, dst_root, dry_run, push)
         stats[status] += 1
         show(dst_root.name, status, dry_run, quiet)
         if note:
@@ -404,7 +457,7 @@ def run_job(job: Job, push: bool, dry_run: bool, prune: bool, quiet: bool,
 
     # ── 1. 正向同步喵~
     for rel in sorted(src_files):
-        status, note = sync_file(job, src_files[rel], dst_root / rel, dry_run)
+        status, note = sync_file(job, src_files[rel], dst_root / rel, dry_run, push)
         stats[status] += 1
         show(f"{prefix}{rel.as_posix()}", status, dry_run, quiet)
         if note:

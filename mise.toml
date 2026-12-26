@@ -31,7 +31,8 @@ echo " 󰁔 mise run sync mise           同步 mise 配置 [-n 预览] [--push 
 echo " 󰁔 mise run sync git            同步 lazygit / gitconfig / 配色 [-n 预览] [--push 反向] [--prune]"
 echo " 󰁔 mise run sync yazi           同步 yazi 配置 [-n 预览] [--push 反向] [--prune]"
 echo " 󰁔 mise run sync tuios          同步 tuios 配置 [-n 预览] [--push 反向] [--prune]"
-echo " 󰁔 mise run sync all            依次跑 pi-list + get-packages + pi-sync + ocjson + mise + git + yazi + tuios"
+echo " 󰁔 mise run sync magpie         同步 magpie 配置（provider 密钥剥离）[-n 预览] [--push 反向]"
+echo " 󰁔 mise run sync all            依次跑 pi-list + get-packages + pi-sync + ocjson + mise + git + yazi + tuios + magpie"
 echo " 󰁔 mise run sync check          看看本地和仓库差在哪（只读，安全）"
 '''
 
@@ -88,6 +89,9 @@ case "$TARGET" in
     tuios)
         scripts/sync/conf_sync.py tuios "${ARGS[@]}"
         ;;
+    magpie)
+        scripts/sync/conf_sync.py magpie "${ARGS[@]}"
+        ;;
     check)
         # 只读预览，哪个失败都不影响后面的喵
         echo "✦ pi 配置差异"
@@ -113,6 +117,9 @@ case "$TARGET" in
         echo
         echo "✦ tuios 配置差异"
         scripts/sync/conf_sync.py tuios -n -q || true
+        echo
+        echo "✦ magpie 配置差异"
+        scripts/sync/conf_sync.py magpie -n -q || true
         ;;
     all)
         # ✦ fish 方向敏感，故意不放进 all
@@ -136,6 +143,8 @@ case "$TARGET" in
         scripts/sync/conf_sync.py yazi
         echo "✦ 同步 tuios 配置..."
         scripts/sync/conf_sync.py tuios
+        echo "✦ 同步 magpie 配置..."
+        scripts/sync/conf_sync.py magpie
         ;;
     *)
         echo "󰅚 未知目标：$TARGET"

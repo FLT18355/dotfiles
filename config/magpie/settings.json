@@ -11,7 +11,8 @@
   "sessionReads": {
     "asked": false
   },
-  "updateEvery": 360,
+  "noAutoUpdate": true,
+  "updateEvery": 1440,
   "updateMirror": "https://v4.gh-proxy.org/",
   "trayUsageEvery": 3,
   "useFor": [
@@ -23,6 +24,15 @@
   "useForHintOff": true,
   "chinaMirror": true,
   "textSize": 110,
+  "modelEfforts": {
+    "agnes/agnes-3.0-flash": [
+      "none",
+      "minimal",
+      "low",
+      "medium",
+      "high"
+    ]
+  },
   "modelOutputs": {
     "sensenova/*": 32000
   }
