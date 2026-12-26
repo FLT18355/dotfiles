@@ -1,0 +1,38 @@
+# ~/.config/dust/config.toml
+# dust 全局配置喵~ 只写常用项，其余用命令行临时覆盖就好。
+
+# 大目录排最上面，一眼看到谁最占地方
+reverse = true
+
+# 不跨文件系统统计（扫 / 时不会一头扎进挂载点）
+limit-filesystem = true
+
+# 进度条压暗一点，不刺眼
+dim = true
+
+# 默认只显示短目录名（加 -p 才看全路径），长路径会把进度条挤爆喵~
+# display-full-paths = false
+
+# 这些目录默认折叠，不展开子项
+collapse = [
+  ".git",
+  "target",
+  "node_modules",
+  "dist",
+  "build",
+  "__pycache__",
+  ".venv",
+  "venv",
+  ".cache",
+  ".next",
+  ".gradle",
+  "vendor",
+]
+
+# 扫 / 时跳过虚拟文件系统，不然 /proc 会把进度卡死喵~
+ignore-directory = [
+  "/proc",
+  "/sys",
+  "/dev",
+  "/run",
+]
