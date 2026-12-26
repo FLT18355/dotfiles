@@ -14,12 +14,29 @@ uv = "latest"
 [settings]
 # mise 的交互界面主题，内置 catppuccin 喵~
 color_theme = "catppuccin"
+
+# 网络：proot / 代理环境下更稳喵
+http_timeout = "60s"
+fetch_remote_versions_timeout = "60s"
+http_retries = 5
+ipv4_only = true          # IPv6 常被墙，开这个能少等超时
+
+# 缓存算好的环境，fish 启动快一点（实验性，改配置后要 mise cache clear）
+env_cache = true
+jobs = 16                 # 并行装工具
+trusted_config_paths = ["~/Daily/projects", "~/Daily/code"]  # 不再反复问「信任这个配置吗」
+
 # 告诉 mise 自动激活 uv 管理的虚拟环境
 python.uv_venv_auto = "source"
 disable_tools = ["rust", "python"]
+
+[settings.npm]
+package_manager = "bun"   # npm: 工具走 bun 装（npm.bun 已废弃）
 
 [settings.node]
 mirror_url = "https://npmmirror.com/mirrors/node/"
 
 [settings.url_replacements]
 "https://github.com/" = "https://v4.gh-proxy.org/https://github.com/"
+"https://raw.githubusercontent.com/" = "https://v4.gh-proxy.org/https://raw.githubusercontent.com/"
+"https://objects.githubusercontent.com/" = "https://v4.gh-proxy.org/https://objects.githubusercontent.com/"
