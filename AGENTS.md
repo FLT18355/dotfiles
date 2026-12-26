@@ -6,7 +6,7 @@ Arch Linux（aarch64，常经 Termux/proot）的个人 dotfiles 仓库：没有�
 
 - `config/<工具>/` — 配置源头（fish、yazi、opencode、pi、crush、mise 等约 30 个）。已部署的机器上 `install.sh` 把它们软链进 `~/.config/`，所以改这里就等于改正在用的配置。
 - `install.sh` — 软链安装器：`config/*` → `~/.config/*`，`.local/*/*` → `~/.local/*/*`。`-n` 预览、`-l` 列条目、`-o NAME` 只装指定（可重复）、`-u` 只删指向本仓库的链、`-f` 先备份成 `*.bak.<时间戳>` 再覆盖。`scripts/`、`mod/` 故意不装。
-- `mod/` — 三个自写单文件 CLI：`catppuccin`、`replace`、`x`（解包）。`mise run mod` 拷进 `~/.local/bin`（跳过 `*.md|*.toml|*.lock`）。
+- `mod/` — 四个自写单文件 CLI：`catppuccin`、`replace`、`x`（解包）、`clean`（gum 交互清各包管理器缓存，含 `mise` 的 `cache clear` + `prune`）。`mise run mod` 拷进 `~/.local/bin`（跳过 `*.md|*.toml|*.lock`）。
 - `scripts/` — 全部代码：
   - `lib/_style.py` — 共享的 rich/Catppuccin 控制台辅助。用它的脚本必须先 `sys.path.insert(0, …/scripts/lib)` 再 import。没有别的共享模块。交互函数（`confirm` / `choose` / `choose_multi` / `ask`）在交互终端且装了 `gum` 时调 gum，否则退回 rich 的输入实现。
   - `updater/*.py` — 从 GitHub Releases 装二进制到 `~/.local/bin`（jj、herdr、omp、gxt、mise、tuios），校验 sha256 不匹配就中止，全走 `v4.gh-proxy.org` 代理。
