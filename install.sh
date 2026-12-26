@@ -8,9 +8,14 @@
 #   -u, --uninstall   删掉指向本仓库的软链（其它东西一律不碰）
 #   -h, --help        显示这段帮助
 set -euo pipefail
-cd "$(dirname "$0")"
 
-REPO=$(pwd -P)
+# ✦ 先把自己解析成绝对路径再 cd，免得从别处用相对路径调用时 $0 失效喵~
+SCRIPT=$(readlink -f -- "${BASH_SOURCE[0]}")
+REPO=$(cd -- "$(dirname -- "$SCRIPT")" && pwd -P)
+cd "$REPO"
+
+# 找不到 HOME 时给个可爱提示喵~
+: "${HOME:?HOME 没设置喵~ 先把 HOME 导出来再跑吧}"
 
 dry=0
 force=0
@@ -43,7 +48,10 @@ note() { printf '  %s→%s %s\n' "$c_dim" "$c_reset" "$*"; }
 skip() { printf '  %s⚠%s %s\n' "$c_peach" "$c_reset" "$*"; }
 bad() { printf '  %s✗%s %s\n' "$c_red" "$c_reset" "$*" >&2; }
 
-usage() { sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() {
+    # ✦ 自动读取文件头那段注释（第 2 行到 set 之前），改注释就不用改行号啦喵~
+    sed -n '2,/^set /p' "$SCRIPT" | sed '$d' | sed 's/^# \{0,1\}//'
+}
 
 while (($#)); do
     case $1 in
@@ -77,7 +85,12 @@ while (($#)); do
         }
         only+=("$1")
         ;;
+    -o?*) only+=("${1#-o}") ;;
     --only=*) only+=("${1#*=}") ;;
+    --)
+        shift
+        break
+        ;;
     -h | --help)
         usage
         exit 0
@@ -100,6 +113,33 @@ wanted() {
     done
     return 1
 }
+
+# ✦ -o 写错名字时早点报错，并列出可选条目喵~
+available=()
+for src in config/*; do
+    [[ -e $src ]] || continue
+    available+=("${src##*/}")
+done
+for src in .local/*/*; do
+    [[ -d $src ]] || continue
+    available+=("${src##*/}")
+done
+if ((${#only[@]})); then
+    for want in "${only[@]}"; do
+        found=0
+        for name in "${available[@]}"; do
+            [[ $want == "$name" ]] && {
+                found=1
+                break
+            }
+        done
+        if ((!found)); then
+            bad "没有这个条目：$want"
+            note "可选：${available[*]}"
+            exit 1
+        fi
+    done
+fi
 
 # 收集要处理的 (源, 目标) 对喵~
 pairs=()
@@ -144,10 +184,11 @@ owned_by_repo() {
 }
 
 link() {
-    local src=$1 dst=$2 resolved
+    local src=$1 dst=$2 resolved bak seq
     resolved=$(readlink -f "$src")
 
-    if [[ -L $dst ]] && [[ $(readlink -f "$dst") == "$resolved" ]]; then
+    # ✦ 软链指向仓库、而且目标真存在才算「已就绪」，坏链要重新连喵~
+    if [[ -L $dst && -e $dst ]] && [[ $(readlink -f "$dst") == "$resolved" ]]; then
         note "已链接 ${dst/#$HOME/\~}"
         n_ok=$((n_ok + 1))
         return
@@ -162,7 +203,15 @@ link() {
         if ((dry)); then
             note "[dry-run] 备份 ${dst/#$HOME/\~} → *.bak.<时间戳>"
         else
-            mv "$dst" "$dst.bak.$(date +%Y%m%d%H%M%S)"
+            # ✦ 同一秒里连着备份两个同名目标时别把前一个备份吃掉喵~
+            bak="$dst.bak.$(date +%Y%m%d%H%M%S)"
+            seq=1
+            while [[ -e $bak ]]; do
+                bak="$dst.bak.$(date +%Y%m%d%H%M%S).$seq"
+                seq=$((seq + 1))
+            done
+            mv "$dst" "$bak"
+            note "已备份 ${bak##*/}"
         fi
         n_backup=$((n_backup + 1))
     fi
