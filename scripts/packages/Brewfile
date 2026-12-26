@@ -1,0 +1,31 @@
+tap "flt18355/nekos", "git@github.com:FLT18355/homebrew-nekos.git", trusted: true
+# Like neofetch, but much faster because written mostly in C
+brew "fastfetch"
+# Command-line fuzzy finder written in Go
+brew "fzf"
+# Disk usage analyzer with console interface written in Go
+brew "gdu"
+# Agent multiplexer that lives in your terminal
+brew "herdr"
+# Simple terminal UI for git commands
+brew "lazygit"
+# Animated pipes terminal screensaver
+brew "pipes-sh"
+# Cross-shell prompt for astronauts
+brew "starship"
+# Terminal UI OS (Terminal Multiplexer)
+brew "tuios"
+# Bootstrap 1000+ command-line tools in seconds
+brew "x-cmd"
+# Blazing fast terminal file manager written in Rust, based on async I/O
+brew "yazi"
+# Shell extension to navigate your filesystem faster
+brew "zoxide"
+# Terminal music player
+brew "flt18355/nekos/neko"
+cargo "cargo-cache"
+cargo "gitx"
+cargo "metrocity"
+cargo "six-seven"
+uv "git-filter-repo"
+uv "yt-dlp"

@@ -1,0 +1,24 @@
+setupVersion: 3
+theme:
+  dark: dark-catppuccin
+  light: dark-catppuccin
+modelRoles:
+  vision: modelscope/Qwen/Qwen3.8-Flash-Next
+  default: Sensenova/sensenova-6.8-flash:low
+statusLine:
+  separator: powerline-thin
+  preset: default
+symbolPreset: nerd
+title:
+  icons: nf+emoji
+colorBlindMode: false
+retry:
+  fallbackChains: {}
+update:
+  auto: false
+compaction:
+  thresholdPercent: 85
+tui:
+  textSizing: false
+startup:
+  quiet: true

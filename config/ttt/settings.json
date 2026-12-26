@@ -1,0 +1,145 @@
+{
+  "debug": {
+    "adapters": {}
+  },
+  "version": 1,
+  "theme": "plugins/theme-catppuccin-mocha/catppuccin-mocha",
+  "language": {
+    "locale": "zh-CN",
+    "packs": [
+      {
+        "locale": "zh-CN",
+        "name": "简体中文",
+        "path": "languages/plugins/ttt-i18n-zh-cn/zh-CN.json",
+        "sourceCommit": "f60539e23f7239b6ae825619c8a2d9c419e11266",
+        "tttVersion": "dev",
+        "plugin": "ttt-i18n-zh-cn",
+        "repo": "https://github.com/eugenioenko/ttt-plugins",
+        "repoPath": "ttt-i18n-zh-cn",
+        "bundleHash": "e12b56401f3e2d00e58ef4a2696045cbb705f3fc49ef798947444b32bc94f6d3"
+      }
+    ]
+  },
+  "links": {
+    "native": false
+  },
+  "appearance": {
+    "icons": "none",
+    "scrollbarGlyphs": "blocks",
+    "colorDepth": "auto",
+    "pointerShapes": true,
+    "highlightActiveGroupBorder": true,
+    "highlightDividers": true,
+    "animations": false,
+    "animationDuration": 150
+  },
+  "editor": {
+    "autoClosing": {
+      "brackets": false,
+      "quotes": false,
+      "skipClosing": true,
+      "deletePairs": true,
+      "inStrings": false,
+      "plainText": false
+    },
+    "autoSurround": {
+      "enabled": true
+    },
+    "tabSize": 4,
+    "insertSpaces": true,
+    "wordWrap": false,
+    "wordWrapColumn": 0,
+    "wordWrapBreak": "word",
+    "indentGuides": false,
+    "scrollLines": 0,
+    "languageOverrides": {
+      "markdown": {
+        "wordWrap": true
+      }
+    },
+    "mergeConflictView": "two-column",
+    "mergeToolbarPosition": "top-right",
+    "diffMode": "split",
+    "diffContext": "changes",
+    "diffWordWrap": false,
+    "diffHighContrast": false,
+    "diffEmphasizeCollapsedRows": false,
+    "diffSigns": false,
+    "diffSignsColor": true,
+    "diffGutterHighlight": true,
+    "diffColorGutterNumbers": false,
+    "diffScrollbarGitMarks": false,
+    "lineNumbers": true,
+    "selectionStyle": "background",
+    "formatOnSave": false,
+    "insertFinalNewline": true,
+    "trimTrailingWhitespace": false,
+    "focusOnOpen": false,
+    "tabBarStyle": "extended",
+    "gutterStyle": "compact",
+    "borderStyle": "rounded",
+    "bracketPairColorization": false,
+    "fullLineSelection": false,
+    "transparentBackground": false,
+    "saveAllOnQuit": false,
+    "saveAllOnQuitExceptUnnamed": false,
+    "restoreTabs": false
+  },
+  "keyboard": {
+    "modifierKey": "control"
+  },
+  "quickOpen": {
+    "showHidden": false,
+    "showGitIgnored": false
+  },
+  "search": {
+    "debounce": 350
+  },
+  "explorer": {
+    "showHidden": true,
+    "showGitIgnored": true,
+    "gitStatusColors": true,
+    "dimStagedGitColors": false,
+    "autoReveal": false,
+    "compactFolders": true,
+    "useTrash": true
+  },
+  "sidebar": {
+    "tabStyle": "label"
+  },
+  "git": {
+    "fileView": "list",
+    "pollInterval": 5
+  },
+  "terminal": {
+    "scrollback": 1000,
+    "selectionStyle": "background",
+    "ctrlVPastes": true,
+    "forwardShortcuts": false,
+    "padding_x": 1,
+    "shellIntegration": true
+  },
+  "lsp": {
+    "saveOnRename": false,
+    "hoverDelay": 500,
+    "notifyAvailability": false
+  },
+  "autocomplete": {
+    "enabled": true,
+    "autoSuggest": true,
+    "pathCompletion": true,
+    "absolutePathCompletion": false,
+    "debounce": 150,
+    "signatureHelp": true
+  },
+  "markdown": {
+    "wrapWidth": 80,
+    "rememberViewState": true
+  },
+  "image": {
+    "protocol": "auto"
+  },
+  "plugins": {
+    "selectionStyle": "invert"
+  }
+}

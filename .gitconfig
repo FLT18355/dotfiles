@@ -1,0 +1,20 @@
+[user]
+	name = FLT18355
+[filter "lfs"]
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f
+	process = git-lfs filter-process
+	required = true
+[color]
+	ui = auto
+
+[include]
+    path = ~/.config/catppuccin.gitconfig
+
+[delta]
+    features = catppuccin-mocha
+    
+[http]
+	followRedirects = true
+[url "https://v4.gh-proxy.org/https://github.com/"]
+	insteadOf = https://github.com/

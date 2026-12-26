@@ -1,0 +1,114 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# 同一分支的新推送取消旧的，省得排队喵~
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    name: 语法与格式检查
+    runs-on: ubuntu-latest
+    steps:
+      - name: 拉取仓库
+        uses: actions/checkout@v4
+
+      - name: 安装检查工具
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fish shellcheck
+          echo "fish      : $(fish --version)"
+          echo "shellcheck: $(shellcheck --version | sed -n 's/^version: //p')"
+
+      # ── fish 配置喵~ 30 个文件，一个都不能有语法错
+      - name: fish 语法检查
+        run: |
+          fail=0
+          count=0
+          while IFS= read -r f; do
+            count=$((count + 1))
+            if ! fish -n "$f"; then
+              echo "::error file=$f::fish 语法错误"
+              fail=1
+            fi
+          done < <(find config/fish -name '*.fish' -type f)
+          echo "检查了 $count 个 fish 文件"
+          exit $fail
+
+      # ── Python 脚本喵~
+      - name: Python 语法检查
+        run: |
+          python3 -m compileall -q scripts
+          find scripts -name __pycache__ -type d -exec rm -rf {} + 2>/dev/null || true
+          echo "Python 语法全部通过"
+
+      # ── Shell 脚本喵~ 只报 error 级别，风格建议不拦
+      #    yazi 插件里的脚本是第三方的，不算我们的账喵
+      - name: Shell 语法检查
+        run: |
+          fail=0
+          count=0
+          while IFS= read -r f; do
+            count=$((count + 1))
+            if ! shellcheck -S error -f gcc "$f"; then
+              echo "::error file=$f::shellcheck 发现错误"
+              fail=1
+            fi
+          done < <(find . -name '*.sh' -type f \
+                     -not -path './.git/*' \
+                     -not -path './config/yazi/plugins/*')
+          bash -n install.sh || { echo "::error file=install.sh::语法错误"; fail=1; }
+          echo "检查了 $count 个 shell 文件 + install.sh"
+          exit $fail
+
+      # ── JSON / TOML 能不能解析喵~
+      - name: JSON / TOML 解析
+        run: |
+          python3 - <<'PY'
+          import json, sys, tomllib
+          from pathlib import Path
+
+          skip = {".git"}
+          bad = []
+          n_json = n_toml = 0
+          for p in Path(".").rglob("*"):
+              if any(s in p.parts for s in skip) or not p.is_file():
+                  continue
+              try:
+                  if p.suffix == ".json":
+                      json.loads(p.read_text(encoding="utf-8"))
+                      n_json += 1
+                  elif p.suffix == ".toml":
+                      tomllib.loads(p.read_text(encoding="utf-8"))
+                      n_toml += 1
+              except Exception as e:
+                  bad.append((p, e))
+
+          for p, e in bad:
+              print(f"::error file={p}::{e}")
+
+          print(f"JSON {n_json} 个 · TOML {n_toml} 个 · 失败 {len(bad)} 个")
+          sys.exit(1 if bad else 0)
+          PY
+
+      # ── mise 任务定义能不能通过校验喵~
+      - name: 安装 mise
+        uses: jdx/mise-action@v2
+        with:
+          install: false
+
+      - name: mise 任务检查
+        run: |
+          mise trust mise.toml
+          mise tasks validate
+          echo "mise 任务定义正常"
