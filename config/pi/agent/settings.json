@@ -1,16 +1,27 @@
 {
   "defaultModel": "opencode-zen-free/deepseek-v4.1-flash-free",
   "defaultProvider": "magpie",
-  "lastChangelogVersion": "1.11.0",
+  "lastChangelogVersion": "1.12.0",
   "packages": [
     "npm:@bytetrue/pi-web-search",
     "npm:pi-bansos",
     "npm:pi-ask-user",
-    "npm:@timmyjl12/pi-model-picker",
     "npm:pi-tuck",
     "npm:pi-background-tasks",
     "npm:@narumitw/pi-starship",
     "npm:pi-tidy"
   ],
-  "theme": "catppuccin-mocha"
+  "theme": "catppuccin-mocha",
+  "extensionChangelogVersions": {
+    "{\"source\":\"npm:pi-tidy\",\"scope\":\"user\"}": "0.15.1",
+    "{\"source\":\"npm:@prjct.app/pi-header\",\"scope\":\"user\"}": "0.3.1",
+    "{\"source\":\"npm:@timmyjl12/pi-model-picker\",\"scope\":\"user\"}": "0.2.4",
+    "{\"source\":\"npm:pi-tuck\",\"scope\":\"user\"}": "1.20.0",
+    "{\"source\":\"npm:pi-powerline-footer\",\"scope\":\"user\"}": "0.22.0",
+    "{\"source\":\"npm:pi-freeflow\",\"scope\":\"user\"}": "1.45.0",
+    "{\"source\":\"npm:pi-free\",\"scope\":\"user\"}": "2.10.0",
+    "{\"source\":\"npm:@zhuyanqi/pi-lazy\",\"scope\":\"user\"}": "0.7.0",
+    "{\"source\":\"npm:pi-open-tui\",\"scope\":\"user\"}": "0.5.1",
+    "{\"source\":\"npm:@narumitw/pi-starship\",\"scope\":\"user\"}": "0.70.5"
+  }
 }
