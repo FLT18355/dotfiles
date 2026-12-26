@@ -73,7 +73,7 @@ cd dotfiles
 | 命令 | 做什么 |
 |:--|:--|
 | `mise run sync` | 列出所有可同步的目标 |
-| `mise run sync all` | 一键：pi 扩展清单 + 包清单 + pi / opencode / mise / git 配置 |
+| `mise run sync all` | 一键：pi 扩展清单 + 包清单 + pi / opencode / mise / git / yazi 配置 |
 | `mise run sync check` | 只读预览，看看本机和仓库差在哪 |
 | `mise run update <脚本>` | 更新自建 CLI（jj / herdr / omp / gxt / mise / tuios） |
 | `mise run mod` | 把 `mod/` 里的小工具装进 `~/.local/bin` |
