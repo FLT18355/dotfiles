@@ -1,3 +1,52 @@
-# Qoder local files (private, not committed)
+# ✦ 全局 gitignore 喵~ 所有仓库通用（git 默认读 ~/.config/git/ignore）
+# 只收高置信度的垃圾文件，太激进会误伤项目里正常提交的东西喵~
+
+# ── 本地私有文件（绝不进仓库）喵~
 AGENTS.local.md
 *.local.md
+*.local.*
+.env
+.env.local
+.env.*.local
+secrets*
+*_API_KEY
+*.secret
+
+# ── 编辑器 / 系统垃圾喵~
+.DS_Store
+._*
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+.idea/
+*.tmp
+
+# ── 备份 / 冲突残留喵~
+*.bak
+*.orig
+*.rej
+
+# ── 日志喵~
+*.log
+
+# ── Python 喵~
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# ── Node / JS 喵~
+node_modules/
+*.tsbuildinfo
+
+# ── Rust 喵~
+target/
+
+# ── 临时目录喵~
+tmp/
