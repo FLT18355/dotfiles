@@ -50,3 +50,6 @@ target/
 
 # ── 临时目录喵~
 tmp/
+
+# ── Agent
+.agents/
