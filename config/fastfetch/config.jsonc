@@ -6,7 +6,7 @@
         // png 是本地文件不进仓库；新机器没有的话会自动回退 Arch 预设 logo 喵~
         "source": "~/.config/fastfetch/images/gemini_g.png",
         "type": "kitty",
-        "height": 24,
+        "height": 32,
         "padding": {
             "top": 1,
             "left": 1,
