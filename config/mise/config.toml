@@ -12,8 +12,10 @@ node = "latest"
 uv = "latest"
 
 [settings]
+# mise 的交互界面主题，内置 catppuccin 喵~
+color_theme = "catppuccin"
 # 告诉 mise 自动激活 uv 管理的虚拟环境
-python.uv_venv_auto = "source" 
+python.uv_venv_auto = "source"
 disable_tools = ["rust", "python"]
 
 [settings.node]
