@@ -1,4 +1,5 @@
 #!/bin/bash
+set -uo pipefail
 C_BLUE="\e[38;2;137;180;250m"
 C_YELLOW="\e[38;2;249;226;175m"
 C_RESET="\e[0m"

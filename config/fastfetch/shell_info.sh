@@ -1,4 +1,5 @@
 #!/bin/bash
+set -uo pipefail
 
 # 定义 Catppuccin 颜色
 C_MAUVE="\e[38;2;203;166;247m"  # 紫红色 (专门给 Shell 名字)

@@ -1,4 +1,5 @@
 #!/bin/bash
+set -uo pipefail
 
 # 提取总内存和可用内存 (单位: kB)
 MEM_TOTAL=$(grep MemTotal /proc/meminfo | awk '{print $2}')
@@ -30,7 +31,7 @@ BAR=""
 # 绘制彩虹进度
 for ((i=0; i<ELAPSED; i++)); do
     color_idx=$((i * 7 / TOTAL_BLOCKS))
-    if [ $color_idx -gt 6 ]; then color_idx=6; fi
+    if [ "$color_idx" -gt 6 ]; then color_idx=6; fi
     BAR+="${COLORS[$color_idx]}━" 
 done
 

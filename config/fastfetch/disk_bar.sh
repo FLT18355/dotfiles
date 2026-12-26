@@ -1,4 +1,5 @@
 #!/bin/bash
+set -uo pipefail
 
 # 提取根目录磁盘总容量和已用容量（单位：Bytes）
 read -r DISK_TOTAL DISK_USED < <(

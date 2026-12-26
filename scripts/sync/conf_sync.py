@@ -331,6 +331,17 @@ TARGETS: dict[str, tuple[str, list[Job]]] = {
              deny_names=frozenset({".DS_Store"}),
              deny_globs=("*.bak", "*.bak.*", "*.swp")),
     ]),
+    # ── fastfetch：白名单，png 图标是本地大文件不进仓库喵~
+    "fastfetch": ("fastfetch 配置", [
+        _job("", HOME / ".config" / "fastfetch", REPO / "config" / "fastfetch",
+             files=("config.jsonc", "disk_bar.sh", "node_info.sh",
+                    "pkg_count.sh", "python_info.sh", "rainbow_bar.sh",
+                    "shell_info.sh"),
+             dirs=("images",),
+             deny_names=frozenset({".DS_Store"}),
+             deny_globs=("*.png", "*.jpg", "*.jpeg", "*.webp",
+                         "*.bak.*", "*.swp")),
+    ]),
     # ── opencode：去密，单向喵~
     "ocjson": ("opencode 配置（去密，单向）", [
         _job("", HOME / ".config" / "opencode" / "opencode.json",
