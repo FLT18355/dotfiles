@@ -29,7 +29,8 @@ echo " 󰁔 mise run sync crush          同步 crush 配置 [-n 预览] [--push
 echo " 󰁔 mise run sync fish           同步 fish 配置 [-n 预览] [--push 反向] [--prune]"
 echo " 󰁔 mise run sync mise           同步 mise 配置 [-n 预览] [--push 反向] [--prune]"
 echo " 󰁔 mise run sync git            同步 lazygit / gitconfig / 配色 [-n 预览] [--push 反向] [--prune]"
-echo " 󰁔 mise run sync all            依次跑 pi-list + get-packages + pi-sync + ocjson + mise + git"
+echo " 󰁔 mise run sync yazi           同步 yazi 配置 [-n 预览] [--push 反向] [--prune]"
+echo " 󰁔 mise run sync all            依次跑 pi-list + get-packages + pi-sync + ocjson + mise + git + yazi"
 echo " 󰁔 mise run sync check          看看本地和仓库差在哪（只读，安全）"
 '''
 
@@ -80,6 +81,9 @@ case "$TARGET" in
     git)
         scripts/sync/conf_sync.py git "${ARGS[@]}"
         ;;
+    yazi)
+        scripts/sync/conf_sync.py yazi "${ARGS[@]}"
+        ;;
     check)
         # 只读预览，哪个失败都不影响后面的喵
         echo "✦ pi 配置差异"
@@ -99,6 +103,9 @@ case "$TARGET" in
         echo
         echo "✦ git 工作流配置差异"
         scripts/sync/conf_sync.py git -n -q || true
+        echo
+        echo "✦ yazi 配置差异"
+        scripts/sync/conf_sync.py yazi -n -q || true
         ;;
     all)
         # ✦ fish 方向敏感，故意不放进 all
@@ -118,6 +125,8 @@ case "$TARGET" in
         scripts/sync/conf_sync.py mise
         echo "✦ 同步 git 工作流配置..."
         scripts/sync/conf_sync.py git
+        echo "✦ 同步 yazi 配置..."
+        scripts/sync/conf_sync.py yazi
         ;;
     *)
         echo "󰅚 未知目标：$TARGET"

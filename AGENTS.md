@@ -27,7 +27,7 @@ Arch Linux（aarch64，常经 Termux/proot）的个人 dotfiles 仓库：没有�
 
 一律走 mise（不带参数列出全部）：
 
-- `mise run sync` — 列目标；`mise run sync <目标> [参数]`，目标为 `pi-list | get-packages | pi-sync | ocjson | crush | fish | mise | git | check | all`，参数只给选中的那个。`check` 是只读 diff；`all` 跑 pi-list + get-packages + pi-sync + ocjson + mise + git。
+- `mise run sync` — 列目标；`mise run sync <目标> [参数]`，目标为 `pi-list | get-packages | pi-sync | ocjson | crush | fish | mise | git | yazi | check | all`，参数只给选中的那个。`check` 是只读 diff；`all` 跑 pi-list + get-packages + pi-sync + ocjson + mise + git + yazi。
 - `mise run update <脚本>` — 跑 `scripts/updater/<脚本>.py`。
 - `mise run mod` · `clean-cache [-n|-l] [管理器…]` · `ship "消息"`（add + commit + push）· `tag <版本> <消息>`。
 

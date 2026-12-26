@@ -9,6 +9,7 @@
   mise      ~/.config/mise                → config/mise         (只同步 config.toml)
   pi        ~/.pi/agent                   → config/pi/agent     (白名单 + 黑名单)
   git       lazygit / ~/.config/git / 配色 → config/*，~/.gitconfig 脱敏后进仓库
+  yazi      ~/.config/yazi                → config/yazi         (sshfs.list 等单机状态不同步)
   ocjson    ~/.config/opencode/opencode.json → config/opencode/  (去密，单向)
 
 默认方向是「收进仓库」，换机器部署用 --push 反向喵~
@@ -254,6 +255,13 @@ TARGETS: dict[str, tuple[str, list[Job]]] = {
              REPO / "config" / "catppuccin.gitconfig"),
         _job("gitconfig", HOME / ".gitconfig", REPO / ".gitconfig",
              text_out=sanitize_gitconfig, text_in=restore_gitconfig),
+    ]),
+    # ── yazi：整目录，挡掉本机状态喵~（sshfs 主机列表、备份文件不进仓库）
+    "yazi": ("yazi 配置", [
+        _job("", HOME / ".config" / "yazi", REPO / "config" / "yazi",
+             deny_names=frozenset({".DS_Store", "sshfs.list"}),
+             deny_dirs=frozenset({"__pycache__"}),
+             deny_globs=("*.bak.*", "*.swp", "*.log", "__pycache__/*")),
     ]),
     # ── opencode：去密，单向喵~
     "ocjson": ("opencode 配置（去密，单向）", [
