@@ -4,6 +4,7 @@
 #   -n, --dry-run  只打印命令，不动手喵
 #   -y, --yes      不询问，全部清理喵
 #   -l, --list     列出支持的管理器喵
+#   -v, --verbose  显示每条清理命令的具体输出喵
 #   -h, --help     显示这段帮助
 # 例: clean pip bun   # 只清 pip 和 bun 喵
 set -uo pipefail
@@ -30,12 +31,13 @@ usage() {
 }
 
 # ── 参数 ────────────────────────────────────────────────
-dry=0 yes=0 list=0
+dry=0 yes=0 list=0 verbose=0
 while [[ ${1:-} == -* ]]; do
     case $1 in
     -n | --dry-run) dry=1 ;;
     -y | --yes) yes=1 ;;
     -l | --list) list=1 ;;
+    -v | --verbose) verbose=1 ;;
     -h | --help) usage && exit 0 ;;
     --) shift; break ;;
     *)
@@ -101,6 +103,12 @@ run() {
     if ((dry)); then
         printf '%s%s [演练] %s: %s%s\n' "$C_DIM" "$ICON_BROOM" "$desc" "$*" "$C_OFF"
         return 0
+    fi
+    if ((verbose)); then
+        # ✦ -v 时不用 spin，直接跑，让工具的输出原样给主人看喵~
+        printf '%s%s %s…%s\n' "$C_LAV" "$ICON_BROOM" "$desc" "$C_OFF"
+        "$@"
+        return $?
     fi
     if ((use_gum)) && [[ ${NO_SPIN:-0} != 1 ]]; then
         "$GUM" spin --spinner dot --spinner.foreground "$HEX_MAUVE" \
