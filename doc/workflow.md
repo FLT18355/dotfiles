@@ -16,8 +16,8 @@
 
 | 工具 | 用途 | 状态 |
 |------|------|------|
-| [yazi](https://github.com/sxyazi/yazi) | 文件管理器 | 主力 |
-| 67 | 双窗格文件管理器（`s` 键进入） | 主力 |
+| 67 | 双窗格文件管理器 | 备用 |
+| [yazi](https://github.com/sxyazi/yazi) | 文件管理器（`y` 键进入，退出后 cd 到浏览目录） | 主力 |
 | [neko](https://github.com/FLT18355/neko) | 音乐播放器 | 主力 |
 | [gitx](https://github.com/FLT18355/gitx-tui) | GitHub 工具箱 TUI，配置在 `config/gitx-tui/` | 主力 |
 | [starship](https://github.com/starship/starship) | 命令行提示符 | 主力 |

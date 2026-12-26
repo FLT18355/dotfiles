@@ -9,7 +9,7 @@ alias py 'python3'
 alias cg 'cargo'
 
 # ---- 文件列表 ----
-alias ll 'eza --icons --color=always -la --git'
+alias ll 'eza --icons --color=auto -la --git'
 
 # ---- 文件操作 ----
 alias tch 'touch'
