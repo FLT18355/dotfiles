@@ -36,7 +36,7 @@ dock_compact = true
 theme = 'look-mocha-cozy'
 gap = 1
 show_clock = true
-show_ram = true
+show_ram = false
 clock_format = '15:04:05'
 dock_workspace_label_max = 12
 scrollback_lines = 10000
@@ -47,6 +47,7 @@ shared_borders = false
 time_marks = false
 zen_mode = "disabled"
 session_border = false
+show_cpu = false
 
 [appearance.selection]
 search_fg = '#F5E7C8'
@@ -187,3 +188,10 @@ sidebar = "off"
 scroll = "off"
 copy = "off"
 confetti = "off"
+
+[style]
+preset = "card"
+border = ""
+title = ""
+padding = ""
+selection = ""
