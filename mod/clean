@@ -1,0 +1,221 @@
+#!/usr/bin/env bash
+# 󰃢 clean — 用 gum 交互清理各包管理器缓存喵～（含 mise）
+# 用法: clean [-n|--dry-run] [-y|--yes] [-l|--list] [管理器...]
+#   -n, --dry-run  只打印命令，不动手喵
+#   -y, --yes      不询问，全部清理喵
+#   -l, --list     列出支持的管理器喵
+#   -h, --help     显示这段帮助
+# 例: clean pip bun   # 只清 pip 和 bun 喵
+set -uo pipefail
+
+# ── 配色：Catppuccin Mocha 喵~ ───────────────────────────
+if [[ -t 1 ]]; then
+    C_MAUVE=$'\e[38;2;203;166;247m' C_PINK=$'\e[38;2;245;194;231m'
+    C_LAV=$'\e[38;2;180;190;254m' C_GREEN=$'\e[38;2;166;227;161m'
+    C_RED=$'\e[38;2;243;139;168m' C_PEACH=$'\e[38;2;250;179;135m'
+    C_DIM=$'\e[38;2;127;132;156m' C_OFF=$'\e[0m'
+else
+    C_MAUVE='' C_PINK='' C_LAV='' C_GREEN='' C_RED='' C_PEACH='' C_DIM='' C_OFF=''
+fi
+
+# gum 用的 hex 色值喵~
+HEX_MAUVE="#cba6f7" HEX_PINK="#f5c2e7" HEX_GREEN="#a6e3a1"
+HEX_BASE="#1e1e2e" HEX_OVER="#7f849c"
+
+ICON_CAT='󰄛' ICON_BROOM='󰃢' ICON_CHECK='󰄬' ICON_ERR='󰅚' ICON_ARROW='󰁔' ICON_DB='󰆼'
+
+usage() {
+    # ✦ 自动读文件头那段注释喵~
+    sed -n '2,/^set /p' "$0" | sed '$d' | sed 's/^# \{0,1\}//'
+}
+
+# ── 参数 ────────────────────────────────────────────────
+dry=0 yes=0 list=0
+while [[ ${1:-} == -* ]]; do
+    case $1 in
+    -n | --dry-run) dry=1 ;;
+    -y | --yes) yes=1 ;;
+    -l | --list) list=1 ;;
+    -h | --help) usage && exit 0 ;;
+    --) shift; break ;;
+    *)
+        printf '%s%s 喵？不认识这个参数: %s%s\n' "$C_RED" "$ICON_ERR" "$1" "$C_OFF" >&2
+        printf '%s 试试 -h 看看用法喵～%s\n' "$C_DIM" "$C_OFF" >&2
+        exit 1
+        ;;
+    esac
+    shift
+done
+
+# 支持的管理器（顺序即执行顺序）喵~
+MANAGERS=(pip uv npm pnpm yarn bun go gem conda cargo pacman yay paru mise)
+
+has() { command -v -- "$1" >/dev/null 2>&1; }
+
+# pip 可能是 pip3，对外统一叫 pip
+available() {
+    case $1 in
+    pip) has pip3 || has pip ;;
+    *) has "$1" ;;
+    esac
+}
+
+# gum 在且是交互终端才用 gum 交互，否则退回纯文本喵~
+GUM=$(command -v gum 2>/dev/null || true)
+use_gum=0
+[[ -n $GUM && -t 0 && -t 1 ]] && use_gum=1
+
+cancel() {
+    printf '%s%s 好哒，那就不清啦喵～%s\n' "$C_DIM" "$ICON_CAT" "$C_OFF"
+}
+
+# 清理动作：成功 0，失败非 0
+clean() {
+    case $1 in
+    pip)
+        if has pip3; then run "pip 缓存" pip3 cache purge; else run "pip 缓存" pip cache purge; fi
+        ;;
+    uv) run "uv 缓存" uv cache clean ;;
+    npm) run "npm 缓存" npm cache clean --force ;;
+    pnpm) run "pnpm 缓存" pnpm store prune ;;
+    yarn) run "yarn 缓存" yarn cache clean ;;
+    bun) run "bun 缓存" bun pm cache rm ;;
+    go) run "go 缓存" go clean -cache -modcache ;;
+    gem) run "gem 缓存" gem cleanup ;;
+    conda) run "conda 缓存" conda clean -afy ;;
+    cargo) run "cargo 缓存" rm -rf "$HOME/.cargo/registry/cache" "$HOME/.cargo/git/db" ;;
+    # pacman 要 sudo 输密码，交给终端直接跑，别塞进 spin 喵~
+    pacman) NO_SPIN=1 run "pacman 缓存" sudo pacman -Sc --noconfirm ;;
+    yay) run "yay 缓存" rm -rf "$HOME/.cache/yay" ;;
+    paru) run "paru 缓存" rm -rf "$HOME/.cache/paru" ;;
+    mise)
+        run "mise 下载缓存" mise -y cache clear
+        run "mise 旧版本" mise -y prune --tools
+        ;;
+    esac
+}
+
+run() {
+    local desc=$1
+    shift
+    if ((dry)); then
+        printf '%s%s [演练] %s: %s%s\n' "$C_DIM" "$ICON_BROOM" "$desc" "$*" "$C_OFF"
+        return 0
+    fi
+    if ((use_gum)) && [[ ${NO_SPIN:-0} != 1 ]]; then
+        "$GUM" spin --spinner dot --spinner.foreground "$HEX_MAUVE" \
+            --title "$desc…" --show-error -- "$@"
+        return $?
+    fi
+    printf '%s%s %s…%s\n' "$C_LAV" "$ICON_BROOM" "$desc" "$C_OFF"
+    "$@"
+}
+
+# ── --list ──────────────────────────────────────────────
+if ((list)); then
+    printf '%s%s 支持的管理器喵：%s\n' "$C_MAUVE" "$ICON_DB" "$C_OFF"
+    for m in "${MANAGERS[@]}"; do
+        if available "$m"; then
+            printf '  %s%s%s %-7s 已安装喵\n' "$C_GREEN" "$ICON_CHECK" "$C_OFF" "$m"
+        else
+            printf '  %s%s%s %-7s 还没装喵\n' "$C_DIM" "$ICON_ERR" "$C_OFF" "$m"
+        fi
+    done
+    ((use_gum)) && printf '%s  （gum 在，交互会走 gum 喵～）%s\n' "$C_DIM" "$C_OFF"
+    exit 0
+fi
+
+# ── 选择目标 ────────────────────────────────────────────
+declare -A picked=()
+for m in "$@"; do
+    [[ $m == pip3 ]] && m=pip
+    if [[ " ${MANAGERS[*]} " != *" $m "* ]]; then
+        printf '%s%s 喵？不认识 %s（可用: %s）%s\n' "$C_RED" "$ICON_ERR" "$m" "${MANAGERS[*]}" "$C_OFF" >&2
+        exit 1
+    fi
+    picked[$m]=1
+done
+
+if ((${#picked[@]} == 0)); then
+    if ((yes || dry)); then
+        for m in "${MANAGERS[@]}"; do picked[$m]=1; done
+    elif ((use_gum)); then
+        opts=()
+        for m in "${MANAGERS[@]}"; do available "$m" && opts+=("$m"); done
+        if ((${#opts[@]} == 0)); then
+            printf '%s%s 一个都没装，没什么好清的呢喵～%s\n' "$C_DIM" "$ICON_CAT" "$C_OFF"
+            exit 0
+        fi
+        height=${#opts[@]}
+        ((height > 12)) && height=12
+        # ✦ 预选全部，主人按回车就是全清，空格可以取消某项喵~
+        out=$("$GUM" choose --no-limit --height "$height" \
+            --header "选择要清理的缓存喵（空格多选，回车确认）" \
+            --header.foreground "$HEX_PINK" \
+            --cursor "❯ " --cursor.foreground "$HEX_MAUVE" \
+            --item.foreground "$HEX_OVER" \
+            --selected-prefix "✓ " --selected.foreground "$HEX_GREEN" \
+            --unselected-prefix "• " \
+            --selected "$(IFS=,; echo "${opts[*]}")" \
+            "${opts[@]}") || { cancel; exit 0; }
+        for m in $out; do picked[$m]=1; done
+        if ((${#picked[@]} == 0)); then
+            cancel
+            exit 0
+        fi
+    else
+        for m in "${MANAGERS[@]}"; do
+            available "$m" || continue
+            printf '%s%s%s 清理 %s 缓存喵？[y/N] ' "$C_PINK" "$ICON_CAT" "$C_OFF" "$m"
+            read -r ans || ans=""
+            [[ ${ans:-} == [yY]* ]] && picked[$m]=1
+        done
+        if ((${#picked[@]} == 0)); then
+            cancel
+            exit 0
+        fi
+    fi
+fi
+
+# ── 再确认一次（清理不可逆，默认选「算了」喵~）──────────
+if ((use_gum)) && ((!yes)) && ((!dry)); then
+    "$GUM" confirm --default=false \
+        --affirmative "清理喵" --negative "算了" \
+        --prompt.foreground "$HEX_MAUVE" \
+        --selected.foreground "$HEX_BASE" --selected.background "$HEX_PINK" \
+        "要清理这 ${#picked[@]} 项缓存吗喵？" || { cancel; exit 0; }
+fi
+
+# ── 执行 ────────────────────────────────────────────────
+printf '%s%s 开始清理喵～%s\n' "$C_MAUVE" "$ICON_CAT" "$C_OFF"
+ok=0 bad=0 skip=0
+for m in "${MANAGERS[@]}"; do
+    [[ -n ${picked[$m]:-} ]] || continue
+    if ! available "$m"; then
+        ((++skip))
+        printf '%s%s 跳过 %s（没装喵）%s\n' "$C_DIM" "$ICON_ARROW" "$m" "$C_OFF"
+        continue
+    fi
+    if clean "$m"; then
+        ((++ok))
+        if ((dry)); then
+            printf '%s%s %s 演练完成喵～%s\n' "$C_GREEN" "$ICON_CHECK" "$m" "$C_OFF"
+        else
+            printf '%s%s %s 清干净了喵～%s\n' "$C_GREEN" "$ICON_CHECK" "$m" "$C_OFF"
+        fi
+    else
+        ((++bad))
+        printf '%s%s 呜呜… %s 没清掉喵%s\n' "$C_RED" "$ICON_ERR" "$m" "$C_OFF"
+    fi
+done
+
+# ── 收尾 ────────────────────────────────────────────────
+if ((bad == 0)); then
+    printf '%s%s 全部搞定喵！成功 %d 项' "$C_GREEN" "$ICON_CAT" "$ok"
+    ((skip > 0)) && printf '，跳过 %d 项' "$skip"
+    printf '～%s\n' "$C_OFF"
+else
+    printf '%s%s 有 %d 项失败喵…（成功 %d，跳过 %d）%s\n' "$C_RED" "$ICON_ERR" "$bad" "$ok" "$skip" "$C_OFF"
+fi
+
+exit $((bad > 0))

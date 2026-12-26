@@ -124,7 +124,7 @@ cd dotfiles
 dotfiles/
 ├── config/          # 各工具配置 → 软链到 ~/.config/
 ├── .local/          # 杂项资源 → 软链到 ~/.local/
-├── mod/             # 自写单文件 CLI：catppuccin / replace / x
+├── mod/             # 自写单文件 CLI：catppuccin / replace / x / clean
 ├── scripts/
 │   ├── lib/         # 共享的 rich 控制台样式
 │   ├── updater/     # 从 GitHub Releases 更新自建 CLI
