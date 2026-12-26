@@ -38,21 +38,17 @@ set -gx LESS_TERMCAP_us "\e[1;32m"      # 下划线（粗绿，链接/引用）
 set -gx SAL_USE_VCLPLUGIN qt6           # LibreOffice 等使用 Qt6 VCL 插件
 set -gx QT_QPA_PLATFORMTHEME qt5ct      # Qt 程序的平台主题由 qt5ct 管理
 
-# --- Fish 历史 ---
-# HISTFILE 对 fish 自身无效（fish 内部管理 fish_history），此行主要供子进程（bash/zsh）使用。
-set -gx HISTFILE ~/.local/share/fish/fish_history
-
 # --- 光标 / ESC 响应 ---
 # KEYTIMEOUT 是 zsh 变量；fish 用 fish_escape_delay_ms（ms，默认 30，范围 10–5000）。
 # 设小可让 ESC 更快生效，代价是 Alt+按键 组合需按得更快。
-set -g fish_escape_delay_ms 10
+set -g fish_escape_delay_ms 40
 
 # --- 其他 ---
 set -gx GLYCIN_DISABLE_SANDBOX 1
 
 # --- PulseAudio ---
 # 纯 IP 无协议/端口，通常不生效；如需指定应写 unix:/run/user/<uid>/pulse/native。
-# 无特殊需求可删除此行，走默认 socket。
+# 本机必须有这一行，不然就没声音了喵~
 set -gx PULSE_SERVER 127.0.0.1
 
 # --- pip / uv 镜像 ---

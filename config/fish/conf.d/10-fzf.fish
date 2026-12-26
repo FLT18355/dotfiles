@@ -1,4 +1,4 @@
-set -Ux FZF_DEFAULT_OPTS "\
+set -gx FZF_DEFAULT_OPTS "\
 --color=bg+:#313244,bg:#1E1E2E,spinner:#F5C2E7,hl:#A6E3A1 \
 --color=fg:#CDD6F4,header:#CBA6F7,info:#CBA6F7,pointer:#F5C2E7 \
 --color=marker:#F5C2E7,fg+:#CDD6F4,prompt:#CBA6F7,hl+:#FAB387 \

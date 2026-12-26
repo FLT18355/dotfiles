@@ -12,22 +12,25 @@ if status is-interactive
     type -q mise; and mise activate fish | source
 
     # 2. 提示符配置 (Starship)
-    starship init fish | source
-    if type -q enable_transience
-        enable_transience
+    if type -q starship
+        starship init fish | source
+        if type -q enable_transience
+            enable_transience
+        end
     end
 
     # 3. 模糊搜索与目录跳转 (注意：fzf 必须放在 Atuin 前面)
-    fzf --fish | source
-    zoxide init fish | source
+    type -q fzf; and fzf --fish | source
+    type -q zoxide; and zoxide init fish | source
 
     # 4. 历史记录管理 (Atuin)
     # 禁用 Atuin 自动绑键，防止冲突
     set -gx ATUIN_NOBIND "true"
-    atuin init fish | source
-    
-    # 在 Fish 中 \cr 代表 Ctrl+R，比直接写 ctrl-r 更可靠
-    bind \cr _atuin_search
-    bind -M insert \cr _atuin_search
+    if type -q atuin
+        atuin init fish | source
+        # 在 Fish 中 \cr 代表 Ctrl+R，比直接写 ctrl-r 更可靠
+        bind \cr _atuin_search
+        bind -M insert \cr _atuin_search
+    end
 
 end

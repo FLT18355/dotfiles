@@ -5,9 +5,9 @@
 # 读不到就安静跳过，别让 shell 启动报错。
 
 if test -r $HOME/.secrets/copilot
-    set -gx COPILOT_PROVIDER_API_KEY (cat $HOME/.secrets/copilot)
+    set -gx COPILOT_PROVIDER_API_KEY (string trim < $HOME/.secrets/copilot)
 end
 
 if test -r $HOME/.secrets/deepseek
-    set -gx DEEPSEEK_API_KEY (cat $HOME/.secrets/deepseek)
+    set -gx DEEPSEEK_API_KEY (string trim < $HOME/.secrets/deepseek)
 end

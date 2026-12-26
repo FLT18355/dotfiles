@@ -13,7 +13,6 @@
 #   2. functions/fish_user_key_bindings.fish（fish 官方钩子，最后调用）
 #   3. functions/fzf_tab_complete.fish（按需自动加载，无顺序问题）
 #
-# 排查：跑 `fzf-tab-doctor` 看绑定状态喵~
 
 # ✦ 自愈：万一 40-init.fish 里的 `fzf --fish | source` 没跑到，
 #   fzf_complete 就不存在，TAB 会直接报「未知命令」。这里补一次喵~
