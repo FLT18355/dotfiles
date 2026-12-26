@@ -256,8 +256,13 @@ def gum_ready() -> bool:
 
 
 def _gum(*args: str) -> subprocess.CompletedProcess:
-    """跑一条 gum 命令喵~ 输出和退出码都收回来"""
-    return subprocess.run([GUM, *args], capture_output=True, text=True)
+    """跑一条 gum 命令喵~ 只收 stdout，stderr 必须留给终端！
+
+    gum 的界面（菜单/输入框/确认框）是画在 stderr 上的，
+    如果连 stderr 一起 capture，界面就全进管道看不见了，
+    表现为「菜单不出来、卡死」喵~
+    """
+    return subprocess.run([GUM, *args], stdout=subprocess.PIPE, text=True)
 
 
 def ask(question: str, default: str = "", secret: bool = False) -> str:
