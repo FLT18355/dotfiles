@@ -2,35 +2,35 @@
 
 [mgr]
 prepend_keymap = [
-  { on = ["I", "G"], run = 'shell --orphan -- /usr/bin/open -n -a "$HOME/.hammerspoon/ImageGrid.app" --args "$(pwd -P)"', desc = "Browse current folder in Image Grid" },
-  { on = [ "s", "s" ], run = "shell --orphan -- /usr/bin/osascript -e 'on run argv' -e 'tell application id \"com.runningwithcrayons.Alfred\" to action argv as type \"file\"' -e 'end run' \"$@\"", desc = "Alfred Universal Actions for selected files" },
-  { on = [ "c", "c" ], run = "copy path", desc = "Copy file path to clipboard" },
-  { on = [ "c", "p" ], run = "copy path", desc = "Copy file path to clipboard" },
-  { on = "<C-c>", run = "close", desc = "Close current tab" },
-  { on = "q", for = "macos", run = 'shell -- if [ -n "$YAZI_PRIVATE_SESSION" ]; then tmux -L yazi-private detach-client -s "$YAZI_PRIVATE_SESSION"; fi', desc = "Hide persistent Yazi" },
-  { on = "q", for = "linux", run = "plugin autosession-cursor -- quit", desc = "Save session and quit" },
-  { on = "Q", run = "plugin autosession-cursor -- save-and-quit", desc = "Quit immediately" },
-  { on = "T", run = "plugin toggle-pane max-preview", desc = "Maximize or restore preview pane" },
-  { on = [ "M", "s" ], run = "plugin sshfs -- menu", desc = "Open SSHFS options" },
-  { on = [ "M", "p" ], for = "linux", desc = "Toggle live PDF in Skim", run = 'shell --block -- python3 "${YAZI_CONFIG_HOME:-${XDG_CONFIG_HOME:-$HOME/.config}/yazi}/scripts/kzw_viewer.py" toggle %s' },
-  { on = [ "M", "d" ], for = "linux", desc = "Kitty file actions", run = '''shell --block -- set -- %s
+  { on = ["I", "G"], run = 'shell --orphan -- /usr/bin/open -n -a "$HOME/.hammerspoon/ImageGrid.app" --args "$(pwd -P)"', desc = "在 Image Grid 中浏览当前目录" },
+  { on = [ "s", "s" ], run = "shell --orphan -- /usr/bin/osascript -e 'on run argv' -e 'tell application id \"com.runningwithcrayons.Alfred\" to action argv as type \"file\"' -e 'end run' \"$@\"", desc = "用 Alfred 处理选中的文件" },
+  { on = [ "c", "c" ], run = "copy path", desc = "复制文件路径" },
+  { on = [ "c", "p" ], run = "copy path", desc = "复制文件路径" },
+  { on = "<C-c>", run = "close", desc = "关闭当前标签页" },
+  { on = "q", for = "macos", run = 'shell -- if [ -n "$YAZI_PRIVATE_SESSION" ]; then tmux -L yazi-private detach-client -s "$YAZI_PRIVATE_SESSION"; fi', desc = "隐藏常驻的 Yazi" },
+  { on = "q", for = "linux", run = "plugin autosession-cursor -- quit", desc = "保存会话后退出" },
+  { on = "Q", run = "plugin autosession-cursor -- save-and-quit", desc = "立即退出（不保存会话）" },
+  { on = "T", run = "plugin toggle-pane max-preview", desc = "放大 / 还原预览窗格" },
+  { on = [ "M", "s" ], run = "plugin sshfs -- menu", desc = "打开 SSHFS 菜单" },
+  { on = [ "M", "p" ], for = "linux", desc = "切换 Skim 中的实时 PDF", run = 'shell --block -- python3 "${YAZI_CONFIG_HOME:-${XDG_CONFIG_HOME:-$HOME/.config}/yazi}/scripts/kzw_viewer.py" toggle %s' },
+  { on = [ "M", "d" ], for = "linux", desc = "Kitty 文件操作", run = '''shell --block -- set -- %s
 if [ "$#" -eq 1 ] && [ -f "$1" ]; then
   case "$ZMX_SESSION" in kzw-*)
     python3 -c 'import base64, json, os, socket, sys
 p = os.path.abspath(sys.argv[1])
-if not p.isprintable(): sys.exit("Kitty requires a printable filename.")
+if not p.isprintable(): sys.exit("文件名里有不可打印字符，Kitty 无法处理喵~")
 payload = json.dumps([socket.gethostname(), p]).encode("ascii")
 print("\033]1337;SetUserVar=kzw_file_menu=" + base64.b64encode(payload).decode("ascii") + "\007", end="")' "$1" && exit
   ;; esac
-  echo "Open this link in Kitty and choose Save:"
+  echo "在 Kitty 中打开此链接，然后选择「保存」："
   command ls -db --hyperlink=always -- "$1"
 else
-  echo "Highlight or mark exactly one regular file to download."
+  echo "请只高亮或标记一个普通文件，再进行下载喵~"
 fi
-echo "Press Enter to return to Yazi."
+echo "按回车返回 Yazi。"
 IFS= read -r reply''' },
-  { on = [ "M", "M" ], run = "plugin sshfs -- mount --jump", desc = "Mount SSHFS host and jump" },
-  { on = [ "M", "Z" ], run = "plugin sshfs -- frecency", desc = "SSHFS directory frecency" },
-  { on = [ "M", "U" ], run = "plugin sshfs -- unmount", desc = "Unmount SSHFS" },
-   { on = [ "g", "z" ], run = "plugin root-zoom", desc = "Display ROOT macro with zoom" },
+  { on = [ "M", "M" ], run = "plugin sshfs -- mount --jump", desc = "挂载 SSHFS 主机并跳转" },
+  { on = [ "M", "Z" ], run = "plugin sshfs -- frecency", desc = "SSHFS 常用目录" },
+  { on = [ "M", "U" ], run = "plugin sshfs -- unmount", desc = "卸载 SSHFS" },
+   { on = [ "g", "z" ], run = "plugin root-zoom", desc = "用缩放显示 ROOT 宏" },
 ]
