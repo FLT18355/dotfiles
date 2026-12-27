@@ -1,206 +1,266 @@
-#!/usr/bin/env python3
-"""
-catppuccin - 打印 Catppuccin 配色表
-用法:
-    catppuccin [flavour] [选项]
+#!/usr/bin/env bash
+# 󰌵 catppuccin — 打印 Catppuccin 配色表喵～（交互终端里用 gum 选 flavour）
+# 用法: catppuccin [flavour] [选项]
+#   flavour 可选 latte / frappe / macchiato / mocha
+#           不指定时：有 gum 且是交互终端就弹菜单选，否则全部列出喵
+#   --hex          只输出 HEX
+#   --rgb          只输出 RGB
+#   --no-color     关闭 ANSI 颜色
+#   --raw          纯文本，不带图标、美化边框、不弹 gum 菜单
+#   -h, --help     显示这段帮助
+# 例: catppuccin mocha --rgb
+#     catppuccin --raw latte
+set -uo pipefail
 
-flavour 可选: latte, frappe, macchiato, mocha
-不指定 flavour 默认列出全部四个。
+# ── 配色：Catppuccin Mocha 喵~ ───────────────────────────
+if [[ -t 1 ]]; then
+    C_MAUVE=$'\e[38;2;203;166;247m' C_PINK=$'\e[38;2;245;194;231m'
+    C_LAV=$'\e[38;2;180;190;254m' C_GREEN=$'\e[38;2;166;227;161m'
+    C_RED=$'\e[38;2;243;139;168m' C_PEACH=$'\e[38;2;250;179;135m'
+    C_DIM=$'\e[38;2;127;132;156m' C_OFF=$'\e[0m'
+else
+    C_MAUVE='' C_PINK='' C_LAV='' C_GREEN='' C_RED='' C_PEACH='' C_DIM='' C_OFF=''
+fi
 
-选项:
-    --hex          只输出 HEX
-    --rgb          只输出 RGB
-    --no-color     关闭 ANSI 颜色
-    --raw          纯文本，不带图标、美化边框
-    -h, --help     帮助
-"""
+# gum 用的 hex 色值喵~
+HEX_MAUVE="#cba6f7" HEX_PINK="#f5c2e7" HEX_GREEN="#a6e3a1"
+HEX_BASE="#1e1e2e" HEX_OVER="#7f849c"
 
-from __future__ import annotations
-import argparse
-import sys
+# Nerd Font 图标
+ICON_PALETTE='󰌵' ICON_COLOR='󰏘' ICON_OK='󰄬' ICON_CAT='󰄛' ICON_ERR='󰅚'
 
-# Catppuccin 官方色值
-PALETTE = {
-    "latte": {
-        "rosewater": "#dc8a78",
-        "flamingo": "#dd7878",
-        "pink": "#ea76cb",
-        "mauve": "#8839ef",
-        "red": "#d20f39",
-        "maroon": "#e64553",
-        "peach": "#fe640b",
-        "yellow": "#df8e1d",
-        "green": "#40a02b",
-        "teal": "#179299",
-        "sky": "#04a5e5",
-        "sapphire": "#209fb5",
-        "blue": "#1e66f5",
-        "lavender": "#7287fd",
-        "text": "#4c4f69",
-        "subtext1": "#5c5f77",
-        "subtext0": "#6c6f85",
-        "overlay2": "#7c7f93",
-        "overlay1": "#8c8fa1",
-        "overlay0": "#9ca0b0",
-        "surface2": "#acb0be",
-        "surface1": "#bcc0cc",
-        "surface0": "#ccd0da",
-        "base": "#eff1f5",
-        "mantle": "#e6e9ef",
-        "crust": "#dce0e8",
-    },
-    "frappe": {
-        "rosewater": "#f2d5cf",
-        "flamingo": "#eebebe",
-        "pink": "#f4b8e4",
-        "mauve": "#ca9ee6",
-        "red": "#e78284",
-        "maroon": "#ea999c",
-        "peach": "#ef9f76",
-        "yellow": "#e5c890",
-        "green": "#a6d189",
-        "teal": "#81c8be",
-        "sky": "#99d1db",
-        "sapphire": "#85c1dc",
-        "blue": "#8caaee",
-        "lavender": "#babbf1",
-        "text": "#c6d0f5",
-        "subtext1": "#b5bfe2",
-        "subtext0": "#a5adce",
-        "overlay2": "#949cbb",
-        "overlay1": "#838ba7",
-        "overlay0": "#737994",
-        "surface2": "#626880",
-        "surface1": "#51576d",
-        "surface0": "#414559",
-        "base": "#303446",
-        "mantle": "#292c3c",
-        "crust": "#232634",
-    },
-    "macchiato": {
-        "rosewater": "#f4dbd6",
-        "flamingo": "#f0c6c6",
-        "pink": "#f5bde6",
-        "mauve": "#c6a0f6",
-        "red": "#ed8796",
-        "maroon": "#ee99a0",
-        "peach": "#f5a97f",
-        "yellow": "#eed49f",
-        "green": "#a6da95",
-        "teal": "#8bd5ca",
-        "sky": "#91d7e3",
-        "sapphire": "#7dc4e4",
-        "blue": "#8aadf4",
-        "lavender": "#b7bdf8",
-        "text": "#cad3f5",
-        "subtext1": "#b8c0e0",
-        "subtext0": "#a5adcb",
-        "overlay2": "#939ab7",
-        "overlay1": "#8087a2",
-        "overlay0": "#6e738d",
-        "surface2": "#5b6078",
-        "surface1": "#494d64",
-        "surface0": "#363a4f",
-        "base": "#24273a",
-        "mantle": "#1e2030",
-        "crust": "#181926",
-    },
-    "mocha": {
-        "rosewater": "#f5e0dc",
-        "flamingo": "#f2cdcd",
-        "pink": "#f5c2e7",
-        "mauve": "#cba6f7",
-        "red": "#f38ba8",
-        "maroon": "#eba0ac",
-        "peach": "#fab387",
-        "yellow": "#f9e2af",
-        "green": "#a6e3a1",
-        "teal": "#94e2d5",
-        "sky": "#89dceb",
-        "sapphire": "#74c7ec",
-        "blue": "#89b4fa",
-        "lavender": "#b4befe",
-        "text": "#cdd6f4",
-        "subtext1": "#bac2de",
-        "subtext0": "#a6adc8",
-        "overlay2": "#9399b2",
-        "overlay1": "#7f849c",
-        "overlay0": "#6c7086",
-        "surface2": "#585b70",
-        "surface1": "#45475a",
-        "surface0": "#313244",
-        "base": "#1e1e2e",
-        "mantle": "#181825",
-        "crust": "#11111b",
-    },
+usage() {
+    # ✦ 自动读文件头那段注释喵~
+    sed -n '2,/^set /p' "$0" | sed '$d' | sed 's/^# \{0,1\}//'
 }
 
-ICON_PALETTE = "󰌵"
-ICON_COLOR = "󰏘"
-ICON_OK = "󰄬"
+die() {
+    printf '  %s%s%s  %s 喵呜……\n' "$C_RED" "$ICON_ERR" "$C_OFF" "$*" >&2
+    exit 1
+}
 
-USE_COLOR = sys.stdout.isatty()
+# ── 色值表喵~（关联数组里按行存，顺序就是官方顺序）──────────
+FLAVOURS=(latte frappe macchiato mocha)
 
-def hex_to_rgb(h: str) -> tuple[int, int, int]:
-    h = h.lstrip("#")
-    return int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
+declare -A PALETTE
 
-def ansi_fg(r: int, g: int, b: int) -> str:
-    return f"\033[38;2;{r};{g};{b}m"
+PALETTE[latte]='rosewater=#dc8a78
+flamingo=#dd7878
+pink=#ea76cb
+mauve=#8839ef
+red=#d20f39
+maroon=#e64553
+peach=#fe640b
+yellow=#df8e1d
+green=#40a02b
+teal=#179299
+sky=#04a5e5
+sapphire=#209fb5
+blue=#1e66f5
+lavender=#7287fd
+text=#4c4f69
+subtext1=#5c5f77
+subtext0=#6c6f85
+overlay2=#7c7f93
+overlay1=#8c8fa1
+overlay0=#9ca0b0
+surface2=#acb0be
+surface1=#bcc0cc
+surface0=#ccd0da
+base=#eff1f5
+mantle=#e6e9ef
+crust=#dce0e8'
 
-def ansi_bg(r: int, g: int, b: int) -> str:
-    return f"\033[48;2;{r};{g};{b}m"
+PALETTE[frappe]='rosewater=#f2d5cf
+flamingo=#eebebe
+pink=#f4b8e4
+mauve=#ca9ee6
+red=#e78284
+maroon=#ea999c
+peach=#ef9f76
+yellow=#e5c890
+green=#a6d189
+teal=#81c8be
+sky=#99d1db
+sapphire=#85c1dc
+blue=#8caaee
+lavender=#babbf1
+text=#c6d0f5
+subtext1=#b5bfe2
+subtext0=#a5adce
+overlay2=#949cbb
+overlay1=#838ba7
+overlay0=#737994
+surface2=#626880
+surface1=#51576d
+surface0=#414559
+base=#303446
+mantle=#292c3c
+crust=#232634'
 
-RESET = "\033[0m"
+PALETTE[macchiato]='rosewater=#f4dbd6
+flamingo=#f0c6c6
+pink=#f5bde6
+mauve=#c6a0f6
+red=#ed8796
+maroon=#ee99a0
+peach=#f5a97f
+yellow=#eed49f
+green=#a6da95
+teal=#8bd5ca
+sky=#91d7e3
+sapphire=#7dc4e4
+blue=#8aadf4
+lavender=#b7bdf8
+text=#cad3f5
+subtext1=#b8c0e0
+subtext0=#a5adcb
+overlay2=#939ab7
+overlay1=#8087a2
+overlay0=#6e738d
+surface2=#5b6078
+surface1=#494d64
+surface0=#363a4f
+base=#24273a
+mantle=#1e2030
+crust=#181926'
 
-def render_flavour(name: str, colors: dict[str, str],
-                   show_hex: bool, show_rgb: bool, no_color: bool, raw: bool):
-    if not raw:
-        print(f"\n {ICON_PALETTE} {name.upper()} ")
-    for cname, hexval in colors.items():
-        r, g, b = hex_to_rgb(hexval)
-        parts = [cname.ljust(12)]
-        if show_hex:
-            parts.append(hexval.upper())
-        if show_rgb:
-            parts.append(f"rgb({r:3d},{g:3d},{b:3d})")
-        line = " ".join(parts)
-        if not no_color and USE_COLOR:
-            swatch = f"{ansi_bg(r,g,b)}  {RESET}"
-            line = f"{swatch} {ansi_fg(r,g,b)}{line}{RESET}"
-        print(line)
+PALETTE[mocha]='rosewater=#f5e0dc
+flamingo=#f2cdcd
+pink=#f5c2e7
+mauve=#cba6f7
+red=#f38ba8
+maroon=#eba0ac
+peach=#fab387
+yellow=#f9e2af
+green=#a6e3a1
+teal=#94e2d5
+sky=#89dceb
+sapphire=#74c7ec
+blue=#89b4fa
+lavender=#b4befe
+text=#cdd6f4
+subtext1=#bac2de
+subtext0=#a6adc8
+overlay2=#9399b2
+overlay1=#7f849c
+overlay0=#6c7086
+surface2=#585b70
+surface1=#45475a
+surface0=#313244
+base=#1e1e2e
+mantle=#181825
+crust=#11111b'
 
-def main():
-    parser = argparse.ArgumentParser(
-        description="Catppuccin 配色表输出工具",
-        add_help=False,
-    )
-    parser.add_argument("flavour", nargs="?", default=None,
-                        choices=["latte", "frappe", "macchiato", "mocha"])
-    parser.add_argument("--hex", action="store_true")
-    parser.add_argument("--rgb", action="store_true")
-    parser.add_argument("--no-color", action="store_true")
-    parser.add_argument("--raw", action="store_true")
-    parser.add_argument("-h", "--help", action="help")
-    args = parser.parse_args()
+# ── 参数 ────────────────────────────────────────────────
+flavour="" show_hex=0 show_rgb=0 no_color=0 raw=0
+while (($#)); do
+    case $1 in
+    -h | --help) usage && exit 0 ;;
+    --hex) show_hex=1 ;;
+    --rgb) show_rgb=1 ;;
+    --no-color) no_color=1 ;;
+    --raw) raw=1 ;;
+    --) shift; break ;;
+    -*) die "喵？不认识这个参数: $1（试试 -h 看看用法喵）" ;;
+    *)
+        if [[ -z $flavour ]]; then
+            case $1 in
+            latte | frappe | macchiato | mocha) flavour=$1 ;;
+            *) die "未知 flavour: $1（可选 ${FLAVOURS[*]}）" ;;
+            esac
+        else
+            die "参数太多啦喵：$1"
+        fi
+        ;;
+    esac
+    shift
+done
+for a in "$@"; do
+    [[ -z $flavour ]] || die "参数太多啦喵：$a"
+    case $a in
+    latte | frappe | macchiato | mocha) flavour=$a ;;
+    *) die "未知 flavour: $a（可选 ${FLAVOURS[*]}）" ;;
+    esac
+done
 
-    if not args.hex and not args.rgb:
-        args.hex = True
+((show_hex || show_rgb)) || show_hex=1
 
-    targets = [args.flavour] if args.flavour else list(PALETTE.keys())
+# 有颜色 = 没加 --no-color 且 stdout 是终端喵~
+color_on=0
+((!no_color)) && [[ -t 1 ]] && color_on=1
 
-    if not args.raw:
-        print(f"{ICON_COLOR} Catppuccin Color Palette")
+# gum 在且是交互终端才用 gum 交互，否则退回纯文本喵~
+GUM=$(command -v gum 2>/dev/null || true)
+use_gum=0
+[[ -n $GUM && -t 0 && -t 1 ]] && use_gum=1
 
-    for f in targets:
-        render_flavour(f, PALETTE[f],
-                       show_hex=args.hex,
-                       show_rgb=args.rgb,
-                       no_color=args.no_color,
-                       raw=args.raw)
+# ── gum 包装喵~ ───────────────────────────────────────────
+gum_title() {
+    "$GUM" style --border double --border-foreground "$HEX_MAUVE" \
+        --padding "0 1" --foreground "$HEX_MAUVE" \
+        "$ICON_COLOR Catppuccin Color Palette"
+}
 
-    if not args.raw:
-        print(f"\n {ICON_OK} 完成喵~")
+gum_done() {
+    "$GUM" style --border rounded --border-foreground "$HEX_GREEN" \
+        --padding "0 1" --foreground "$HEX_GREEN" "$*"
+}
 
-if __name__ == "__main__":
-    main()
+# ── 选 flavour 喵~ ────────────────────────────────────────
+if [[ -n $flavour ]]; then
+    targets=("$flavour")
+elif ((use_gum)) && ((!raw)); then
+    # ✦ gum 把选择框画在 stderr 上，命令替换只接 stdout，所以交互照常显示喵~
+    out=$("$GUM" choose --no-limit --height "${#FLAVOURS[@]}" \
+        --header "选择要看的 flavour 喵（空格多选，回车确认）" \
+        --header.foreground "$HEX_PINK" \
+        --cursor "❯ " --cursor.foreground "$HEX_MAUVE" \
+        --item.foreground "$HEX_OVER" \
+        --selected-prefix "✓ " --selected.foreground "$HEX_GREEN" \
+        --unselected-prefix "• " \
+        "${FLAVOURS[@]}") || { printf ' %s 好哒，那就不看啦喵～\n' "$ICON_CAT"; exit 0; }
+    read -ra targets <<<"$out"
+    # ✦ 一个都没选就不看啦喵~
+    ((${#targets[@]})) || { printf ' %s 好哒，那就不看啦喵～\n' "$ICON_CAT"; exit 0; }
+else
+    targets=("${FLAVOURS[@]}")
+fi
+
+# ── 渲染喵~ ─────────────────────────────────────────────
+render_flavour() {
+    local name=$1 cname hexval r g b cols text
+    ((raw)) || printf '\n %s %s \n' "$ICON_PALETTE" "${name^^}"
+    while IFS='=' read -r cname hexval; do
+        [[ -n $cname ]] || continue
+        r=$((16#${hexval:1:2}))
+        g=$((16#${hexval:3:2}))
+        b=$((16#${hexval:5:2}))
+        cols=""
+        ((show_hex)) && cols+=" ${hexval^^}"
+        ((show_rgb)) && cols+=" $(printf 'rgb(%3d,%3d,%3d)' "$r" "$g" "$b")"
+        text=$(printf '%-12s%s' "$cname" "$cols")
+        if ((color_on)); then
+            printf '\e[48;2;%d;%d;%dm  \e[0m \e[38;2;%d;%d;%dm%s\e[0m\n' \
+                "$r" "$g" "$b" "$r" "$g" "$b" "$text"
+        else
+            printf '%s\n' "$text"
+        fi
+    done <<<"${PALETTE[$name]}"
+}
+
+if ((!raw)); then
+    if ((use_gum)); then gum_title; else printf '%s Catppuccin Color Palette\n' "$ICON_COLOR"; fi
+fi
+
+for f in "${targets[@]}"; do
+    render_flavour "$f"
+done
+
+if ((!raw)); then
+    if ((use_gum)); then
+        gum_done "$ICON_OK 完成喵~"
+    else
+        printf '\n %s 完成喵~\n' "$ICON_OK"
+    fi
+fi
