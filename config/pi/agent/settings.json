@@ -16,7 +16,7 @@
     "{\"source\":\"npm:pi-tidy\",\"scope\":\"user\"}": "0.15.1",
     "{\"source\":\"npm:@prjct.app/pi-header\",\"scope\":\"user\"}": "0.3.1",
     "{\"source\":\"npm:@timmyjl12/pi-model-picker\",\"scope\":\"user\"}": "0.2.4",
-    "{\"source\":\"npm:pi-tuck\",\"scope\":\"user\"}": "1.20.0",
+    "{\"source\":\"npm:pi-tuck\",\"scope\":\"user\"}": "1.21.1",
     "{\"source\":\"npm:pi-powerline-footer\",\"scope\":\"user\"}": "0.22.0",
     "{\"source\":\"npm:pi-freeflow\",\"scope\":\"user\"}": "1.45.0",
     "{\"source\":\"npm:pi-free\",\"scope\":\"user\"}": "2.10.0",
