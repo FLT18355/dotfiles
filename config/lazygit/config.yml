@@ -47,9 +47,41 @@ gui:
     authorColors:
       '*': '#b4befe' # Lavender
 
+  lightTheme: # Catppuccin Latte · 浅色终端下覆盖 theme
+    activeBorderColor:
+      - '#8839ef' # Mauve
+      - bold
+    inactiveBorderColor:
+      - '#6c6f85' # Subtext0
+    searchingActiveBorderColor:
+      - '#8839ef' # Mauve
+    optionsTextColor:
+      - '#7287fd' # Lavender
+    selectedLineFgColor:
+      - '#4c4f69' # Text
+    selectedLineBgColor:
+      - '#ccd0da' # Surface0
+    inactiveViewSelectedLineBgColor:
+      - '#ccd0da' # Surface0
+    cherryPickedCommitFgColor:
+      - '#ea76cb' # Pink
+    cherryPickedCommitBgColor:
+      - '#bcc0cc' # Surface1
+    markedBaseCommitFgColor:
+      - '#df8e1d' # Yellow
+    markedBaseCommitBgColor:
+      - '#bcc0cc' # Surface1
+    unstagedChangesColor:
+      - '#d20f39' # Red
+    defaultFgColor:
+      - '#4c4f69' # Text
+    authorColors:
+      '*': '#7287fd' # Lavender
+
   showBottomLine: false
   border: rounded
   nerdFontsVersion: "3" # 开启 Nerd Font v3 图标
+  showIcons: true # 文件树 / 分支 / 提交列表显示图标喵~
   showRandomTip: false
   showCommandLog: false
   showFileTree: true # 左侧显示文件树
@@ -76,6 +108,13 @@ os:
   editInTerminal: true
 
 promptToReturnFromSubprocess: false
+
+customCommands:
+  - key: 'P'
+    context: 'localBranches'
+    command: 'git push --force-with-lease'
+    description: '强制推送（--force-with-lease）'
+    loadingText: '强制推送中...'
 
 keybinding:
   universal:
