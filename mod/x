@@ -184,6 +184,34 @@ build_cmd() {
     CMD=()
     local seven
     seven=$(find_7z)
+    # ✦ tar 系列先交给系统 tar：7z 只解外层压缩，会留下一个没解开的 .tar 喵
+    case $fmt in
+    tar.gz | tar.bz2 | tar.xz | tar)
+        if has tar; then
+            [[ -n $password ]] && warnx "tar 格式本身不支持密码，已忽略"
+            CMD=(tar -xf "$archive" -C "$dest")
+            TOOL_NAME="tar"
+            SPIN_TITLE="tar 解压中…"
+            return 0
+        fi
+        if [[ -n $seven ]]; then
+            # ✦ 没装 tar 就 7z 解两次：外层压缩 → 中间 .tar → 目标目录喵
+            CMD=(bash -c '
+                set -e
+                tmp=$(mktemp -d); trap '\''rm -rf "$tmp"'\'' EXIT
+                "$1" x "$2" "-o$tmp" -y >/dev/null
+                inner=$(find "$tmp" -maxdepth 1 -type f -name "*.tar" | head -n 1)
+                [[ -n $inner ]] || inner=$(find "$tmp" -maxdepth 1 -type f | head -n 1)
+                "$1" x "$inner" "-o$3" -y
+            ' _ "$seven" "$archive" "$dest")
+            MIN_FAIL=2
+            TOOL_NAME="7z"
+            SPIN_TITLE="7z 解压中…"
+            return 0
+        fi
+        die "需要系统 tar 或 7z 才能解压 tar 系列喵"
+        ;;
+    esac
     # 7z 最通用：支持格式最全，密码支持也最完整喵~
     if [[ -n $seven ]]; then
         CMD=("$seven" x "$archive" "-o$dest" -y)
@@ -194,13 +222,6 @@ build_cmd() {
         return 0
     fi
     case $fmt in
-    tar.gz | tar.bz2 | tar.xz | tar)
-        has tar || die "需要系统 tar 或 7z 才能解压 tar 系列喵"
-        [[ -n $password ]] && warnx "tar 格式本身不支持密码，已忽略"
-        CMD=(tar -xf "$archive" -C "$dest")
-        TOOL_NAME="tar"
-        SPIN_TITLE="tar 解压中…"
-        ;;
     zip)
         has unzip || die "需要系统 unzip 或 7z 才能解压 zip 喵"
         CMD=(unzip -o "$archive" -d "$dest")
