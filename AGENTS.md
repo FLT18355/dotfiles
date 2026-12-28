@@ -33,7 +33,7 @@ Arch Linux（aarch64，常经 Termux/proot）的个人 dotfiles 仓库：没有�
 
 ## 校验（CI）
 
-`.github/workflows/ci.yml` 跑在 push/PR 到 main，推送前本地镜像一遍：所有 `config/fish/**/*.fish` 跑 `fish -n` → `python3 -m compileall -q scripts` → 所有 `*.sh` 跑 `shellcheck -S error`（除 `config/yazi/plugins/`；`install.sh` 用 `bash -n`）→ 解析所有 `.json`/`.toml` → `mise tasks validate`。
+`.github/workflows/ci.yml` 跑在 push/PR 到 main，推送前本地镜像一遍：所有 `config/fish/**/*.fish` 跑 `fish -n` → `python3 -m compileall -q scripts` → 所有 `*.sh` 跑 `shellcheck -S error`（`install.sh` 用 `bash -n`）→ 解析所有 `.json`/`.toml` → `mise tasks validate`。
 
 ## 约定
 
@@ -46,7 +46,7 @@ Arch Linux（aarch64，常经 Termux/proot）的个人 dotfiles 仓库：没有�
 
 - `mise.toml` 的 `run` 脚本会被 **Tera 渲染**：bash 里别写 `${#arr[@]}`（`#` 会被当注释吃掉后半行），可变参数靠 `eval "ARGS=(${usage_xxx:-})"` 还原。
 - `mise run sync <目标>` 底下全是 `scripts/sync/conf_sync.py <目标>`，新增配置只要往 `TARGETS` 里加一个 `Job`，别另开脚本喵。
-- `config/yazi/plugins/` 是 vendored 第三方代码，别去"修"（CI 在那儿跳过 shellcheck）。
+- `config/yazi/plugins/` 不入库（vendored 插件太占空间），靠 `config/yazi/package.toml` 声明依赖，本机用 `ya pkg install` 装；`conf_sync.py yazi` 把 `plugins/` 列进了 `deny_dirs`，别把它同步回去喵。
 - `.atuin`、`.gdu.yaml` 等根级 dotfile `install.sh` 不管，当作就地提交处理。
 - 更新器 sha256 校验失败是空操作，绝不会弄坏已有二进制。
 - `doc/pi-extensions.md` 嵌着生成机的绝对路径，这是预期的快照。
