@@ -284,7 +284,7 @@ TARGETS: dict[str, tuple[str, list[Job]]] = {
              files=("APPEND_SYSTEM.md", "keybindings.json",
                     "kitty-header.json", "pi-starship.toml", "pi-tuck.json",
                     "themes/catppuccin-mocha.json"),
-             dirs=("extensions", "pi-pkg-cfg"),
+             dirs=("extensions", "pi-pkg-cfg", "vibes"),
              deny_names=frozenset({
                  # ✦ 密钥 / 本机状态，进仓库就危险啦
                  "auth.json", "token", "models.json", "models-store.json",
