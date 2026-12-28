@@ -16,6 +16,7 @@
   - TUI项目一律不能使用emoji, 使用nerd font
   - git提交使用Conventional Commits格式: <type>[optional scope]: <description>
   - 禁止从/目录开始搜索东西, 找东西, 统计大小等
+  - 用gxc而不是git(gxc没有这个功能就用git)
 
 ### Rust开发:
 rust开发禁止使用rustup, 禁止cargo build --release进行测试代码是否有错误 用户说了才可以, 多用cargo test, cargo build, 并且不要重复的多次cargo build
