@@ -15,18 +15,8 @@
     "npm:pi-extmgr"
   ],
   "theme": "catppuccin-mocha",
-  "extensionChangelogVersions": {
-    "{\"source\":\"npm:pi-tidy\",\"scope\":\"user\"}": "0.15.1",
-    "{\"source\":\"npm:@prjct.app/pi-header\",\"scope\":\"user\"}": "0.3.1",
-    "{\"source\":\"npm:@timmyjl12/pi-model-picker\",\"scope\":\"user\"}": "0.2.4",
-    "{\"source\":\"npm:pi-tuck\",\"scope\":\"user\"}": "1.21.1",
-    "{\"source\":\"npm:pi-powerline-footer\",\"scope\":\"user\"}": "0.22.0",
-    "{\"source\":\"npm:pi-freeflow\",\"scope\":\"user\"}": "1.45.0",
-    "{\"source\":\"npm:pi-free\",\"scope\":\"user\"}": "2.10.0",
-    "{\"source\":\"npm:@zhuyanqi/pi-lazy\",\"scope\":\"user\"}": "0.7.0",
-    "{\"source\":\"npm:pi-open-tui\",\"scope\":\"user\"}": "0.5.1",
-    "{\"source\":\"npm:@narumitw/pi-starship\",\"scope\":\"user\"}": "0.70.7",
-    "{\"source\":\"npm:pi-extmgr\",\"scope\":\"user\"}": "0.5.0"
-  },
-  "tuiMode": "fullscreen"
+  "tuiMode": "fullscreen",
+  "tidy": {
+    "style": "frame"
+  }
 }
