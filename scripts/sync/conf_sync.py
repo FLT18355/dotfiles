@@ -105,6 +105,20 @@ def restore_magpie_providers(repo_text: str, local_text: str):
     return json.dumps(cfg, indent=2, ensure_ascii=False) + "\n", note
 
 
+# ── pi settings.json：剥掉单机安装记录喵~ ──
+PI_SETTINGS_STRIP = ("extensionChangelogVersions",)
+
+
+def strip_pi_settings(text: str):
+    """去单机状态喵~ 返回 (新文本, 提示)"""
+    cfg = json.loads(text)
+    removed = [k for k in PI_SETTINGS_STRIP if k in cfg]
+    for k in removed:
+        cfg.pop(k)
+    note = f"已移除 {hl(', '.join(removed))}" if removed else ""
+    return json.dumps(cfg, indent=2, ensure_ascii=False) + "\n", note
+
+
 # ── .gitconfig：敏感字段脱敏喵~ ─────────────────────────────
 SECTION_RE = re.compile(r'^\s*\[([^\]"]+?)(?:\s+"([^"]*)")?\]')
 KEY_RE = re.compile(r"^\s*([A-Za-z0-9_.-]+)\s*=")
@@ -264,26 +278,38 @@ TARGETS: dict[str, tuple[str, list[Job]]] = {
                                    "settings.local.toml"}),
              deny_dirs=frozenset({"trusted-configs"})),
     ]),
-    # ── pi：白名单 + 黑名单，settings.json 还剥字段喵~
+    # ── pi：白名单 + 黑名单，settings.json 单独一份要剥字段喵~
     "pi": ("pi 配置", [
         _job("", HOME / ".pi" / "agent", REPO / "config" / "pi" / "agent",
-             files=("APPEND_SYSTEM.md", "keybindings.json", "settings.json",
+             files=("APPEND_SYSTEM.md", "keybindings.json",
                     "kitty-header.json", "pi-starship.toml", "pi-tuck.json",
                     "themes/catppuccin-mocha.json"),
              dirs=("extensions", "pi-pkg-cfg"),
              deny_names=frozenset({
+                 # ✦ 密钥 / 本机状态，进仓库就危险啦
                  "auth.json", "token", "models.json", "models-store.json",
                  "bansos-models.json", "crashes.json", "fcm-cache.json",
                  "model-picker.json", "trust.json", "lazy.json",
-                 "magpie.ts", "tuios-agent-state.ts",
                  "pi-freeflow-onboarded", "pi-tuck-semantic-removed",
+                 # ✦ 各工具自动生成的扩展，换机器会自己装，别进仓库喵
+                 "magpie.ts", "tuios-agent-state.ts", "herdr-agent-state.ts",
              }),
              deny_dirs=frozenset({
                  "sessions", "logs", "tmp", "npm", "bansos-warp",
-                 "pi-freeflow-daemon-src", "pi-starship",
+                 "pi-freeflow-daemon-src", "pi-starship", "pi-ui-extension",
+                 "managed-runtime", "bin", ".extmgr-cache",
+                 "node_modules", "__pycache__",
              }),
              deny_globs=("*.backup-*", "*.before-*", "*.bak.*",
-                         "*-version.json", "*.log")),
+                         "*-version.json", "*.log", "*.log.*", "*.swp",
+                         "*.tmp", ".DS_Store",
+                         # ✦ 白名单目录里也顺手挡一下密件喵
+                         "auth*", "*token*", "*secret*", "*.key",
+                         "node_modules/*")),
+        # ✦ settings.json 单独一份，extensionChangelogVersions 是本机安装记录
+        _job("", HOME / ".pi" / "agent" / "settings.json",
+             REPO / "config" / "pi" / "agent" / "settings.json",
+             text_out=strip_pi_settings),
     ]),
     # ── git 工作流：lazygit + ~/.config/git + 配色 + .gitconfig(脱敏) 喵~
     "git": ("git 工作流配置", [
