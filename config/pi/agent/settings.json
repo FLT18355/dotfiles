@@ -12,7 +12,8 @@
     "npm:@narumitw/pi-starship",
     "npm:pi-tidy",
     "npm:pi-patty-bg-tasks",
-    "npm:pi-extmgr"
+    "npm:pi-extmgr",
+    "npm:pi-working-vibe"
   ],
   "theme": "catppuccin-mocha",
   "tuiMode": "fullscreen",
