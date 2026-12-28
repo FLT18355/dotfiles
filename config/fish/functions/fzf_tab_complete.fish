@@ -3,6 +3,15 @@
 # 放在 functions/ 下是为了让 fish 按需自动加载，
 # 这样不管 fish_user_key_bindings 和 conf.d 谁先跑都没问题喵。
 
+# 把所有缩写的「展开结果」列出来喵~（rmrf -> rm -rf）
+function __fzf_abbr_values
+    for def in (abbr --show)
+        set -l val (string replace -r '^abbr -a -- \S+ ' '' -- $def)
+        set -l val (string trim --chars="'" -- $val)
+        test -n "$val"; and echo -- $val
+    end
+end
+
 # 把命令行开头的缩写展开喵~
 # fzf 补全可能把 gwr 这种缩写名带个空格插进缓冲区，
 # 回车时 fish 只认「光标紧跟在缩写后面」，这样就不会展开了，所以这里补一刀。
@@ -10,6 +19,17 @@ function __fzf_expand_abbr_head
     set -l line (commandline -pc)
     set -l head (string split -m 1 ' ' -- $line)[1]
     test -n "$head"; or return
+
+    # ✦ 命令行已经长成某个缩写的展开结果了，就别再展开了喵~
+    #   不然 rmrf -> rm -rf 之后 rm 也是缩写，会被再补一刀变成 rm -i -rf 喵……
+    for val in (__fzf_abbr_values)
+        if string match -q -- "$val" $line
+            return
+        end
+        if string match -q -- "$val *" $line
+            return
+        end
+    end
 
     set -l prefix "abbr -a -- $head "
     for def in (abbr --show)
