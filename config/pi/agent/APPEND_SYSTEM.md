@@ -21,6 +21,7 @@
 ### 工具与提交
 
 - `gh` 已经登入，无需检查
+- 网络受限，GitHub 相关下载 / 克隆 / 更新走 `v4.gh-proxy.org` 代理
 - 用 `gxc` 代替 `git`（`gxc` 没有对应功能时才用 `git`）
 - git 提交使用 Conventional Commits：`<type>[optional scope]: <description>`
 - TUI 项目一律不用 emoji，改用 nerd font 图标
