@@ -1,2 +1,0 @@
-option global-context-path "~/.config/crush/prompt.md"
-option prompt initialize ~/.config/crush/no-init.tpl
