@@ -28,7 +28,7 @@ trusted_config_paths = ["~/Daily/projects", "~/Daily/code"]  # 不再反复问�
 
 # 告诉 mise 自动激活 uv 管理的虚拟环境
 python.uv_venv_auto = "source"
-disable_tools = ["rust", "python"]
+disable_tools = ["python", "rust"]
 
 [settings.npm]
 package_manager = "bun"   # npm: 工具走 bun 装（npm.bun 已废弃）

@@ -41,10 +41,12 @@
       "models": [
         "sensenova-6.9-flash",
         "glm-5.3",
-        "sensenova-6.8-flash",
         "sensenova-6.8-flash-lite",
         "kimi-k3",
         "deepseek-flash"
+      ],
+      "delisted": [
+        "sensenova-6.8-flash"
       ],
       "contexts": {
         "*": 1000000

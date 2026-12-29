@@ -14,8 +14,7 @@
     "npm:pi-extmgr",
     "npm:pi-working-vibe",
     "npm:pi-tidy",
-    "npm:@narumitw/pi-plan-mode",
-    "npm:pi-sleep-agent"
+    "npm:@narumitw/pi-plan-mode"
   ],
   "theme": "catppuccin-mocha",
   "tuiMode": "fullscreen",
