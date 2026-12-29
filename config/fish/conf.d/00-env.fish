@@ -52,7 +52,7 @@ set -gx GLYCIN_DISABLE_SANDBOX 1
 set -gx PULSE_SERVER 127.0.0.1
 
 # --- pip / uv 镜像 ---
-set -gx UV_DEFAULT_INDEX https://pypi.tuna.tsinghua.edu.cn/simple
+# UV_DEFAULT_INDEX 已交给 mise 管理（~/.config/mise/config.toml 的 [env]）喵~
 
 # --- GitHub Copilot CLI ---
 # 指向第三方兼容端点及默认模型。

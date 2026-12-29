@@ -11,6 +11,10 @@ hugo-extended = "latest"
 node = "latest"
 uv = "latest"
 
+[env]
+# pip / uv 镜像，走清华源喵~
+UV_DEFAULT_INDEX = "https://pypi.tuna.tsinghua.edu.cn/simple"
+
 [settings]
 # mise 的交互界面主题，内置 catppuccin 喵~
 color_theme = "catppuccin"
