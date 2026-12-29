@@ -13,8 +13,8 @@
 [![Last Commit](https://img.shields.io/github/last-commit/FLT18355/dotfiles?style=flat&labelColor=cba6f7&color=313244&logo=git&logoColor=11111b)](https://github.com/FLT18355/dotfiles)
 [![Repo Size](https://img.shields.io/github/repo-size/FLT18355/dotfiles?style=flat&labelColor=cba6f7&color=313244)](https://github.com/FLT18355/dotfiles)
 [![License](https://img.shields.io/github/license/FLT18355/dotfiles?style=flat&labelColor=cba6f7&color=313244)](LICENSE)
-[![Works with OpenCode](./assets/badge/opencode-works-with-mocha.svg)](https://opencode.ai)
-[![Works with Pi](./assets/badge/pi-works-with-mocha.svg)](https://pi.dev)
+[![Built with OpenCode](./assets/badge/opencode-built-with-mocha.svg)](https://opencode.ai)
+[![Built with Pi](./assets/badge/pi-built-with-mocha.svg)](https://pi.dev)
 
 <br>
 
