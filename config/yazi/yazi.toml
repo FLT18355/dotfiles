@@ -11,19 +11,19 @@ sort_by = "natural"
 sort_dir_first = true
 sort_reverse = true
 sort_sensitive = true
+scrolloff = 5
 
 [preview]
 image_delay = 0
-max_height = 5000
-max_width = 5000
+max_height = 3000
+max_width = 3000
 tab_size = 2
 ueberzug_offset = [0, 0, 0, 0]
 ueberzug_scale = 1
 
 [opener]
 extract = [
-  { run = 'unar "$1"', desc = "Extract here", for = "unix" },
-  { run = 'unar "%1"', desc = "Extract here", for = "windows" },
+  { run = '7z x -y "$1"', desc = "Extract here", for = "unix" },
 ]
 open = [
   { run = 'xdg-open "$@"', desc = "Open", for = "linux" },
@@ -73,6 +73,11 @@ prepend_rules = [
   # FreeCAD documents are ZIP containers. Use their macOS file association.
   { url = "*.[fF][cC][sS][tT][dD]", use = ["open", "reveal"] },
   { url = "*/", use = [
+    "edit",
+    "open",
+    "reveal",
+  ] },
+  { url = "*.[rR][oO][oO][tT]/", use = [
     "rootpair",
     "edit",
     "open",
@@ -96,7 +101,7 @@ prepend_rules = [
     "rbtuple",
   ] },
   { mime = "application/zip", use = [
-    "yac",
+    "open",
   ] },
     { url = "*.C", use = [
       "edit",
@@ -160,7 +165,14 @@ previewers = [
   { mime = "application/x-bzip2", run = "nopreview archive" },
   { mime = "application/x-7z-compressed", run = "nopreview archive" },
   { mime = "application/x-rar", run = "nopreview archive" },
+  { mime = "application/vnd.rar", run = "nopreview archive" },
+  { mime = "application/x-zip-compressed", run = "nopreview archive" },
+  { mime = "application/x-xz", run = "nopreview archive" },
   { mime = "application/xz", run = "nopreview archive" },
+  { mime = "application/zstd", run = "nopreview archive" },
+  { mime = "application/x-zstd", run = "nopreview archive" },
+  { mime = "application/x-compressed-tar", run = "nopreview archive" },
+  { mime = "application/x-gzip", run = "nopreview archive" },
 ]
 
 [input]
