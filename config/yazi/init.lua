@@ -8,7 +8,6 @@ local function setup_plugin(name, opts)
 end
 
 setup_plugin("zoxide-track")
-setup_plugin("autosession-cursor")
 setup_plugin("drag-badge")
 setup_plugin("drag-resume")
 setup_plugin("starship")

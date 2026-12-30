@@ -8,8 +8,7 @@ prepend_keymap = [
   { on = [ "c", "c" ], run = "copy path", desc = "复制文件路径" },
   { on = "<C-c>", run = "close", desc = "关闭当前标签页" },
   { on = "q", for = "macos", run = 'shell -- if [ -n "$YAZI_PRIVATE_SESSION" ]; then tmux -L yazi-private detach-client -s "$YAZI_PRIVATE_SESSION"; fi', desc = "隐藏常驻的 Yazi" },
-  { on = "q", for = "linux", run = "plugin autosession-cursor -- quit", desc = "保存会话后退出" },
-  { on = "Q", run = "plugin autosession-cursor -- save-and-quit", desc = "立即退出（不保存会话）" },
+  { on = "q", for = "linux", run = "quit", desc = "退出" },
   { on = "T", run = "plugin toggle-pane max-preview", desc = "放大 / 还原预览窗格" },
   { on = [ "M", "p" ], for = "linux", desc = "切换 Skim 中的实时 PDF", run = 'shell --block -- python3 "${YAZI_CONFIG_HOME:-${XDG_CONFIG_HOME:-$HOME/.config}/yazi}/scripts/kzw_viewer.py" toggle %s' },
   { on = [ "M", "d" ], for = "linux", desc = "Kitty 文件操作", run = '''shell --block -- set -- %s
