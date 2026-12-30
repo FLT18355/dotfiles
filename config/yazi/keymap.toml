@@ -5,9 +5,7 @@
 [mgr]
 prepend_keymap = [
   { on = ["I", "G"], run = 'shell --orphan -- /usr/bin/open -n -a "$HOME/.hammerspoon/ImageGrid.app" --args "$(pwd -P)"', desc = "在 Image Grid 中浏览当前目录" },
-  { on = [ "s", "s" ], run = "shell --orphan -- /usr/bin/osascript -e 'on run argv' -e 'tell application id \"com.runningwithcrayons.Alfred\" to action argv as type \"file\"' -e 'end run' \"$@\"", desc = "用 Alfred 处理选中的文件" },
   { on = [ "c", "c" ], run = "copy path", desc = "复制文件路径" },
-  { on = [ "c", "p" ], run = "copy path", desc = "复制文件路径" },
   { on = "<C-c>", run = "close", desc = "关闭当前标签页" },
   { on = "q", for = "macos", run = 'shell -- if [ -n "$YAZI_PRIVATE_SESSION" ]; then tmux -L yazi-private detach-client -s "$YAZI_PRIVATE_SESSION"; fi', desc = "隐藏常驻的 Yazi" },
   { on = "q", for = "linux", run = "plugin autosession-cursor -- quit", desc = "保存会话后退出" },
@@ -98,7 +96,6 @@ IFS= read -r reply''' },
   { on = "_", run = "link --relative", desc = "为已 yank 的文件创建相对路径软链" },
   { on = "<C-->", run = "hardlink", desc = "为已 yank 的文件创建硬链" },
   { on = "Y", run = "unyank", desc = "取消 yank 状态" },
-  { on = "X", run = "unyank", desc = "取消 yank 状态" },
   { on = "d", run = "remove", desc = "移到回收站" },
   { on = "D", run = "remove --permanently", desc = "永久删除选中的文件" },
   { on = "a", run = "create", desc = "新建文件（/ 结尾建目录）" },
