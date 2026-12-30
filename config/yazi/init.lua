@@ -12,6 +12,16 @@ setup_plugin("drag-badge")
 setup_plugin("drag-resume")
 setup_plugin("starship")
 
+-- 给所有面板加圆角边框喵~
+require("full-border"):setup {
+	set = "rounded",
+}
+
+-- 书签插件 yamb 喵~
+require("yamb"):setup {
+	jump_notify = true,
+}
+
 function Linemode:size_and_mtime()
 	local year = os.date("%Y")
 	local time = (self._file.cha.mtime or 0) // 1

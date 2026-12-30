@@ -18,5 +18,20 @@ use = "hankertrix/augment-command"
 rev = "23e5acd"
 hash = "cea661fbed8d6fba5b4225f8bedf6065"
 
+[[plugin.deps]]
+use = "h-hg/yamb"
+rev = "971b858"
+hash = "da4534745930e827a44d4585bbd965eb"
+
+[[plugin.deps]]
+use = "yazi-rs/plugins:smart-filter"
+rev = "67cefda"
+hash = "d6f7351ea25a43c9b5f4315fa1e23935"
+
+[[plugin.deps]]
+use = "yazi-rs/plugins:full-border"
+rev = "67cefda"
+hash = "17ebde15c4349f90aedbc45984b98db2"
+
 [flavor]
 deps = []

@@ -30,6 +30,17 @@ IFS= read -r reply''' },
   { on = [ "M", "o" ], run = "plugin chmod", desc = "修改选中项的权限" },
    { on = [ "g", "z" ], run = "plugin root-zoom", desc = "用缩放显示 ROOT 宏" },
 
+  # ── 新插件键位喵~
+  { on = "F", run = "plugin smart-filter", desc = "智能过滤（唯一目录自动进入）" },
+  { on = [ "u", "a" ], run = "plugin yamb -- save", desc = "添加书签" },
+  { on = [ "u", "g" ], run = "plugin yamb -- jump_by_key", desc = "按按键跳转书签" },
+  { on = [ "u", "G" ], run = "plugin yamb -- jump_by_fzf", desc = "用 fzf 跳转书签" },
+  { on = [ "u", "d" ], run = "plugin yamb -- delete_by_key", desc = "按按键删除书签" },
+  { on = [ "u", "D" ], run = "plugin yamb -- delete_by_fzf", desc = "用 fzf 删除书签" },
+  { on = [ "u", "A" ], run = "plugin yamb -- delete_all", desc = "清空全部书签" },
+  { on = [ "u", "r" ], run = "plugin yamb -- rename_by_key", desc = "按按键重命名书签" },
+  { on = [ "u", "R" ], run = "plugin yamb -- rename_by_fzf", desc = "用 fzf 重命名书签" },
+
   # ── g 组快捷目录（新增）喵~
   # ── g 组快捷目录（新增）喵~
   { on = [ "g", "p" ], run = "cd ~/Daily/projects", desc = "前往 ~/Daily/projects" },
