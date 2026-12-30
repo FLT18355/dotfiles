@@ -13,5 +13,10 @@ use = "yazi-rs/plugins:toggle-pane"
 rev = "67cefda"
 hash = "5b2fbef7d1513ce38ff72623a071a5e"
 
+[[plugin.deps]]
+use = "hankertrix/augment-command"
+rev = "23e5acd"
+hash = "cea661fbed8d6fba5b4225f8bedf6065"
+
 [flavor]
 deps = []
