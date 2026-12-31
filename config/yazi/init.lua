@@ -79,3 +79,6 @@ Status:children_add(function(self)
 end, 3300, Status.LEFT)
 
 setup_plugin("wifi-close-tabs")
+
+-- 启动时自动开第二个标签页喵~（在同一个当前目录）
+ya.emit("tab_create", { current = true })
