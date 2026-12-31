@@ -4,7 +4,7 @@ bun = "latest"
 gh = "latest"
 "github:FLT18355/gitx-tui" = "latest"
 "github:FLT18355/neko" = "latest"
-"github:Gaurav-Gosain/tuios" = "latest"
+"github:Gaurav-Gosain/tuios" = { version = "latest", matching = "tuios-ghostty" }
 "github:eugenioenko/ttt" = "latest"
 "github:herdrdev/herdr" = "latest"
 hugo-extended = "latest"
