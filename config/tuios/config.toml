@@ -26,6 +26,7 @@ dim_unfocused = 12
 
 window_title_align = "center"
 window_title_style = "pill"
+window_button_style = "dots"
 
 # Dock 栏设置 (顶部)
 dockbar_position = "top"
@@ -33,7 +34,7 @@ dock_workspace_tab_format = '{icon} {name}'
 dock_compact = true
 
 # 其他交互外观
-theme = "look-mocha-cozy"
+theme = "tuios-mocha-purple"
 preferred_shell = 'fish'
 gap = 1
 show_clock = true
@@ -49,7 +50,9 @@ cursor_fg = "#CBA6F7"
 [appearance.sidebar]
 background = '#181825'
 density = 'roomy'
+enabled = true
 header_style = 'icon'
+position = 'right'
 row_style = 'pill'
 sections = 'sessions,terminals,files,agents'
 width = 26
@@ -59,15 +62,11 @@ width = 26
 # ============================================================================
 [dock]
 center = []
-left = ['mode', 'workspaces', 'custom/branch']
+left = ['mode', 'workspaces']
 right = ['clock', 'session-controls']
 
 [dock.clock]
 format = '15:04:05'
-
-[dock.custom.branch]
-command = "git branch --show-current 2>/dev/null"
-refresh = "event:after-focus-change"
 
 [dock.tabs]
 # 自定义工作区图标 (类似 Nerd Font 的文件、音乐、代码图片)
