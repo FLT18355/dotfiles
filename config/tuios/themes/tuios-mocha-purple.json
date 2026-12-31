@@ -1,6 +1,7 @@
 {
   "id": "tuios-mocha-purple",
   "display_name": "Catppuccin Mocha (Purple)",
+  "dark": true,
   "fg": "#cdd6f4",
   "bg": "#1e1e2e",
   "cursor": "#cba6f7",
@@ -26,6 +27,31 @@
     "success": "#a6e3a1",
     "warning": "#f9e2af",
     "error": "#f38ba8",
-    "info": "#89b4fa"
+    "info": "#89b4fa",
+    "surface": "#313244",
+    "canvas": "#11111b",
+    "panel": "#1e1e2e",
+    "card": "#45475a",
+    "border": {
+      "unfocused": "#45475a",
+      "copy": "#f9e2af",
+      "multifocus": "#f5c2e7"
+    },
+    "rule": "#313244",
+    "status": {
+      "attention": "#f38ba8",
+      "busy": "#cba6f7"
+    },
+    "dots": {
+      "close": "#f38ba8",
+      "minimize": "#f9e2af",
+      "zoom": "#a6e3a1"
+    },
+    "dock": {
+      "ground": "#11111b"
+    },
+    "rail": {
+      "ground": "#181825"
+    }
   }
 }

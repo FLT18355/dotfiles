@@ -33,11 +33,10 @@ dock_workspace_tab_format = '{icon} {name}'
 dock_compact = true
 
 # 其他交互外观
-theme = 'look-mocha-cozy'
+theme = "look-mocha-cozy"
 preferred_shell = 'fish'
 gap = 1
 show_clock = true
-clock_format = '15:04:05'
 dock_workspace_label_max = 12
 border_style = "rounded"
 
@@ -60,11 +59,15 @@ width = 26
 # ============================================================================
 [dock]
 center = []
-left = ['mode', 'workspaces']
+left = ['mode', 'workspaces', 'custom/branch']
 right = ['clock', 'session-controls']
 
 [dock.clock]
-format = '15:04'
+format = '15:04:05'
+
+[dock.custom.branch]
+command = "git branch --show-current 2>/dev/null"
+refresh = "event:after-focus-change"
 
 [dock.tabs]
 # 自定义工作区图标 (类似 Nerd Font 的文件、音乐、代码图片)
@@ -131,6 +134,11 @@ inbox_up = ['k', 'up']
 daemon = true
 tiled = true
 layout = "bsp"
+open_default_window = true
+
+[shell]
+warm_shells = 1
+slow_command_seconds = 10
 
 # ============================================================================
 # 自定义命令 (Lazygit 弹窗)
