@@ -327,7 +327,7 @@ TARGETS: dict[str, tuple[str, list[Job]]] = {
     #    以及 vendored 插件目录 plugins/：靠 package.toml 装，不进仓库省空间）
     "yazi": ("yazi 配置", [
         _job("", HOME / ".config" / "yazi", REPO / "config" / "yazi",
-             deny_names=frozenset({".DS_Store", "sshfs.list"}),
+             deny_names=frozenset({".DS_Store", "sshfs.list", "bookmark"}),
              deny_dirs=frozenset({"__pycache__", "plugins"}),
              deny_globs=("*.bak.*", "*.swp", "*.log", "__pycache__/*")),
     ]),
