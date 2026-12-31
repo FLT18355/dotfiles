@@ -13,7 +13,7 @@
   tuios     ~/.config/tuios               → config/tuios        (.apply-config / look 快照不同步)
   magpie    ~/.config/magpie              → config/magpie       (白名单，providers 密钥剥掉)
   dust      ~/.config/dust                → config/dust         (只同步 config.toml)
-  ocjson    ~/.config/opencode/opencode.json → config/opencode/  (去密，单向)
+  ocjson    ~/.config/opencode/{opencode,cli}.json → config/opencode/  (opencode.json 去密单向，cli.json 双向)
 
 默认方向是「收进仓库」，换机器部署用 --push 反向喵~
 
@@ -374,6 +374,9 @@ TARGETS: dict[str, tuple[str, list[Job]]] = {
         _job("", HOME / ".config" / "opencode" / "opencode.json",
              REPO / "config" / "opencode" / "opencode.json",
              text_out=strip_ocjson, one_way=True),
+        # ✦ cli.json 没有密钥，双向同步（TUI 插件 / 侧边栏等）
+        _job("", HOME / ".config" / "opencode" / "cli.json",
+             REPO / "config" / "opencode" / "cli.json"),
     ]),
 }
 
