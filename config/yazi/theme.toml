@@ -1,50 +1,58 @@
 [app]
-overall = { bg = "#1e1e2e" }
+overall = { fg = "#cdd6f4", bg = "#1e1e2e" }
 
 [mgr]
-cwd = { fg = "#94e2d5" }
+cwd = { fg = "#89dceb", bold = true }
 
-find_keyword  = { fg = "#f9e2af", italic = true }
-find_position = { fg = "#f5c2e7", bg = "reset", italic = true }
+find_keyword  = { fg = "#f9e2af", bold = true, italic = true, underline = true }
+find_position = { fg = "#f5c2e7", bg = "#45475a", bold = true, italic = true }
+
+symlink_target = { fg = "#94e2d5", italic = true }
 
 marker_copied   = { fg = "#a6e3a1", bg = "#a6e3a1" }
 marker_cut      = { fg = "#f38ba8", bg = "#f38ba8" }
 marker_marked   = { fg = "#94e2d5", bg = "#94e2d5" }
 marker_selected = { fg = "#cba6f7", bg = "#cba6f7" }
+marker_symbol   = "│"
 
 count_copied   = { fg = "#1e1e2e", bg = "#a6e3a1" }
 count_cut      = { fg = "#1e1e2e", bg = "#f38ba8" }
 count_selected = { fg = "#1e1e2e", bg = "#cba6f7" }
 
 border_symbol = "│"
-border_style  = { fg = "#7f849c" }
+border_style  = { fg = "#585b70" }
 
 syntect_theme = "~/.config/yazi/Catppuccin-mocha.tmTheme"
 
 [tabs]
-active   = { fg = "#1e1e2e", bg = "#cdd6f4", bold = true }
+active   = { fg = "#1e1e2e", bg = "#cba6f7", bold = true }
 inactive = { fg = "#cdd6f4", bg = "#45475a" }
+
+sep_inner = { open = "", close = "" }
+sep_outer = { open = "", close = "" }
 
 [mode]
 normal_main = { fg = "#1e1e2e", bg = "#cba6f7", bold = true }
-normal_alt  = { fg = "#cba6f7", bg = "#313244"}
+normal_alt  = { fg = "#cba6f7", bg = "#313244" }
 
 select_main = { fg = "#1e1e2e", bg = "#a6e3a1", bold = true }
-select_alt  = { fg = "#a6e3a1", bg = "#313244"}
+select_alt  = { fg = "#a6e3a1", bg = "#313244" }
 
 unset_main  = { fg = "#1e1e2e", bg = "#f2cdcd", bold = true }
-unset_alt   = { fg = "#f2cdcd", bg = "#313244"}
+unset_alt   = { fg = "#f2cdcd", bg = "#313244" }
 
 [indicator]
-parent = { fg = "#1e1e2e", bg = "#cdd6f4" }
+parent  = { fg = "#1e1e2e", bg = "#b4befe" }
 current = { fg = "#1e1e2e", bg = "#cba6f7" }
-preview = { fg = "#1e1e2e", bg = "#cdd6f4" }
+preview = { fg = "#1e1e2e", bg = "#f5c2e7" }
+padding = { open = "", close = "" }
 
 [status]
+overall   = {}
 sep_left  = { open = "", close = "" }
 sep_right = { open = "", close = "" }
 
-progress_label  = { fg = "#ffffff", bold = true }
+progress_label  = { fg = "#cdd6f4", bold = true }
 progress_normal = { fg = "#a6e3a1", bg = "#45475a" }
 progress_error  = { fg = "#f9e2af", bg = "#f38ba8" }
 
@@ -56,33 +64,39 @@ perm_sep   = { fg = "#7f849c" }
 
 [input]
 border   = { fg = "#cba6f7" }
-title    = {}
+title    = { fg = "#f5c2e7", bold = true }
 value    = {}
 selected = { reversed = true }
 
 [pick]
 border   = { fg = "#cba6f7" }
-active   = { fg = "#f5c2e7" }
+active   = { fg = "#f5c2e7", bold = true }
 inactive = {}
 
 [confirm]
 border     = { fg = "#cba6f7" }
-title      = { fg = "#cba6f7" }
+title      = { fg = "#cba6f7", bold = true }
 body       = {}
 list       = {}
 btn_yes    = { reversed = true }
 btn_no     = {}
 
 [cmp]
-border = { fg = "#cba6f7" }
+border       = { fg = "#cba6f7" }
+active       = { reversed = true }
+inactive     = {}
+icon_file    = ""
+icon_folder  = ""
+icon_command = ""
 
 [tasks]
 border  = { fg = "#cba6f7" }
-title   = {}
+title   = { fg = "#cdd6f4", bold = true }
 hovered = { fg = "#f5c2e7", bold = true }
 
 [which]
 border          = { fg = "#cba6f7" }
+cols            = 3
 mask            = {}
 cand            = { fg = "#94e2d5" }
 rest            = { fg = "#9399b2" }
@@ -93,13 +107,17 @@ separator_style = { fg = "#585b70" }
 [help]
 border  = { fg = "#cba6f7" }
 chord   = { fg = "#94e2d5" }
-action  = { fg = "#9399b2" }
-hovered = { bg = "#585b70", bold = true }
+action  = { fg = "#bac2de" }
+hovered = { fg = "#cba6f7", bg = "#313244", bold = true }
 
 [notify]
 title_info  = { fg = "#94e2d5" }
 title_warn  = { fg = "#f9e2af" }
 title_error = { fg = "#f38ba8" }
+
+icon_info  = ""
+icon_warn  = ""
+icon_error = ""
 
 [filetype]
 rules = [
@@ -132,7 +150,7 @@ rules = [
 border = { fg = "#cba6f7" }
 title  = { fg = "#cba6f7" }
 tbl_cell = { fg = "#cba6f7", reversed = true }
-tbl_col = { bold = true }
+tbl_col = { fg = "#cba6f7", bold = true }
 
 [icon]
 dirs = [
