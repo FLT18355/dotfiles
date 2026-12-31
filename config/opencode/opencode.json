@@ -64,6 +64,8 @@
   },
   "plugins": [
     "opencode-skills-tui",
-    "opencode-tweaks"
+    "@ramtinj95/opencode-tokenscope",
+    "@rizal72/oc-git",
+    "opencode-auto-resume"
   ]
 }
