@@ -24,14 +24,5 @@ end, { desc = "切换终端" })
 map("n", "<Tab>", "<cmd>bnext<cr>", { desc = "下一个缓冲区" })
 map("n", "<S-Tab>", "<cmd>bprevious<cr>", { desc = "上一个缓冲区" })
 
--- 窗口切换（适配手机键盘）
-map("n", "<C-h>", "<C-w>h", { desc = "切换到左窗口" })
-map("n", "<C-j>", "<C-w>j", { desc = "切换到下窗口" })
-map("n", "<C-k>", "<C-w>k", { desc = "切换到上窗口" })
-map("n", "<C-l>", "<C-w>l", { desc = "切换到右窗口" })
-
 -- 保存（终端里 Ctrl+S 会被 XOFF 拦住，补一个 leader 映射）
 map("n", "<leader>fs", "<cmd>w<cr>", { desc = "保存文件" })
-
--- 清空搜索高亮
-map("n", "<Esc>", "<cmd>nohlsearch<cr>", { desc = "清除搜索高亮" })

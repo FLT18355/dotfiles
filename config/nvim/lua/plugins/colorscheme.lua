@@ -24,8 +24,6 @@ return {
           indentscope_color = "sky",
         },
         noice = true,
-        treesitter = true,
-        notify = true,
         gitsigns = true,
         flash = true,
         blink_cmp = true,

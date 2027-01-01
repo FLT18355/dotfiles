@@ -11,9 +11,6 @@ vim.opt.guicursor = "i:ver25"
 -- 开启自动换行
 vim.opt.wrap = true
 
--- 设置换行边界（可选，默认80列）
-vim.opt.textwidth = 0
-
 -- 换行时自动缩进
 vim.opt.breakindent = true
 
@@ -68,6 +65,3 @@ vim.g.python3_host_prog = "/usr/bin/python3"
 
 -- 强制使用 basedpyright（在启用 lazyvim python 扩展的情况下）
 vim.g.lazyvim_python_lsp = "basedpyright"
-
--- markdown 缩进按文件类型推荐值（少跑一点 ftplugin 逻辑）
-vim.g.markdown_recommended_style = 0
