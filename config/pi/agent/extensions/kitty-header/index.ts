@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { allocateImageId, renderImage } from "@earendil-works/pi-tui";
-import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 
 const CONFIG_PATH = path.join(process.env.HOME ?? "", ".pi", "agent", "kitty-header.json");
 
@@ -122,11 +122,8 @@ export default function (pi: ExtensionAPI) {
     },
   });
 
-  pi.on("session_start", async (_event, ctx) => {
-    loadLogo();
-    invalidateCache();
-
-    ctx.ui.setHeader(() => ({
+  function makeHeader() {
+    return {
       render(width: number): string[] {
         if (!logoBuffer) return [" ".repeat(width)];
         if (cachedWidth === width && cachedLines.length > 0) return cachedLines;
@@ -168,6 +165,38 @@ export default function (pi: ExtensionAPI) {
       invalidate() {
         invalidateCache();
       },
-    }));
+    };
+  }
+
+  // 重新注册 header 会让 pi 丢掉旧组件、换新的并按新数据重画喵~
+  function installHeader(ctx: ExtensionContext) {
+    ctx.ui.setHeader(() => makeHeader());
+  }
+
+  // 重新读配置 + 重新读 logo + 清缓存 + 重画 header，全都不用重启喵~
+  function reloadAll(ctx: ExtensionContext): boolean {
+    config = loadConfig();
+    invalidateCache();
+    const ok = loadLogo();
+    installHeader(ctx);
+    return ok;
+  }
+
+  pi.registerCommand("kitty-logo-reload", {
+    description: "重新加载 Kitty header 配置与 logo 并刷新显示",
+    handler: async (_args, ctx) => {
+      const ok = reloadAll(ctx);
+      if (ok) {
+        ctx.ui.notify(`Kitty header 已重新加载: ${config.logoPath} (${imgW}x${imgH}px, cols=${config.cols})`, "info");
+      } else {
+        ctx.ui.notify(`Logo 不存在: ${config.logoPath}`, "error");
+      }
+    },
+  });
+
+  pi.on("session_start", async (_event, ctx) => {
+    loadLogo();
+    invalidateCache();
+    installHeader(ctx);
   });
 }
