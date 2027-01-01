@@ -17,6 +17,7 @@
     "npm:@narumitw/pi-plan-mode"
   ],
   "theme": "catppuccin-mocha",
+  "quietStartup": "header",
   "tuiMode": "fullscreen",
   "tidy": {
     "style": "frame"
