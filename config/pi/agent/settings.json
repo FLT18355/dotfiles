@@ -20,6 +20,8 @@
   "theme": "catppuccin-mocha-flt18355+",
   "quietStartup": "header",
   "tuiMode": "fullscreen",
+  "workingVibe": true,
+  "workingVibeName": "neko",
   "tidy": {
     "style": "frame"
   },
