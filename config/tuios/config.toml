@@ -73,58 +73,68 @@ format = '15:04:05'
 number_glyphs = ['󰝤', '󰝥', '󰝦', '󰝧', '󰝨', '󰝩', '󰝪', '󰝫']
 
 # ============================================================================
-# KEYBINDINGS (你的原生配置)
+# KEYBINDINGS
+# 只留和默认值不同的部分（其余都用内置默认，改默认请用 `tuios keybinds preset`）
 # ============================================================================
-[keybindings]
-
-[keybindings.prefix_mode]
-prefix_close_window = ['x']
-prefix_command_palette = ['P']
-prefix_equalize_splits = ['=']
-prefix_help = ['?']
-prefix_new_window = ['c']
-prefix_rotate_split = ['R']
-prefix_settings = [',']
-prefix_split_horizontal = ['-']
-prefix_split_vertical = ['|', '\']
-terminal_focus_down = ['down']
-terminal_focus_up = ['up']
-
-[keybindings.window_prefix]
-window_prefix_cancel = ['esc']
-window_prefix_close = ['x']
-window_prefix_new = ['n']
-window_prefix_next = ['tab']
-window_prefix_prev = ['shift+tab']
-window_prefix_tiling = ['t']
-
-[keybindings.minimize_prefix]
-minimize_prefix_cancel = ['esc']
-minimize_prefix_restore_all = ['M']
-
-[keybindings.workspace_prefix]
-workspace_prefix_cancel = ['esc']
-
-[keybindings.debug_prefix]
-debug_prefix_cancel = ['esc']
-
-[keybindings.tape_prefix]
-tape_prefix_cancel = ['esc']
-tape_prefix_manager = ['m']
-
-[keybindings.layout_prefix]
-layout_prefix_cancel = ['esc']
-
 [keybindings.terminal_mode]
-terminal_focus_down = ['alt+down']
-terminal_focus_up = ['alt+up']
+# 粘贴去掉 middle（中键留给终端选字用）
 terminal_paste_host = ['ctrl+shift+v', 'super+v', 'shift+super+v']
 
-[keybindings.inbox]
-inbox_close = ['esc', 'q']
-inbox_deny_reason = ['n']
-inbox_down = ['j', 'down']
-inbox_up = ['k', 'up']
+[keybindings.prefix_mode]
+# 精简前缀菜单：只保留常用的，其余用 [] 关掉（仍可从命令面板跑）
+choose_buffer = []
+choose_tree = []
+command_line = []
+command_palette = []
+copy_last_output = []
+display_panes = []
+edit_scrollback = []
+goto_picker = []
+hints = []
+launcher = []
+nest = []
+new_worktree = []
+next_agent = []
+next_session = []
+paste_buffer = []
+paste_image = []
+pick_path = []
+prefix_agents_settings = []
+prefix_close_session = []
+prefix_debug = []
+prefix_explore = []
+prefix_jump_notif = []
+prefix_last_message = []
+prefix_layout = []
+prefix_mail = []
+prefix_new_task = []
+prefix_next_attention = []
+prefix_next_finished = []
+prefix_review = []
+prefix_screenshot = []
+prefix_session_switcher = []
+prefix_tape = []
+prefix_toggle_other_rail = []
+prefix_transfers = []
+prefix_workspace_switcher = []
+prev_agent = []
+prev_session = []
+set_note = []
+toggle_calm = []
+toggle_hover_help = []
+toggle_multifocus_all = []
+toggle_spotlight = []
+
+# 补键（默认没绑的）
+last_workspace = [';']
+cycle_layout = ['<']
+cycle_tiling_scheme = ['>']
+toggle_mouse = ['Y']
+
+[keybindings.workspace_prefix]
+new_workspace = ['n']           # 跳到第一个空工作区
+close_workspace = ['c']         # 关掉整个工作区（有确认）
+last_workspace = ['l']          # 上一个工作区
 
 # ============================================================================
 # STARTUP
