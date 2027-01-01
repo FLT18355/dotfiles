@@ -178,7 +178,10 @@ export default function (pi: ExtensionAPI) {
     config = loadConfig();
     invalidateCache();
     const ok = loadLogo();
-    installHeader(ctx);
+    // 先问一声：有没有别的扩展（比如 pretty-startup）要接管 header 喵~
+    const claim = { claimed: false };
+    pi.events.emit("kitty-header:reload", claim);
+    if (!claim.claimed) installHeader(ctx);
     return ok;
   }
 

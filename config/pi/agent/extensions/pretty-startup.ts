@@ -636,6 +636,15 @@ class StartupCard {
 // ══════════════════════════════════════════════════════════
 
 export default function (pi: ExtensionAPI) {
+	// 供 kitty-header 重新加载时叫我们重画，别把 header 抢回去喵~
+	let reapply: (() => void) | null = null;
+	pi.events.on("kitty-header:reload", (data: unknown) => {
+		if (!reapply) return;
+		const claim = data as { claimed?: boolean } | undefined;
+		if (claim) claim.claimed = true;
+		reapply();
+	});
+
 	pi.on("session_start", async (_event, ctx) => {
 		// 用户要完全静默（quietStartup: true）就不打扰喵~
 		let quietStartup: unknown = false;
@@ -678,6 +687,7 @@ export default function (pi: ExtensionAPI) {
 		apply();
 		// kitty-header 的 session_start 可能比我们晚跑，下一拍再抢回来喵~
 		setTimeout(apply, 0);
+		reapply = apply;
 
 		if (quietStartup !== "header") {
 			ctx.ui.notify('pretty-startup: 建议在 settings.json 里设 "quietStartup": "header"，隐藏内置三节喵~', "info");
