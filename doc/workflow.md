@@ -55,6 +55,7 @@
 ## 代码编辑器
 
 - [ttt](https://github.com/eugenioenko/ttt)
+- neovim
 
 ## Agent
 
