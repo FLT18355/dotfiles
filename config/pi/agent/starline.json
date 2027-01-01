@@ -1,0 +1,69 @@
+{
+  "contextStyle": "text",
+  "pathDisplay": {
+    "mode": "basename"
+  },
+  "git": {
+    "branch": {
+      "maxLength": "full"
+    }
+  },
+  "pill": {
+    "overflow": "collapse",
+    "segments": [
+      "model",
+      "cwd",
+      "git",
+      "runtime",
+      "thinking",
+      "context",
+      "time",
+      "cost",
+      "tps",
+      "queue",
+      "subagents",
+      "mcp",
+      "extensionStatus"
+    ]
+  },
+  "features": {
+    "editor": false
+  },
+  "colors": {
+    "model": "bold #cba6f7",
+    "cwd": "bold #f5c2e7",
+    "sessionName": "bold #b4befe",
+    "tree": "bold #b4befe",
+    "gitBranch": "bold #b4befe",
+    "gitCommit": "bold #b4befe",
+    "gitMetricsAdded": "bold #b4befe",
+    "gitPrOpen": "bold #a6e3a1",
+    "gitPrDraft": "bold #b4befe",
+    "gitPrMerged": "bold #cba6f7",
+    "gitPrCount": "bold #cba6f7",
+    "gitPrClosed": "bold #f38ba8",
+    "runtimePrefix": "bold #89b4fa",
+    "thinking": "bold #89b4fa",
+    "contextNormal": "bold #f9e2af",
+    "contextWarning": "bold #fab387",
+    "contextError": "bold #f38ba8",
+    "time": "bold #45475a",
+    "sessionDuration": "bold #45475a",
+    "packageVersion": "bold #45475a",
+    "cost": "bold #45475a",
+    "tps": "bold #45475a",
+    "tpsSlow": "bold #fab387",
+    "tpsFast": "bold #a6e3a1",
+    "queue": "bold #f9e2af",
+    "subagents": "bold #a6e3a1",
+    "mcp": "bold #a6e3a1",
+    "zellij": "bold #b4befe",
+    "balance": "bold #f9e2af",
+    "extensionStatus": "bold #45475a",
+    "username": "bold #cba6f7",
+    "os": "bold #cba6f7",
+    "editorAccent": "bold #cba6f7",
+    "editorPrompt": "bold #cba6f7",
+    "editorBorder": "#45475a"
+  }
+}

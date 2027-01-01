@@ -297,7 +297,8 @@ TARGETS: dict[str, tuple[str, list[Job]]] = {
     "pi": ("pi 配置", [
         _job("", HOME / ".pi" / "agent", REPO / "config" / "pi" / "agent",
              files=("APPEND_SYSTEM.md", "keybindings.json",
-                    "kitty-header.json", "pi-starship.toml", "pi-tuck.json",
+                    "kitty-header.json", "pi-tuck.json",
+                    "starline.json",
                     "themes/catppuccin-mocha.json",
                     "themes/catppuccin-mocha-flt18355+.json"),
              dirs=("extensions", "pi-pkg-cfg", "vibes"),
@@ -312,7 +313,7 @@ TARGETS: dict[str, tuple[str, list[Job]]] = {
              }),
              deny_dirs=frozenset({
                  "sessions", "logs", "tmp", "npm", "bansos-warp",
-                 "pi-freeflow-daemon-src", "pi-starship", "pi-ui-extension",
+                 "pi-freeflow-daemon-src", "pi-ui-extension",
                  "managed-runtime", "bin", ".extmgr-cache",
                  "node_modules", "__pycache__",
              }),

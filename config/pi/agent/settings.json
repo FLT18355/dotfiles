@@ -9,12 +9,13 @@
     "npm:@bytetrue/pi-web-search",
     "npm:pi-ask-user",
     "npm:pi-tuck",
-    "npm:@narumitw/pi-starship",
     "npm:pi-patty-bg-tasks",
     "npm:pi-extmgr",
     "npm:pi-working-vibe",
     "npm:pi-tidy",
-    "npm:@narumitw/pi-plan-mode"
+    "npm:@narumitw/pi-plan-mode",
+    "npm:pi-bansos",
+    "npm:pi-starline"
   ],
   "theme": "catppuccin-mocha-flt18355+",
   "quietStartup": "header",
