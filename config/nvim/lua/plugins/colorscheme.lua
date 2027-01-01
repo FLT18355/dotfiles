@@ -92,6 +92,7 @@ return {
             SnacksDashboardTitle = { fg = mocha.mauve },
             SnacksDashboardFile = { fg = mocha.lavender },
             SnacksDashboardDir = { fg = mocha.overlay1 },
+            SnacksDashboardRule = { fg = "#6c5b8f" },
 
             DiagnosticUnderlineError = { style = { "undercurl", "bold" }, sp = mocha.red },
             DiagnosticUnderlineWarn = { style = { "undercurl" }, sp = mocha.yellow },
