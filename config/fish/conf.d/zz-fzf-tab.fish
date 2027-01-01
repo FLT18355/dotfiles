@@ -15,4 +15,11 @@ status is-interactive; or exit
 if not functions -q fzf_complete
     and type -q fzf
     fzf --fish | source
+
+    # fzf --fish 会把 Ctrl-R 绑成 fzf-history-widget，
+    # 盖掉 40-init 里 Atuin 的绑定，这里补回来喵~
+    if functions -q _atuin_search
+        bind \cr _atuin_search
+        bind -M insert \cr _atuin_search
+    end
 end
