@@ -1,180 +1,164 @@
-palette = "catppuccin_mocha"
+"$schema" = 'https://starship.rs/config-schema.json'
 
-# Format Layout (Pawlette Standard Order: Who -> Where -> Git Context -> Proxy)
-format = """\
-[╭╴](fg:mauve)\
+scan_timeout = 500
+
+# ==========================================
+# 布局配置 (紫色系主导 Powerline)
+# ==========================================
+format = """
+[](mauve)\
 $os\
 $username\
-(\
-    at \
-    $directory\
-)\
-$git_branch$git_status\
-$cmd_duration${custom.proxy}\
-(\
-    $python\
-    $conda\
-    $nodejs\
-    $c\
-    $rust\
-    $java\
-)
-[╰─](fg:mauve)$character\
-"""
+[](bg:pink fg:mauve)\
+$directory\
+[](bg:lavender fg:pink)\
+$git_branch\
+$git_status\
+[](bg:blue fg:lavender)\
+$c\
+$rust\
+$golang\
+$nodejs\
+$bun\
+$python\
+[](bg:yellow fg:blue)\
+$conda\
+[](bg:surface1 fg:yellow)\
+$time\
+$cmd_duration\
+[ ](fg:surface1)\
+$line_break\
+$character"""
 
-# Enable blank line between commands
-add_newline = true
+palette = 'catppuccin_mocha'
 
-[character]
-success_symbol = "[  ](bold fg:mauve)"
-error_symbol = "[  ](bold fg:red)"
-
+# ==========================================
+# 系统信息模块 (主紫色)
+# ==========================================
 [os]
-format = "[$symbol]($style)"
-style = "bold mauve"
 disabled = false
+style = "bg:mauve fg:crust"
+format = '[$symbol]($style)'
 
 [os.symbols]
-Alpine = " "
-Arch = " "
-CachyOS = " "
-Debian = " "
-EndeavourOS = " "
-Fedora = " "
-Linux = " "
-Macos = " "
-Manjaro = " "
-Mint = " "
-NixOS = " "
-openSUSE = " "
-Pop = " "
-SUSE = " "
-Ubuntu = " "
-Windows = " "
+Arch = "󰣇"
 
 [username]
-style_user = "bold mauve"
-style_root = "bold red"
-format = "[$user]($style) "
-disabled = false
 show_always = true
+style_user = "bg:mauve fg:crust"
+style_root = "bg:mauve fg:crust"
+format = '[ $user ]($style)'
 
+# ==========================================
+# 路径与 Git 模块 (粉紫、淡紫)
+# ==========================================
 [directory]
-format = "[$path](bold fg:mauve)[$read_only]($read_only_style) "
-truncation_length = 2
-style = "fg:mauve"
-read_only_style = "fg:mauve"
-before_repo_root_style = "fg:mauve"
-truncation_symbol = "…/"
-truncate_to_repo = true
-read_only = "  "
-
-[time]
-disabled = true
-
-[cmd_duration]
-disabled = false
-format = "took [ $duration]($style) "
-style = "bold fg:red"
-min_time = 500
+style = "bg:pink fg:crust"
+format = "[ 󰉋 $path ]($style)"
+truncation_length = 3
 
 [git_branch]
-format = "via [$symbol$branch]($style) "
-style = "bold fg:sky"
-symbol = " "
+symbol = "󰊢"
+style = "bg:lavender fg:crust"
+format = '[ $symbol $branch ]($style)'
 
 [git_status]
-disabled = false
-format = "[$all_status$ahead_behind]($style) "
-style = "bold fg:peach"
-conflicted = "󰌹 "
-ahead = "⇡${count}"
-behind = "⇣${count}"
-diverged = "⇕"
-modified = " "
-staged = " "
-untracked = " "
-renamed = "➜ "
-deleted = " "
-stashed = " "
+style = "bg:lavender fg:crust"
+format = '[($all_status$ahead_behind )]($style)'
 
-[docker_context]
-disabled = false
-symbol = " "
-
-[package]
-disabled = false
-
+# ==========================================
+# 语言环境模块 (蓝色辅助色)
+# ==========================================
 [nodejs]
-format = "[$symbol$version]($style) "
-style = "bold fg:green"
-symbol = " "
-version_format = "${raw}"
-disabled = false
+symbol = ""
+style = "bg:blue fg:crust"
+format = '[ $symbol $version ]($style)'
 
-[python]
-disabled = false
-format = '[${symbol}${pyenv_prefix}(${version})( \($virtualenv\))]($style) '
-symbol = " "
-version_format = "${raw}"
-style = "bold fg:yellow"
-
-[conda]
-format = "[$symbol$environment]($style) "
-style = "bold fg:green"
-ignore_base = false
-disabled = false
-symbol = " "
-
-[java]
-format = "[$symbol$version]($style) "
-style = "bold fg:red"
-version_format = "${raw}"
-symbol = " "
-disabled = false
+[bun]
+symbol = ""
+style = "bg:blue fg:crust"
+format = '[ $symbol $version ]($style)'
 
 [c]
-format = "[$symbol($version(-$name))]($style) "
-style = "bold fg:sky"
 symbol = " "
-version_format = "${raw}"
-disabled = false
+style = "bg:blue fg:crust"
+format = '[ $symbol $version ]($style)'
 
 [rust]
-format = "[$symbol$version]($style) "
-style = "bold fg:mauve"
-symbol = " "
-version_format = "${raw}"
+symbol = ""
+style = "bg:blue fg:crust"
+format = '[ $symbol $version ]($style)'
+
+[golang]
+symbol = ""
+style = "bg:blue fg:crust"
+format = '[ $symbol $version ]($style)'
+
+[python]
+symbol = ""
+style = "bg:blue fg:crust"
+format = '[ $symbol $version ]($style)'
+
+[conda]
+symbol = "󰐊"
+style = "bg:yellow fg:crust"
+format = '[ $symbol $environment ]($style)'
+
+# ==========================================
+# 时间 + 命令耗时（同一块 surface1 灰紫）
+# ==========================================
+[time]
+disabled = false
+time_format = "%R"
+style = "bg:surface1 fg:text"
+format = '[ 󱑎 $time ]($style)'
+
+[cmd_duration]
+show_milliseconds = false
+format = "[ 󱎫 $duration ]($style)"
+style = "bg:surface1 fg:peach"
+disabled = false
+min_time_to_notify = 45000
+
+# ==========================================
+# 其他信息模块
+# ==========================================
+[line_break]
 disabled = false
 
-# >>> Catppuccin Mocha (紫色主调) >>>
+[character]
+disabled = false
+# 去除多余空格，顶格显示
+success_symbol = '[ ](bold fg:mauve)'
+error_symbol = '[ ](bold fg:red)'
+
+# ==========================================
+# Catppuccin Mocha 调色板
+# ==========================================
 [palettes.catppuccin_mocha]
 rosewater = "#f5e0dc"
-flamingo  = "#f2cdcd"
-pink      = "#f5c2e7"
-mauve     = "#cba6f7" # 主紫色
-red       = "#f38ba8"
-maroon    = "#eba0ac"
-peach     = "#fab387"
-yellow    = "#f9e2af"
-green     = "#a6e3a1"
-teal      = "#94e2d5"
-sky       = "#89dceb"
-sapphire  = "#74c7ec"
-blue      = "#89b4fa"
-lavender  = "#b4befe"
-
-text      = "#cdd6f4"
-subtext1  = "#bac2de"
-subtext0  = "#a6adc8"
-
-overlay2  = "#9399b2"
-overlay1  = "#7f849c"
-overlay0  = "#6c7086"
-surface2  = "#585b70"
-surface1  = "#45475a"
-surface0  = "#313244"
-base      = "#1e1e2e"
-mantle    = "#181825"
-crust     = "#11111b"
-# <<< Catppuccin Mocha <<<
+flamingo = "#f2cdcd"
+pink = "#f5c2e7"
+mauve = "#cba6f7"
+red = "#f38ba8"
+maroon = "#eba0ac"
+peach = "#fab387"
+yellow = "#f9e2af"
+green = "#a6e3a1"
+teal = "#94e2d5"
+sky = "#89dceb"
+sapphire = "#74c7ec"
+blue = "#89b4fa"
+lavender = "#b4befe"
+text = "#cdd6f4"
+subtext1 = "#bac2de"
+subtext0 = "#a6adc8"
+overlay2 = "#9399b2"
+overlay1 = "#7f849c"
+overlay0 = "#6c7086"
+surface2 = "#585b70"
+surface1 = "#45475a"
+surface0 = "#313244"
+base = "#1e1e1e2e"
+mantle = "#181825"
+crust = "#11111b"
