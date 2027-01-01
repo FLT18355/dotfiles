@@ -364,7 +364,7 @@ class StartupCard {
 		const indent = " ".repeat(pad);
 		const inner = boxW - 4; // "│ " + 内容 + " │"
 
-		const border = (s: string) => t.fg("border", s);
+		const border = (s: string) => t.fg("borderAccent", s);
 
 		// 顶边：╭─ ✦ 启动 ──────╮
 		const title = "✦ 启动";

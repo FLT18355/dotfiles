@@ -16,7 +16,7 @@
     "npm:pi-tidy",
     "npm:@narumitw/pi-plan-mode"
   ],
-  "theme": "catppuccin-mocha",
+  "theme": "catppuccin-mocha-flt18355+",
   "quietStartup": "header",
   "tuiMode": "fullscreen",
   "tidy": {
