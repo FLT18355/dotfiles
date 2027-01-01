@@ -19,7 +19,7 @@ desktop_background = '#11111b'
 dock_background = '#11111b'
 
 # 核心美学：渐变边框、胶囊标题、圆点按钮
-border_focused_gradient = '#cba6f7 #f5c2e7 #fab387'
+border_focused_gradient = '#cba6f7 #f5c2e7 #b4befe'
 border_gradient_angle = 30
 border_unfocused_color = '#45475a'
 dim_unfocused = 12
@@ -42,9 +42,9 @@ dock_workspace_label_max = 12
 border_style = "rounded"
 
 [appearance.selection]
-search_fg = '#F5E7C8'
-match_fg = '#1C1B19'
-cursor_fg = "#CBA6F7"
+search_fg = '#f5c2e7'
+match_fg = '#1e1e2e'
+cursor_fg = "#cba6f7"
 
 # 侧边栏设置 (融合自 Mocha Cozy)
 [appearance.sidebar]
