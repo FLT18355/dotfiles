@@ -9,12 +9,12 @@
     "npm:@bytetrue/pi-web-search",
     "npm:pi-ask-user",
     "npm:pi-tuck",
-    "npm:pi-patty-bg-tasks",
     "npm:pi-extmgr",
     "npm:pi-working-vibe",
     "npm:pi-tidy",
     "npm:@narumitw/pi-plan-mode",
     "npm:pi-bansos",
+    "npm:pi-famulus",
     "npm:pi-starline"
   ],
   "theme": "catppuccin-mocha-flt18355+",
