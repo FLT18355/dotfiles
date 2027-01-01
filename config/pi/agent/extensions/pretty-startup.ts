@@ -1,14 +1,16 @@
 /**
  * pretty-startup — 启动页美化喵~ ✦
  *
- * 把启动页的 [Extensions] / [Skills] / [Context] 压成一张紫色小卡片（最多 8 行），
- * 紧跟 kitty logo 下面；logo 完全不动（沿用 kitty-header 的配置 + 同样的 kitty 图像协议）。
+ * 把启动页的 [Extensions] / [Skills] / [Context] 压成一张紫色小卡片，
+ * 紧跟 kitty logo 下面；上面再贴一条渐变欢迎横幅 + 问候语 + 今天的小句子喵~
+ * logo 完全不动（沿用 kitty-header 的配置 + 同样的 kitty 图像协议）。
  *
  * 配套设置：~/.pi/agent/settings.json 里要有 "quietStartup": "header"，
  * 不然 pi 内置的那三节还会照旧画一遍喵~
  */
 
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { allocateImageId, renderImage } from "@earendil-works/pi-tui";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
@@ -345,6 +347,127 @@ function displayPath(file: string, cwd: string): string {
 //  卡片渲染喵~
 // ══════════════════════════════════════════════════════════
 
+// ══════════════════════════════════════════════════════
+//  渐变上色喵~（Catppuccin 紫系：mauve → lavender → pink）
+// ══════════════════════════════════════════════════════
+
+const GRADIENT_STOPS = ["#cba6f7", "#b4befe", "#f5c2e7"];
+
+function hexToRgb(hex: string): [number, number, number] {
+	const h = hex.replace("#", "");
+	return [
+		parseInt(h.slice(0, 2), 16),
+		parseInt(h.slice(2, 4), 16),
+		parseInt(h.slice(4, 6), 16),
+	];
+}
+
+function mixHex(a: string, b: string, t: number): string {
+	const [r1, g1, b1] = hexToRgb(a);
+	const [r2, g2, b2] = hexToRgb(b);
+	const k = Math.max(0, Math.min(1, t));
+	const ch = (x: number, y: number) =>
+		Math.round(x + (y - x) * k)
+			.toString(16)
+			.padStart(2, "0");
+	return `#${ch(r1, r2)}${ch(g1, g2)}${ch(b1, b2)}`;
+}
+
+/** 按字符位置在色标间插值，做出淡淡的虹光感喵~ */
+function gradient(text: string, theme: any, stops = GRADIENT_STOPS): string {
+	const chars = [...text];
+	const n = chars.length;
+	if (n === 0) return "";
+	let out = "";
+	chars.forEach((ch, i) => {
+		const pos = n <= 1 ? 0 : (i / (n - 1)) * (stops.length - 1);
+		const seg = Math.min(stops.length - 2, Math.floor(pos));
+		const color = mixHex(stops[seg], stops[seg + 1], pos - seg);
+		try {
+			out += theme.fg(color, ch);
+		} catch {
+			out += ch;
+		}
+	});
+	return out;
+}
+
+// ══════════════════════════════════════════════════════
+//  欢迎语 / 问候 / 小句子喵~
+// ══════════════════════════════════════════════════════
+
+/** 用户名：kitty-header.json 的 nickname 优先，其次 $USER / 系统登录名喵~ */
+function nickname(): string {
+	try {
+		const cfg = JSON.parse(fs.readFileSync(KITTY_CFG, "utf8")) as { nickname?: unknown };
+		if (typeof cfg.nickname === "string" && cfg.nickname.trim()) return cfg.nickname.trim();
+	} catch {
+		// 没配置就用环境里的名字喵~
+	}
+	return (process.env.USER || os.userInfo().username || "主人").trim();
+}
+
+function greetingFor(hour: number): string {
+	if (hour >= 5 && hour < 11) return "早安";
+	if (hour >= 11 && hour < 14) return "午安";
+	if (hour >= 14 && hour < 18) return "下午好";
+	if (hour >= 18 && hour < 23) return "晚上好";
+	return "夜深了";
+}
+
+function dateLabel(d: Date): string {
+	const week = "日一二三四五六"[d.getDay()];
+	return `${d.getMonth() + 1}月${d.getDate()}日 周${week}`;
+}
+
+const PHRASES = [
+	"今天也要闪闪发光喵~",
+	"要不要先来一杯热牛奶？",
+	"尾巴已经摇起来了喵~",
+	"主人的代码今天也会乖乖的~",
+	"看到亮晶晶的东西就想扑上去喵~",
+	"别忘了偶尔伸个懒腰哦~",
+	"星屑落在键盘上了喵~",
+	"慢慢来，我一直都在~",
+	"今日份的猫耳已经就位喵~",
+	"愿今天没有 bug，也没有打雷喵~",
+];
+
+/** 同一天固定同一句，不每帧乱跳喵~ */
+function phraseFor(d: Date): string {
+	const seed = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+	return PHRASES[seed % PHRASES.length];
+}
+
+/** 往上找 .git/HEAD，读分支名（不 spawn git，快喵~） */
+let gitCache: { key: string; value: string | undefined; at: number } = {
+	key: "",
+	value: undefined,
+	at: 0,
+};
+
+function gitBranch(cwd: string): string | undefined {
+	const now = Date.now();
+	if (gitCache.key === cwd && now - gitCache.at < 3000) return gitCache.value;
+	let value: string | undefined;
+	let dir = path.resolve(cwd);
+	for (;;) {
+		try {
+			const head = fs.readFileSync(path.join(dir, ".git", "HEAD"), "utf8").trim();
+			value = head.startsWith("ref: ")
+				? head.slice(5).replace(/^refs\/heads\//, "")
+				: head.slice(0, 7);
+			break;
+		} catch {
+			const parent = path.dirname(dir);
+			if (parent === dir) break;
+			dir = parent;
+		}
+	}
+	gitCache = { key: cwd, value, at: now };
+	return value;
+}
+
 function fitItems(items: string[], width: number, maxLines: number): { lines: string[]; rest: number } {
 	const lines: string[] = [];
 	let idx = 0;
@@ -366,24 +489,86 @@ function fitItems(items: string[], width: number, maxLines: number): { lines: st
 	return { lines, rest: items.length - idx };
 }
 
+interface EnvInfo {
+	cwd: string;
+	git?: string;
+	model?: string;
+	thinking?: string;
+	session?: string;
+}
+
 class StartupCard {
 	constructor(
 		private theme: any,
 		private data: StartupData,
 		private cwd: string,
+		private env: EnvInfo,
 	) {}
 
 	invalidate() {}
 
+	private row(
+		labelPlain: string,
+		labelColored: string,
+		value: string,
+		inner: number,
+		indent: string,
+		border: (s: string) => string,
+	): string {
+		const labelCol = 9;
+		const gap = Math.max(1, labelCol - dw(labelPlain));
+		const prefixPlain = labelPlain + " ".repeat(gap);
+		const prefixColored = labelColored + " ".repeat(gap);
+		const valueW = Math.max(8, inner - dw(prefixPlain));
+		const v = truncate(value, valueW);
+		const fill = Math.max(0, inner - dw(prefixPlain) - dw(v));
+		return (
+			indent +
+			border("│ ") +
+			prefixColored +
+			this.theme.fg("muted", v) +
+			" ".repeat(fill) +
+			border(" │")
+		);
+	}
+
 	render(width: number): string[] {
 		const t = this.theme;
+		const out: string[] = [];
+
+		// 1) 渐变欢迎横幅喵~
+		const bannerPlain = `✦ ～ 欢迎 ${nickname()} 喵 ～ ✦`;
+		const bannerPad = Math.max(0, Math.floor((width - dw(bannerPlain)) / 2));
+		out.push(" ".repeat(bannerPad) + gradient(bannerPlain, t));
+
+		// 2) 问候语 + 日期时间
+		const now = new Date();
+		const hh = String(now.getHours()).padStart(2, "0");
+		const mm = String(now.getMinutes()).padStart(2, "0");
+		const timePlain = `󰥔 ${greetingFor(now.getHours())} · ${dateLabel(now)} · ${hh}:${mm}`;
+		const timePad = Math.max(0, Math.floor((width - dw(timePlain)) / 2));
+		out.push(" ".repeat(timePad) + t.fg("dim", timePlain));
+
+		// 3) 信息卡片
 		const sections: Array<{ icon: string; name: string; items: string[] }> = [
 			{ icon: "󰏖", name: "ext", items: this.data.extensions },
 			{ icon: "󰧑", name: "skills", items: this.data.skills },
 			{ icon: "󰈙", name: "ctx", items: this.data.context.map((f) => displayPath(f, this.cwd)) },
 		].filter((s) => s.items.length > 0);
 
-		if (sections.length === 0) return [];
+		const envRows: Array<{ icon: string; name: string; value: string }> = [];
+		if (this.env.cwd) envRows.push({ icon: "󰉋", name: "cwd", value: displayPath(this.env.cwd, this.env.cwd) });
+		if (this.env.git) envRows.push({ icon: "󰊢", name: "git", value: this.env.git });
+		if (this.env.model) envRows.push({ icon: "󰚩", name: "model", value: this.env.model });
+		if (this.env.thinking) envRows.push({ icon: "󰔚", name: "think", value: this.env.thinking });
+		if (this.env.session) envRows.push({ icon: "󰆍", name: "session", value: this.env.session });
+
+		if (sections.length === 0 && envRows.length === 0) {
+			// 卡片空空的就只画小句子喵~
+			const p = `~ ${phraseFor(now)} ~`;
+			out.push(" ".repeat(Math.max(0, Math.floor((width - dw(p)) / 2))) + t.fg("muted", p));
+			return out;
+		}
 
 		const boxW = Math.max(34, Math.min(width - 4, 78));
 		const pad = Math.max(0, Math.floor((width - boxW) / 2));
@@ -395,9 +580,9 @@ class StartupCard {
 		// 顶边：╭─ ✦ 启动 ──────╮
 		const title = "✦ 启动";
 		const dashes = Math.max(0, boxW - 5 - dw(title));
-		const out: string[] = [
+		out.push(
 			indent + border("╭─ ") + t.fg("accent", title) + border(` ${"─".repeat(dashes)}╮`),
-		];
+		);
 
 		for (const section of sections) {
 			const labelPlain = `${section.icon} ${section.name}`;
@@ -427,7 +612,21 @@ class StartupCard {
 			});
 		}
 
+		if (sections.length > 0 && envRows.length > 0) {
+			out.push(indent + border(`├${"─".repeat(boxW - 2)}┤`));
+		}
+
+		for (const env of envRows) {
+			const labelPlain = `${env.icon} ${env.name}`;
+			out.push(this.row(labelPlain, t.fg("accent", labelPlain), env.value, inner, indent, border));
+		}
+
 		out.push(indent + border(`╰${"─".repeat(boxW - 2)}╯`));
+
+		// 4) 今天的小句子喵~
+		const phrase = `~ ${phraseFor(now)} ~`;
+		out.push(" ".repeat(Math.max(0, Math.floor((width - dw(phrase)) / 2))) + t.fg("muted", phrase));
+
 		return out;
 	}
 }
@@ -450,10 +649,27 @@ export default function (pi: ExtensionAPI) {
 		const data = collectData(ctx, pi);
 		const cwd = ctx.cwd ?? process.cwd();
 
+		const env: EnvInfo = {
+			cwd,
+			git: gitBranch(cwd),
+			model: ctx.model ? `${ctx.model.provider}/${ctx.model.id}` : undefined,
+			thinking: ctx.thinkingLevel,
+			session: (() => {
+				try {
+					return ctx.sessionManager?.getSessionName?.() ?? undefined;
+				} catch {
+					return undefined;
+				}
+			})(),
+		};
+
 		const apply = () => {
 			ctx.ui.setHeader((_tui: any, theme: any) => ({
 				render(width: number): string[] {
-					return [...logoLines(width), ...new StartupCard(theme, data, cwd).render(width)];
+					return [
+						...logoLines(width),
+						...new StartupCard(theme, data, cwd, env).render(width),
+					];
 				},
 				invalidate() {},
 			}));
