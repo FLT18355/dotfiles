@@ -4,13 +4,13 @@
 
 # --- 编辑器 ---
 # 默认编辑器；EDITOR 供 git/less 等调用，VISUAL 供支持可视编辑的程序调用。
-set -gx EDITOR ttt
-set -gx VISUAL ttt
+set -gx EDITOR nvim
+set -gx VISUAL nvim
 
 # --- PATH ---
 # fish_add_path 幂等去重，重复 source 不会累加路径。
 fish_add_path $HOME/go/bin $HOME/.cargo/bin $HOME/.local/bin \
-              $HOME/bin
+    $HOME/bin /home/flt18355/Daily/app/nvim-linux-arm64/bin
 # pnpm
 set -gx PNPM_HOME $HOME/.local/share/pnpm
 fish_add_path $PNPM_HOME/bin
@@ -20,23 +20,23 @@ fish_add_path $PNPM_HOME/bin
 set -gx TLDR_LANGUAGE zh
 
 # --- 终端工具 ---
-set -gx BAT_THEME "Catppuccin Mocha"   # bat 语法高亮主题
-set -gx EZA_COLORS ignore              # eza 不读 LS_COLORS，用自身配色
+set -gx BAT_THEME "Catppuccin Mocha" # bat 语法高亮主题
+set -gx EZA_COLORS ignore # eza 不读 LS_COLORS，用自身配色
 
 # --- man 手册彩色显示 ---
 # MANPAGER 让 man 走 less 并启用颜色；LESS_TERMCAP_* 定义 man 各类文本的样式。
 set -gx MANPAGER "less -R --use-color -Dd+r -Du+b"
-set -gx LESS_TERMCAP_mb "\e[1;31m"      # 闪烁/强调（粗红）
-set -gx LESS_TERMCAP_md "\e[1;36m"      # 加粗（粗青，标题）
-set -gx LESS_TERMCAP_me "\e[0m"         # 结束上述样式
-set -gx LESS_TERMCAP_se "\e[0m"         # 结束反显
-set -gx LESS_TERMCAP_so "\e[01;44;33m"  # 反显（蓝底黄字，状态栏）
-set -gx LESS_TERMCAP_ue "\e[0m"         # 结束下划线
-set -gx LESS_TERMCAP_us "\e[1;32m"      # 下划线（粗绿，链接/引用）
+set -gx LESS_TERMCAP_mb "\e[1;31m" # 闪烁/强调（粗红）
+set -gx LESS_TERMCAP_md "\e[1;36m" # 加粗（粗青，标题）
+set -gx LESS_TERMCAP_me "\e[0m" # 结束上述样式
+set -gx LESS_TERMCAP_se "\e[0m" # 结束反显
+set -gx LESS_TERMCAP_so "\e[01;44;33m" # 反显（蓝底黄字，状态栏）
+set -gx LESS_TERMCAP_ue "\e[0m" # 结束下划线
+set -gx LESS_TERMCAP_us "\e[1;32m" # 下划线（粗绿，链接/引用）
 
 # --- Qt ---
-set -gx SAL_USE_VCLPLUGIN qt6           # LibreOffice 等使用 Qt6 VCL 插件
-set -gx QT_QPA_PLATFORMTHEME qt5ct      # Qt 程序的平台主题由 qt5ct 管理
+set -gx SAL_USE_VCLPLUGIN qt6 # LibreOffice 等使用 Qt6 VCL 插件
+set -gx QT_QPA_PLATFORMTHEME qt5ct # Qt 程序的平台主题由 qt5ct 管理
 
 # --- 光标 / ESC 响应 ---
 # KEYTIMEOUT 是 zsh 变量；fish 用 fish_escape_delay_ms（ms，默认 30，范围 10–5000）。

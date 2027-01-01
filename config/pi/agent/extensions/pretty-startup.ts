@@ -94,6 +94,8 @@ function refreshLogo() {
 		stamp = String(fs.statSync(KITTY_CFG).mtimeMs);
 		try {
 			logoCfg = { ...DEFAULT_LOGO, ...JSON.parse(fs.readFileSync(KITTY_CFG, "utf8")) };
+			// 配置里写 ~/... 也能用，跨机器同步不依赖绝对路径喵~
+			logoCfg.logoPath = logoCfg.logoPath.replace(/^~(?=$|[\\/])/, HOME);
 		} catch {
 			logoCfg = DEFAULT_LOGO;
 		}

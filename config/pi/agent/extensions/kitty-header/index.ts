@@ -16,10 +16,17 @@ const defaultConfig: HeaderConfig = {
   cellAspect: 0.48,
 };
 
+function expandHome(p: string): string {
+  return p.replace(/^~(?=$|[\\/])/, process.env.HOME ?? "");
+}
+
 function loadConfig(): HeaderConfig {
   try {
     if (fs.existsSync(CONFIG_PATH)) {
-      return { ...defaultConfig, ...JSON.parse(fs.readFileSync(CONFIG_PATH, "utf8")) };
+      const cfg = { ...defaultConfig, ...JSON.parse(fs.readFileSync(CONFIG_PATH, "utf8")) };
+      // 配置里写 ~/... 也能用，跨机器不用改绝对路径喵~
+      cfg.logoPath = expandHome(cfg.logoPath);
+      return cfg;
     }
   } catch {}
   return { ...defaultConfig };
@@ -85,7 +92,7 @@ export default function (pi: ExtensionAPI) {
         ctx.ui.notify("用法: /kitty-logo /path/to/logo.png [列数=42] [字符宽高比=0.48]", "info");
         return;
       }
-      config.logoPath = parts[0].replace(/^~/, process.env.HOME ?? "");
+      config.logoPath = expandHome(parts[0]);
       if (parts[1]) config.cols = Number(parts[1]) || config.cols;
       if (parts[2]) config.cellAspect = Number(parts[2]) || config.cellAspect;
       saveConfig(config);

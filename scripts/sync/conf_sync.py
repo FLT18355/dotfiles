@@ -107,7 +107,7 @@ def restore_magpie_providers(repo_text: str, local_text: str):
 
 
 # ── pi settings.json：剥掉单机安装记录喵~ ──
-PI_SETTINGS_STRIP = ("extensionChangelogVersions",)
+PI_SETTINGS_STRIP = ("extensionChangelogVersions", "lastChangelogVersion")
 
 
 def strip_pi_settings(text: str):
@@ -317,7 +317,7 @@ TARGETS: dict[str, tuple[str, list[Job]]] = {
                  "managed-runtime", "bin", ".extmgr-cache",
                  "node_modules", "__pycache__",
              }),
-             deny_globs=("*.backup-*", "*.before-*", "*.bak.*",
+             deny_globs=("*.backup-*", "*.before-*", "*.bak", "*.bak.*",
                          "*-version.json", "*.log", "*.log.*", "*.swp",
                          "*.tmp", ".DS_Store",
                          # ✦ 白名单目录里也顺手挡一下密件喵

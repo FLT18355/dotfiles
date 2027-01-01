@@ -1,7 +1,7 @@
 {
+  "$schema": "https://raw.githubusercontent.com/earendil-works/pi/main/packages/coding-agent/schemas/settings.schema.json",
   "defaultModel": "opencode-zen-free/deepseek-v4.1-flash-free",
   "defaultProvider": "magpie",
-  "lastChangelogVersion": "1.12.0",
   "npmCommand": [
     "bun"
   ],
@@ -22,5 +22,6 @@
   "tuiMode": "fullscreen",
   "tidy": {
     "style": "frame"
-  }
+  },
+  "externalEditor": "nvim"
 }
