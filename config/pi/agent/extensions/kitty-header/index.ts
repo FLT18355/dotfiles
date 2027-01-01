@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { allocateImageId, renderImage } from "@earendil-works/pi-tui";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
 const CONFIG_PATH = path.join(process.env.HOME ?? "", ".pi", "agent", "kitty-header.json");
@@ -48,20 +49,26 @@ function getPngSize(buf: Buffer): { width: number; height: number } {
   return { width: 1, height: 1 };
 }
 
-function kittySendImage(pngBuffer: Buffer, cols: number, rows: number): string {
-  const b64 = pngBuffer.toString("base64");
-  const chunks = b64.match(/.{1,4096}/g) ?? [];
-  let seq = "";
-  chunks.forEach((chunk, i) => {
-    const isLast = i === chunks.length - 1;
-    const more = isLast ? "0" : "1";
-    if (i === 0) {
-      seq += `\x1b_Ga=T,f=100,t=d,i=100,c=${cols},r=${rows},q=2,m=${more};${chunk}\x1b\\`;
-    } else {
-      seq += `\x1b_Gm=${more},q=2;${chunk}\x1b\\`;
-    }
-  });
-  return seq;
+/**
+ * 画 logo：走 pi-tui 的 renderImage，它会把图像元数据注册进终端图像表，
+ * 这样全屏滚动时 pi 才能裁剪出可见部分、并在滚回来时重新放置图像喵~
+ * （自己手搓 `\x1b_G` 序列不会注册元数据，图像一滚出窗口就再也不见了）
+ */
+function kittySendImage(
+  pngBuffer: Buffer,
+  cols: number,
+  rows: number,
+  imageId: number,
+  imgW: number,
+  imgH: number,
+): { sequence: string; cols: number; rows: number } | null {
+  const result = renderImage(
+    pngBuffer.toString("base64"),
+    { widthPx: imgW, heightPx: imgH },
+    { maxWidthCells: cols, maxHeightCells: rows, imageId, moveCursor: false },
+  );
+  if (!result) return null;
+  return { sequence: result.sequence, cols: result.columns, rows: result.rows };
 }
 
 export default function (pi: ExtensionAPI) {
@@ -69,6 +76,15 @@ export default function (pi: ExtensionAPI) {
   let logoBuffer: Buffer | null = null;
   let imgW = 1;
   let imgH = 1;
+  const logoImageId = allocateImageId();
+  // 渲染结果按宽度缓存：每帧重建会重新注册元数据、让 pi 反复传输整张图喵~
+  let cachedWidth = -1;
+  let cachedLines: string[] = [];
+
+  function invalidateCache() {
+    cachedWidth = -1;
+    cachedLines = [];
+  }
 
   function loadLogo(): boolean {
     try {
@@ -97,6 +113,7 @@ export default function (pi: ExtensionAPI) {
       if (parts[2]) config.cellAspect = Number(parts[2]) || config.cellAspect;
       saveConfig(config);
 
+      invalidateCache();
       if (loadLogo()) {
         ctx.ui.notify(`Logo loaded: ${config.logoPath} (${imgW}x${imgH}px)`, "info");
       } else {
@@ -107,10 +124,12 @@ export default function (pi: ExtensionAPI) {
 
   pi.on("session_start", async (_event, ctx) => {
     loadLogo();
+    invalidateCache();
 
     ctx.ui.setHeader(() => ({
       render(width: number): string[] {
         if (!logoBuffer) return [" ".repeat(width)];
+        if (cachedWidth === width && cachedLines.length > 0) return cachedLines;
 
         const safeWidth = Math.max(20, width - 4);
         const aspect = imgW / imgH;
@@ -123,21 +142,32 @@ export default function (pi: ExtensionAPI) {
           cols = Math.max(12, Math.round(rows * aspect / config.cellAspect));
         }
 
+        const img = kittySendImage(logoBuffer, cols, rows, logoImageId, imgW, imgH);
+        if (!img) {
+          cachedWidth = width;
+          cachedLines = [" ".repeat(width)];
+          return cachedLines;
+        }
+        cols = img.cols;
+        rows = img.rows;
+
         // 目标起始列（1-based ANSI 绝对定位）
         const startCol = Math.max(1, Math.floor((width - cols) / 2) + 1);
-        const imgSeq = kittySendImage(logoBuffer, cols, rows);
 
         // 第一行：光标跳到居中位置，输出图像
-        const firstLine = `\x1b[${startCol}G` + imgSeq;
-        const out: string[] = [firstLine];
+        const out: string[] = [`\x1b[${startCol}G` + img.sequence];
 
         // 补充后面空行，让 header 盒子高度 = rows 行，包住图像
         for (let i = 1; i < rows; i++) {
           out.push(" ".repeat(width));
         }
+        cachedWidth = width;
+        cachedLines = out;
         return out;
       },
-      invalidate() {},
+      invalidate() {
+        invalidateCache();
+      },
     }));
   });
 }

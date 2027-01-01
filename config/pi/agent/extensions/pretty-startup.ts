@@ -10,6 +10,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { allocateImageId, renderImage } from "@earendil-works/pi-tui";
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
 
 const HOME = process.env.HOME ?? "";
@@ -119,23 +120,35 @@ function refreshLogo() {
 	}
 }
 
-function kittySendImage(png: Buffer, cols: number, rows: number): string {
-	const b64 = png.toString("base64");
-	const chunks = b64.match(/.{1,4096}/g) ?? [];
-	let seq = "";
-	chunks.forEach((chunk, i) => {
-		const more = i === chunks.length - 1 ? "0" : "1";
-		seq +=
-			i === 0
-				? `\x1b_Ga=T,f=100,t=d,i=100,c=${cols},r=${rows},q=2,m=${more};${chunk}\x1b\\`
-				: `\x1b_Gm=${more},q=2;${chunk}\x1b\\`;
-	});
-	return seq;
+function kittySendImage(
+	png: Buffer,
+	cols: number,
+	rows: number,
+	imageId: number,
+): { sequence: string; cols: number; rows: number } | null {
+	// 走 pi-tui 的 renderImage：它会把图像元数据注册进终端图像表，
+	// 全屏滚动时才能裁剪出可见部分、并在滚回来时重新放置喵~
+	// （自己手搓 `\x1b_G` 序列不注册元数据，图像一滚出窗口就没了）
+	const result = renderImage(
+		png.toString("base64"),
+		{ widthPx: logoW, heightPx: logoH },
+		{ maxWidthCells: cols, maxHeightCells: rows, imageId, moveCursor: false },
+	);
+	if (!result) return null;
+	return { sequence: result.sequence, cols: result.columns, rows: result.rows };
 }
+
+const logoImageId = allocateImageId();
+// 渲染结果按宽度 + logo 指纹缓存：每帧重建会重新注册元数据、让 pi 反复传输整张图喵~
+let logoCacheKey = "";
+let logoCacheLines: string[] = [];
 
 function logoLines(width: number): string[] {
 	refreshLogo();
 	if (!logoPng) return [];
+
+	const key = `${width}|${logoStamp}`;
+	if (key === logoCacheKey) return logoCacheLines;
 
 	const safeWidth = Math.max(20, width - 4);
 	const aspect = logoW / logoH;
@@ -148,9 +161,20 @@ function logoLines(width: number): string[] {
 		cols = Math.max(12, Math.round((rows * aspect) / logoCfg.cellAspect));
 	}
 
+	const img = kittySendImage(logoPng, cols, rows, logoImageId);
+	if (!img) {
+		logoCacheKey = key;
+		logoCacheLines = [];
+		return logoCacheLines;
+	}
+	cols = img.cols;
+	rows = img.rows;
+
 	const startCol = Math.max(1, Math.floor((width - cols) / 2) + 1);
-	const out = [`\x1b[${startCol}G${kittySendImage(logoPng, cols, rows)}`];
+	const out = [`\x1b[${startCol}G${img.sequence}`];
 	for (let i = 1; i < rows; i++) out.push(" ".repeat(width));
+	logoCacheKey = key;
+	logoCacheLines = out;
 	return out;
 }
 
