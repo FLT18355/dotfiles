@@ -13,6 +13,7 @@
   tuios     ~/.config/tuios               → config/tuios        (.apply-config / look 快照不同步)
   magpie    ~/.config/magpie              → config/magpie       (白名单，providers 密钥剥掉)
   dust      ~/.config/dust                → config/dust         (只同步 config.toml)
+  nvim      ~/.config/nvim                → config/nvim         (lazy-lock / 备份 / .git 等不进仓库)
   ocjson    ~/.config/opencode/{opencode,cli}.json → config/opencode/  (opencode.json 去密单向，cli.json 双向)
 
 默认方向是「收进仓库」，换机器部署用 --push 反向喵~
@@ -113,6 +114,20 @@ def strip_pi_settings(text: str):
     """去单机状态喵~ 返回 (新文本, 提示)"""
     cfg = json.loads(text)
     removed = [k for k in PI_SETTINGS_STRIP if k in cfg]
+    for k in removed:
+        cfg.pop(k)
+    note = f"已移除 {hl(', '.join(removed))}" if removed else ""
+    return json.dumps(cfg, indent=2, ensure_ascii=False) + "\n", note
+
+
+# ── lazyvim.json：剥掉单机状态（新闻已读记录 / 安装版本）喵~ ──
+LAZYVIM_JSON_STRIP = ("news", "install_version")
+
+
+def strip_lazyvim_json(text: str):
+    """去掉单机状态喵~ 返回 (新文本, 提示)"""
+    cfg = json.loads(text)
+    removed = [k for k in LAZYVIM_JSON_STRIP if k in cfg]
     for k in removed:
         cfg.pop(k)
     note = f"已移除 {hl(', '.join(removed))}" if removed else ""
@@ -368,6 +383,27 @@ TARGETS: dict[str, tuple[str, list[Job]]] = {
              deny_names=frozenset({".DS_Store"}),
              deny_globs=("*.png", "*.jpg", "*.jpeg", "*.webp",
                          "*.bak.*", "*.swp")),
+    ]),
+    # ── nvim：整目录，挡掉本机状态和自动生成的东西喵~
+    "nvim": ("neovim 配置", [
+        _job("", HOME / ".config" / "nvim", REPO / "config" / "nvim",
+             deny_names=frozenset({
+                 ".DS_Store",
+                 ".gitignore",       # nvim 自己仓库的忽略文件
+                 "lazy-lock.json",   # 插件版本锁，每次更新都会变
+                 "lazyvim.json",     # 下面单独处理（剥单机状态）
+                 "options.lua.bak",  # 旧备份
+                 "LICENSE",          # LazyVim starter 模板残留
+                 "README.md",        # LazyVim starter 模板残留
+                 ".neoconf.json",    # 没用 neoconf，模板残留
+             }),
+             deny_dirs=frozenset({".git", "__pycache__"}),
+             deny_globs=("*.bak", "*.bak.*", "*.swp", "*.log", "*.tmp",
+                         ".DS_Store", "*.backup-*")),
+        # ✦ lazyvim.json 单独一份，剥掉已读新闻 / 安装版本
+        _job("", HOME / ".config" / "nvim" / "lazyvim.json",
+             REPO / "config" / "nvim" / "lazyvim.json",
+             text_out=strip_lazyvim_json),
     ]),
     # ── opencode：去密，单向喵~
     "ocjson": ("opencode 配置（去密，单向）", [
