@@ -28,8 +28,7 @@ fi
 echo "按回车返回 Yazi。"
 IFS= read -r reply''' },
   { on = [ "M", "o" ], run = "plugin chmod", desc = "修改选中项的权限" },
-   { on = [ "g", "z" ], run = "plugin root-zoom", desc = "用缩放显示 ROOT 宏" },
-
+ 
   # ── 新插件键位喵~
   { on = "F", run = "plugin smart-filter", desc = "智能过滤（唯一目录自动进入）" },
   { on = [ "u", "a" ], run = "plugin yamb -- save", desc = "添加书签" },
@@ -41,7 +40,6 @@ IFS= read -r reply''' },
   { on = [ "u", "r" ], run = "plugin yamb -- rename_by_key", desc = "按按键重命名书签" },
   { on = [ "u", "R" ], run = "plugin yamb -- rename_by_fzf", desc = "用 fzf 重命名书签" },
 
-  # ── g 组快捷目录（新增）喵~
   # ── g 组快捷目录（新增）喵~
   { on = [ "g", "p" ], run = "cd ~/Daily/projects", desc = "前往 ~/Daily/projects" },
   { on = [ "g", "D" ], run = "cd ~/Daily", desc = "前往 ~/Daily" },
@@ -100,7 +98,7 @@ IFS= read -r reply''' },
   { on = "<S-Enter>", run = "open --interactive", desc = "交互式打开选中的文件" },
   { on = "y", run = "yank", desc = "复制选中的文件（yank）" },
   { on = "x", run = "yank --cut", desc = "剪切选中的文件" },
-  { on = "p", run = "paste", desc = "粘贴已 yank 的文件" },
+  { on = "p", run = "plugin smart-paste", desc = "粘贴（悬停目录 / 当前目录）" },
   { on = "P", run = "paste --force", desc = "粘贴并覆盖已存在的文件" },
   { on = "-", run = "link", desc = "为已 yank 的文件创建绝对路径软链" },
   { on = "_", run = "link --relative", desc = "为已 yank 的文件创建相对路径软链" },
@@ -149,6 +147,7 @@ IFS= read -r reply''' },
   { on = [",", "s"], run = ["sort size --reverse=no", "linemode size"], desc = "按大小排序" },
   { on = [",", "S"], run = ["sort size --reverse=yes", "linemode size"], desc = "按大小排序（反向）" },
   { on = [",", "r"], run = "sort random --reverse=no", desc = "随机排序" },
+  { on = [",", "d"], run = "plugin diff", desc = "与选中文件对比（diff）" },
   { on = ["g", "h"], run = "cd ~", desc = "回到主目录" },
   { on = ["g", "c"], run = "cd ~/.config", desc = "前往 ~/.config" },
   { on = ["g", "d"], run = "cd ~/Downloads", desc = "前往 ~/Downloads" },

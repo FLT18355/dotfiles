@@ -7,7 +7,6 @@ local function setup_plugin(name, opts)
 	end
 end
 
-setup_plugin("zoxide-track")
 setup_plugin("drag-badge")
 setup_plugin("drag-resume")
 setup_plugin("starship")
@@ -15,6 +14,11 @@ setup_plugin("starship")
 -- 给所有面板加圆角边框喵~
 require("full-border"):setup {
 	set = "rounded",
+}
+
+-- 文件列表显示 git 状态（linemode 右侧图标）喵~
+require("git"):setup {
+	order = 1500,
 }
 
 -- 书签插件 yamb 喵~
@@ -78,7 +82,6 @@ Status:children_add(function(self)
 	end
 end, 3300, Status.LEFT)
 
-setup_plugin("wifi-close-tabs")
 
 -- 启动时自动开第二个标签页喵~（在同一个当前目录）
 ya.emit("tab_create", { current = true })

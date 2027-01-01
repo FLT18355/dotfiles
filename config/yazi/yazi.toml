@@ -139,6 +139,10 @@ preloaders = [
 #   { name = "/Users/*/SSHFS/**", run = "noop" },
 #   { url = "/Users/*/SSHFS/**", run = "noop" },
 # ]
+prepend_fetchers = [
+  { url = "*", run = "git", group = "git" },
+  { url = "*/", run = "git", group = "git" },
+]
 previewers = [
   { url = "*/", run = "folder", sync = true },
   { url = "/Users/*/SSHFS/**/*.pdf", run = "nopreview fit-pdf --remote" },
