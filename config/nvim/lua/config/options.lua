@@ -68,5 +68,5 @@ vim.opt.clipboard = "unnamedplus"
 -- 指定 python 目录
 vim.g.python3_host_prog = "/usr/bin/python3"
 
--- 强制使用 basedpyright（在启用 lazyvim python 扩展的情况下）
-vim.g.lazyvim_python_lsp = "basedpyright"
+-- Python LSP 用 ty（Rust 实现，启动快；不再用笨重的 basedpyright）
+vim.g.lazyvim_python_lsp = "ty"
