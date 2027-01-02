@@ -9,6 +9,7 @@ gh = "latest"
 "github:herdrdev/herdr" = "latest"
 hugo-extended = "latest"
 node = "latest"
+oh-my-posh = "latest"
 uv = "latest"
 
 [env]
@@ -28,7 +29,6 @@ ipv4_only = true          # IPv6 常被墙，开这个能少等超时
 # 缓存算好的环境，fish 启动快一点（实验性，改配置后要 mise cache clear）
 env_cache = true
 jobs = 16                 # 并行装工具
-trusted_config_paths = ["~/Daily/projects", "~/Daily/code"]  # 不再反复问「信任这个配置吗」
 
 # 告诉 mise 自动激活 uv 管理的虚拟环境
 python.uv_venv_auto = "source"

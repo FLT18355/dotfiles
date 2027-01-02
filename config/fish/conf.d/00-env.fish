@@ -51,6 +51,11 @@ set -gx GLYCIN_DISABLE_SANDBOX 1
 # 本机必须有这一行，不然就没声音了喵~
 set -gx PULSE_SERVER 127.0.0.1
 
+# --- mise ---
+# trusted_config_paths 写在项目配置里会被 mise 忽略并报警告（dotfiles/config/mise/config.toml 会被当成项目配置读取），
+# 改用环境变量设置喵
+set -gx MISE_TRUSTED_CONFIG_PATHS "$HOME/Daily/projects:$HOME/Daily/code"
+
 # --- pip / uv 镜像 ---
 # UV_DEFAULT_INDEX 已交给 mise 管理（~/.config/mise/config.toml 的 [env]）喵~
 
