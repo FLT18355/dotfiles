@@ -24,11 +24,11 @@
 ![mise](https://img.shields.io/badge/-mise-313244?style=flat&labelColor=cba6f7&logo=rubygems&logoColor=11111b)
 ![Catppuccin Mocha](https://img.shields.io/badge/-Catppuccin%20Mocha-313244?style=flat&labelColor=cba6f7&logo=palette&logoColor=11111b)
 
-</div>
-
 <br>
 
 <img src="./assets/p1.webp" alt="screenshot">
+
+</div>
 
 <br>
 
