@@ -154,7 +154,7 @@
           "powerline_symbol": "",
           "foreground": "p:crust",
           "background": "p:blue",
-          "template": "{{ if glob (printf \"%s/mise.toml\" .AbsolutePWD) }} 󰏖 mise {{ end }}"
+          "template": "{{ if glob (printf \"%s/mise.toml\" .AbsolutePWD) }}󰏖 {{ first (splitList \" \" (cmd \"mise\" \"--version\")) }} {{ end }}"
         },
         {
           "type": "text",
