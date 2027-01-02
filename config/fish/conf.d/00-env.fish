@@ -59,11 +59,6 @@ set -gx MISE_TRUSTED_CONFIG_PATHS "$HOME/Daily/projects:$HOME/Daily/code"
 # --- pip / uv 镜像 ---
 # UV_DEFAULT_INDEX 已交给 mise 管理（~/.config/mise/config.toml 的 [env]）喵~
 
-# --- GitHub Copilot CLI ---
-# 指向第三方兼容端点及默认模型。
-set -gx COPILOT_PROVIDER_BASE_URL https://apihub.agnes-ai.cn/v1
-set -gx COPILOT_MODEL agnes-2.5-flash
-
 # --- ToolBox-Hub ---
 # 路径不定
 set -gx TOOLBOX_HUB_FEATURED $HOME/Daily/gitx_ws/toolbox-hub/registry/featured
