@@ -711,12 +711,17 @@ class StartupCard {
 			const rightBody = envRows.map((e) =>
 				this.rowInner(`${e.icon} ${e.name}`, t.fg("accent", `${e.icon} ${e.name}`), e.value, inner),
 			);
-			const left = this.box("✦ 启动", leftBody, boxW);
-			const right = this.box("✦ 环境", rightBody, boxW);
-			const blank = " ".repeat(boxW);
-			const h = Math.max(left.length, right.length);
-			for (let i = 0; i < h; i++) {
-				out.push(indent + (left[i] ?? blank) + " ".repeat(gap) + (right[i] ?? blank));
+			// 两个框拉成同高喵~
+			const maxBody = Math.max(leftBody.length, rightBody.length);
+			const pad = (body: string[]) => {
+				const padded = [...body];
+				while (padded.length < maxBody) padded.push(" ".repeat(inner));
+				return padded;
+			};
+			const left = this.box("✦ 启动", pad(leftBody), boxW);
+			const right = this.box("✦ 环境", pad(rightBody), boxW);
+			for (let i = 0; i < left.length; i++) {
+				out.push(indent + left[i] + " ".repeat(gap) + right[i]);
 			}
 		} else {
 			// 单栏（窄终端回退）
