@@ -39,7 +39,7 @@ Arch Linux（aarch64，常经 Termux/proot）的个人 dotfiles：无构建步�
 
 - `mise.toml` 的 `run` 脚本会被 **Tera 渲染**：别写 `${#arr[@]}`（`#` 当注释吃掉后半行），可变参数靠 `eval "ARGS=(${usage_xxx:-})"` 还原。
 - `mise run sync <目标>` 底下全是 `scripts/sync/conf_sync.py <目标>`；新增配置只需往 `TARGETS` 加一个 `Job`。
-- `config/yazi/plugins/` 不入库（vendored 太大），靠 `package.toml` 声明、本机 `ya pkg install`；`conf_sync.py yazi` 已把 `plugins/` 列进 `deny_dirs`。
+- `config/yazi/plugins/` 入库：ya pkg 装不了的插件（如 `omp.yazi`、`drag-*`、`fit-*`、`kzw-progress`、`nopreview`）直接同步进仓库；已声明的插件仍由 `package.toml` + `ya pkg install` 管理。
 - `.atuin`、`.gdu.yaml` 等根级 dotfile `install.sh` 不管，就地提交。
 - 更新器 sha256 校验失败是空操作，不会弄坏已有二进制。
 - `doc/pi-extensions.md` 嵌生成机绝对路径是预期快照。

@@ -340,12 +340,12 @@ TARGETS: dict[str, tuple[str, list[Job]]] = {
         _job("gitconfig", HOME / ".gitconfig", REPO / ".gitconfig",
              text_out=sanitize_gitconfig, text_in=restore_gitconfig),
     ]),
-    # ── yazi：整目录，挡掉本机状态喵~（sshfs 主机列表、备份文件、
-    #    以及 vendored 插件目录 plugins/：靠 package.toml 装，不进仓库省空间）
+    # ── yazi：整目录，挡掉本机状态喵~（sshfs 主机列表、备份文件）
+    #    plugins/ 入库：ya pkg 装不了的插件（omp.yazi 等）靠它同步
     "yazi": ("yazi 配置", [
         _job("", HOME / ".config" / "yazi", REPO / "config" / "yazi",
              deny_names=frozenset({".DS_Store", "sshfs.list", "bookmark"}),
-             deny_dirs=frozenset({"__pycache__", "plugins"}),
+             deny_dirs=frozenset({"__pycache__", ".git"}),
              deny_globs=("*.bak.*", "*.swp", "*.log", "__pycache__/*")),
     ]),
     # ── tuios：整目录，挡掉本机状态喵~（apply 时间戳、look 快照）
