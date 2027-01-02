@@ -1,9 +1,4 @@
 [[plugin.deps]]
-use = "Rolv-Apneseth/starship"
-rev = "db3526e"
-hash = "31bd1e023226858a6dbb683b54eff1ba"
-
-[[plugin.deps]]
 use = "yazi-rs/plugins:chmod"
 rev = "67cefda"
 hash = "87472b05a8c420100f6a2b9cde1e7746"

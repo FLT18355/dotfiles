@@ -9,7 +9,7 @@ end
 
 setup_plugin("drag-badge")
 setup_plugin("drag-resume")
-setup_plugin("starship")
+setup_plugin("omp")
 
 -- 给所有面板加圆角边框喵~
 require("full-border"):setup {
