@@ -67,7 +67,7 @@
           "powerline_symbol": "",
           "foreground": "p:crust",
           "background": "p:lavender",
-          "template": " {{ .HEAD }} {{ if or .Working.Untracked .Working.Modified .Staging.Added .Working.Deleted .Ahead .Behind }}{{ if .Working.Untracked }}?{{ .Working.Untracked }} {{ end }}{{ if .Working.Modified }}!{{ .Working.Modified }} {{ end }}{{ if .Staging.Added }}+{{ .Staging.Added }} {{ end }}{{ if .Working.Deleted }}✘{{ .Working.Deleted }} {{ end }}{{ if .Ahead }}⇡{{ .Ahead }} {{ end }}{{ if .Behind }}⇣{{ .Behind }} {{ end }}{{ end }}",
+          "template": " {{ .HEAD }} {{ if or .Working.Untracked .Working.Modified .Staging.Added .Working.Deleted .Ahead .Behind .StashCount }}{{ if .Working.Untracked }}?{{ .Working.Untracked }} {{ end }}{{ if .Working.Modified }}!{{ .Working.Modified }} {{ end }}{{ if .Staging.Added }}+{{ .Staging.Added }} {{ end }}{{ if .Working.Deleted }}✘{{ .Working.Deleted }} {{ end }}{{ if .StashCount }}⚑{{ .StashCount }} {{ end }}{{ if .Ahead }}⇡{{ .Ahead }} {{ end }}{{ if .Behind }}⇣{{ .Behind }} {{ end }}{{ end }}",
           "options": {
             "branch_icon": "󰊢 "
           }
@@ -151,7 +151,7 @@
           "powerline_symbol": "",
           "foreground": "p:text",
           "background": "p:surface1",
-          "template": " 󱑎 {{ .CurrentDate | date .Format }} ",
+          "template": " 󱑎 {{ .CurrentDate | date .Format }}",
           "options": {
             "time_format": "15:04"
           }
@@ -159,14 +159,14 @@
         {
           "type": "executiontime",
           "style": "accordion",
-          "powerline_symbol": "",
           "foreground": "p:peach",
           "background": "p:surface1",
           "template": " 󱎫 {{ .FormattedMs }} ",
           "options": {
             "threshold": 500,
             "style": "austin"
-          }
+          },
+          "powerline_symbol": ""
         }
       ],
       "trailing_diamond": ""
@@ -195,5 +195,6 @@
       "{{ if gt .Code 0 }}p:red{{ else }}p:mauve{{ end }}"
     ],
     "template": "<b>{{ if gt .Code 0 }} {{ else }} {{ end }}</b> "
-  }
+  },
+  "console_title_template": "{{ .Folder }} | {{ .Shell }}"
 }
