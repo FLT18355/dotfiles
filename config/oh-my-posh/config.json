@@ -76,6 +76,14 @@
           }
         },
         {
+          "type": "project",
+          "style": "powerline",
+          "powerline_symbol": "",
+          "foreground": "p:crust",
+          "background": "p:peach",
+          "template": " {{ if .Version }}󰏖 v{{ .Version }}{{ end }}{{ if .Name }} {{ .Name }}{{ end }} "
+        },
+        {
           "type": "language",
           "style": "powerline",
           "powerline_symbol": "",
@@ -165,6 +173,22 @@
           "foreground": "p:crust",
           "background": "p:yellow",
           "template": "{{ if .Env.CONDA_DEFAULT_ENV }} 󰐊 {{ .Env.CONDA_DEFAULT_ENV }} {{ end }}"
+        },
+        {
+          "type": "shell",
+          "style": "powerline",
+          "powerline_symbol": "",
+          "foreground": "p:crust",
+          "background": "p:teal",
+          "template": " 󰆍 {{ .Name }} "
+        },
+        {
+          "type": "status",
+          "style": "powerline",
+          "powerline_symbol": "",
+          "foreground": "p:crust",
+          "background": "p:red",
+          "template": " ✘ {{ .Code }} "
         },
         {
           "type": "time",
