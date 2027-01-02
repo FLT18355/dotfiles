@@ -41,19 +41,12 @@
           "powerline_symbol": "",
           "foreground": "p:crust",
           "background": "p:mauve",
-          "template": "{{ .Icon }}",
+          "template": "{{ .Icon }} {{ .UserName }} ",
           "options": {
-            "arch": "󰣇"
+            "arch": "󰣇",
+            "linux": "󰣇"
           },
           "leading_powerline_symbol": ""
-        },
-        {
-          "type": "session",
-          "style": "powerline",
-          "powerline_symbol": "",
-          "foreground": "p:crust",
-          "background": "p:mauve",
-          "template": " {{ .UserName }} "
         },
         {
           "type": "path",
@@ -74,9 +67,9 @@
           "powerline_symbol": "",
           "foreground": "p:crust",
           "background": "p:lavender",
-          "template": " {{ .HEAD }}{{ if .BranchStatus }} {{ .BranchStatus }}{{ end }}{{ if .Working.Changed }} {{ .Working.String }}{{ end }}{{ if and (.Staging.Changed) (.Working.Changed) }} |{{ end }}{{ if .Staging.Changed }} {{ .Staging.String }}{{ end }} ",
+          "template": " {{ .HEAD }}{{ if or .Working.Changed .Staging.Changed .Ahead .Behind }} {{ end }}{{ if .Working.Untracked }}?{{ .Working.Untracked }} {{ end }}{{ if .Working.Modified }}!{{ .Working.Modified }} {{ end }}{{ if .Staging.Added }}+{{ .Staging.Added }} {{ end }}{{ if .Working.Deleted }}✘{{ .Working.Deleted }} {{ end }}{{ if .Ahead }}⇡{{ .Ahead }} {{ end }}{{ if .Behind }}⇣{{ .Behind }} {{ end }}",
           "options": {
-            "branch_icon": "󰊢"
+            "branch_icon": "󰊢 "
           }
         },
         {

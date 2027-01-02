@@ -13,6 +13,8 @@ if status is-interactive
 
     # 2. 提示符配置 (Oh My Posh)
     if type -q oh-my-posh
+        # 清掉旧的 init 脚本缓存，避免改配置后 transient 等设置不刷新喵
+        find ~/.cache/oh-my-posh -maxdepth 1 -name 'init.*.fish' -delete 2>/dev/null
         oh-my-posh init fish --config ~/.config/oh-my-posh/config.json | source
     end
 
