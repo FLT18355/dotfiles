@@ -1,5 +1,5 @@
 -- heirline 状态栏：替换 LazyVim 默认的 lualine，走 Catppuccin Mocha 紫色系喵~
--- 设计：powerline 斜切色块 + 圆角模式胶囊，颜色克制（mauve 主强调 + Surface 层级）
+-- 造型参考 szorfein/dotfiles 的 vibe 主题：统一圆角胶囊，颜色按语义分配
 return {
   -- 关掉 LazyVim 默认的 lualine，换 heirline
   { "nvim-lualine/lualine.nvim", enabled = false },
@@ -52,93 +52,84 @@ return {
         }
       end
 
+      -- 状态栏底色（比胶囊浅一档）和胶囊底色
+      local BAR = "surface1"
+      local PILL = "surface0"
+
       -- ── 通用 ───────────────────────────────────────────────
-      local Space = { provider = " " }
       local Align = { provider = "%=" }
 
-      local icons = {
-        git = "",
-        error = " ",
-        warn = " ",
-        info = " ",
-        hint = " ",
-        lsp = "󰌵 ",
-        clock = "󰥔 ",
-        modified = " ●",
-        readonly = " ",
-      }
-
-      -- 斜切分隔符
-      local function resolve(v, self)
-        return type(v) == "function" and v(self) or v
-      end
-
-      local function arrow(color, next_bg)
+      -- 圆角胶囊：分隔符和内容都是胶囊色，外侧透出状态栏底色
+      local function pill(widget, cond)
         return {
-          provider = "",
-          hl = function(self)
-            return { fg = resolve(color, self), bg = resolve(next_bg, self) }
-          end,
+          condition = cond,
+          { provider = "", hl = { fg = PILL } },
+          widget,
+          { provider = "", hl = { fg = PILL } },
         }
       end
 
-      -- 左侧模式色块后面是否还有 git/诊断色块
-      local function has_git_block()
-        return conditions.is_git_repo() or conditions.has_diagnostics()
+      local function pill_hl(fg, extra)
+        local hl = { fg = fg, bg = PILL }
+        if extra then
+          for k, v in pairs(extra) do
+            hl[k] = v
+          end
+        end
+        return hl
       end
 
-      -- ── 模式色块 ───────────────────────────────────────────
+      -- ── 模式胶囊 ───────────────────────────────────────────
+      -- 参考 szorfein 的短名写法，配一个图标
       local mode_names = {
-        n = "NORMAL",
-        no = "OP-PEND",
-        nov = "OP-PEND",
-        ["no\22"] = "OP-PEND",
-        niI = "NORMAL",
-        niR = "NORMAL",
-        niV = "NORMAL",
-        nt = "NORMAL",
-        v = "VISUAL",
-        vs = "V-LINE",
-        V = "V-LINE",
-        Vs = "V-LINE",
-        ["\22"] = "V-BLOCK",
-        ["\22s"] = "V-BLOCK",
-        s = "SELECT",
-        S = "S-LINE",
-        ["\19"] = "S-BLOCK",
-        i = "INSERT",
-        ic = "INSERT",
-        ix = "INSERT",
-        R = "REPLACE",
-        Rc = "REPLACE",
-        Rx = "REPLACE",
-        Rv = "V-REPLACE",
-        Rvc = "V-REPLACE",
-        Rvx = "V-REPLACE",
-        c = "COMMAND",
-        cv = "COMMAND",
-        r = "PROMPT",
-        rm = "MORE",
-        ["r?"] = "CONFIRM",
-        ["!"] = "SHELL",
-        t = "TERMINAL",
+        n = "N",
+        niI = "Ni",
+        niR = "Nr",
+        niV = "Nv",
+        no = "O",
+        nov = "Ov",
+        noV = "oV",
+        ["no\22"] = "O?",
+        i = "I",
+        ic = "Ic",
+        ix = "Ix",
+        R = "R",
+        Rc = "Rc",
+        Rx = "Rx",
+        Rv = "Rv",
+        Rvc = "Rv",
+        Rvx = "Rv",
+        v = "V",
+        vs = "V",
+        V = "V_",
+        Vs = "Vs",
+        ["\22"] = "^V",
+        ["\22s"] = "^V",
+        s = "S",
+        S = "S_",
+        ["\19"] = "^S",
+        c = "C",
+        cv = "Ex",
+        ce = "Ce",
+        r = "...",
+        rm = "M",
+        ["r?"] = "?",
+        ["!"] = "!",
+        t = "T",
       }
 
       -- 紫色系为主，语义色只在对应模式出现
       local mode_colors = {
         n = "mauve",
-        i = "lavender",
+        i = "green",
         v = "pink",
         V = "pink",
         ["\22"] = "pink",
         c = "peach",
         t = "lavender",
         R = "red",
-        s = "pink",
-        S = "pink",
-        ["\19"] = "pink",
-        ["!"] = "red",
         r = "peach",
+        ["!"] = "red",
       }
 
       local function mode_color(self)
@@ -146,7 +137,7 @@ return {
         return mode_colors[m] or mode_colors[m:sub(1, 1)] or "mauve"
       end
 
-      local ViMode = {
+      local ViMode = pill({
         init = function(self)
           self.mode = vim.fn.mode(1)
         end,
@@ -158,26 +149,17 @@ return {
             vim.cmd("redrawstatus")
           end),
         },
-        hl = function(self)
-          return { fg = "crust", bg = mode_color(self), bold = true }
+        provider = function(self)
+          local name = self.mode_names[self.mode] or self.mode_names[self.mode:sub(1, 1)] or "N"
+          return " " .. name .. " "
         end,
-        {
-          provider = function(self)
-            local name = self.mode_names[self.mode] or self.mode_names[self.mode:sub(1, 1)] or "NORMAL"
-            return " " .. name .. " "
-          end,
-        },
-        arrow(mode_color, function()
-          return has_git_block() and "surface1" or "crust"
-        end),
-      }
+        hl = function(self)
+          return pill_hl(mode_color(self), { bold = true })
+        end,
+      })
 
-      -- ── Git + 诊断色块 ─────────────────────────────────────
-      local GitBlock = {
-        condition = has_git_block,
-        hl = { bg = "surface1", fg = "subtext1" },
-
-        -- git 分支
+      -- ── Git 胶囊 ───────────────────────────────────────────
+      local Git = pill(
         {
           condition = conditions.is_git_repo,
           init = function(self)
@@ -188,16 +170,16 @@ return {
           end,
           {
             provider = function(self)
-              return " " .. icons.git .. " " .. (self.status_dict.head or "HEAD") .. " "
+              return "  " .. (self.status_dict.head or "HEAD") .. " "
             end,
-            hl = { fg = "lavender", bold = true },
+            hl = { fg = "lavender", bg = PILL, bold = true },
           },
           {
             condition = function(self)
               return self.has_changes
             end,
             provider = "(",
-            hl = { fg = "overlay1" },
+            hl = { fg = "overlay1", bg = PILL },
           },
           {
             condition = function(self)
@@ -206,7 +188,7 @@ return {
             provider = function(self)
               return " " .. (self.status_dict.added or 0)
             end,
-            hl = { fg = "green" },
+            hl = { fg = "green", bg = PILL },
           },
           {
             condition = function(self)
@@ -215,7 +197,7 @@ return {
             provider = function(self)
               return " " .. (self.status_dict.changed or 0)
             end,
-            hl = { fg = "yellow" },
+            hl = { fg = "yellow", bg = PILL },
           },
           {
             condition = function(self)
@@ -224,18 +206,21 @@ return {
             provider = function(self)
               return " " .. (self.status_dict.removed or 0)
             end,
-            hl = { fg = "red" },
+            hl = { fg = "red", bg = PILL },
           },
           {
             condition = function(self)
               return self.has_changes
             end,
             provider = ") ",
-            hl = { fg = "overlay1" },
+            hl = { fg = "overlay1", bg = PILL },
           },
         },
+        conditions.is_git_repo
+      )
 
-        -- 诊断
+      -- ── 诊断胶囊 ───────────────────────────────────────────
+      local Diagnostics = pill(
         {
           condition = conditions.has_diagnostics,
           init = function(self)
@@ -250,63 +235,56 @@ return {
               return self.errors > 0
             end,
             provider = function(self)
-              return " " .. icons.error .. self.errors
+              return "  " .. self.errors
             end,
-            hl = { fg = "red", bold = true },
+            hl = { fg = "red", bg = PILL, bold = true },
           },
           {
             condition = function(self)
               return self.warnings > 0
             end,
             provider = function(self)
-              return " " .. icons.warn .. self.warnings
+              return "  " .. self.warnings
             end,
-            hl = { fg = "yellow", bold = true },
+            hl = { fg = "yellow", bg = PILL, bold = true },
           },
           {
             condition = function(self)
               return self.info > 0
             end,
             provider = function(self)
-              return " " .. icons.info .. self.info
+              return "  " .. self.info
             end,
-            hl = { fg = "mauve" },
+            hl = { fg = "mauve", bg = PILL },
           },
           {
             condition = function(self)
               return self.hints > 0
             end,
             provider = function(self)
-              return " " .. icons.hint .. self.hints
+              return "  " .. self.hints
             end,
-            hl = { fg = "teal" },
+            hl = { fg = "teal", bg = PILL },
           },
           { provider = " " },
         },
+        conditions.has_diagnostics
+      )
 
-        -- 收尾斜切
-        arrow("surface1", "crust"),
-      }
-
-      -- ── 文件名色块 ─────────────────────────────────────────
-      local FileName = {
+      -- ── 文件名胶囊 ─────────────────────────────────────────
+      local FileName = pill({
         init = function(self)
           self.filename = vim.api.nvim_buf_get_name(0)
           local extension = vim.fn.fnamemodify(self.filename, ":e")
           self.icon, self.icon_color =
             require("nvim-web-devicons").get_icon_color(self.filename, extension, { default = true })
         end,
-        hl = { bg = "surface0" },
-        {
-          provider = "",
-          hl = { fg = "surface0", bg = "crust" },
-        },
         {
           provider = function(self)
             return self.icon and (self.icon .. " ") or ""
           end,
           hl = function(self)
-            return { fg = self.icon_color, bg = "surface0" }
+            return { fg = self.icon_color, bg = PILL }
           end,
         },
         {
@@ -318,122 +296,106 @@ return {
             if not conditions.width_percent_below(#filename, 0.25) then
               filename = vim.fn.pathshorten(filename)
             end
-            return " " .. filename
+            return " " .. filename .. " "
           end,
           hl = function()
             if vim.bo.modified then
-              return { fg = "mauve", bg = "surface0", bold = true }
+              return { fg = "mauve", bg = PILL, bold = true }
             end
-            return { fg = "subtext1", bg = "surface0" }
+            return { fg = "subtext1", bg = PILL }
           end,
         },
         {
           condition = function()
             return vim.bo.modified
           end,
-          provider = icons.modified,
-          hl = { fg = "mauve", bg = "surface0", bold = true },
+          provider = "●",
+          hl = { fg = "mauve", bg = PILL, bold = true },
         },
         {
           condition = function()
             return not vim.bo.modifiable or vim.bo.readonly
           end,
-          provider = icons.readonly,
-          hl = { fg = "peach", bg = "surface0" },
-        },
-        {
           provider = " ",
-          hl = { bg = "surface0" },
+          hl = { fg = "peach", bg = PILL },
         },
         {
-          provider = "",
-          hl = { fg = "surface0", bg = "crust" },
+          condition = function()
+            return vim.bo.modified or not vim.bo.modifiable or vim.bo.readonly
+          end,
+          provider = " ",
+          hl = { bg = PILL },
         },
-        { provider = "%<" },
-      }
+      })
 
-      -- ── 右侧状态 ───────────────────────────────────────────
-      local LSPActive = {
-        condition = conditions.lsp_attached,
-        update = { "LspAttach", "LspDetach" },
-        provider = function()
-          local names = {}
-          for _, server in pairs(vim.lsp.get_clients({ bufnr = 0 })) do
-            table.insert(names, server.name)
-          end
-          return icons.lsp .. table.concat(names, " ")
-        end,
-        hl = { fg = "overlay2" },
-      }
+      -- ── LSP 胶囊 ───────────────────────────────────────────
+      local LSPActive = pill(
+        {
+          condition = conditions.lsp_attached,
+          update = { "LspAttach", "LspDetach" },
+          provider = function()
+            local names = {}
+            for _, server in pairs(vim.lsp.get_clients({ bufnr = 0 })) do
+              table.insert(names, server.name)
+            end
+            return " 󰌵 " .. table.concat(names, " ") .. " "
+          end,
+          hl = { fg = "overlay2", bg = PILL },
+        },
+        conditions.lsp_attached
+      )
 
-      local FileType = {
+      -- ── 文件类型胶囊 ───────────────────────────────────────
+      local FileType = pill({
         provider = function()
           local ft = vim.bo.filetype
-          return ft ~= "" and string.upper(ft) or ""
+          return ft ~= "" and (" 󱀺 " .. string.lower(ft) .. " ") or " 󱀺 - "
         end,
-        hl = { fg = "overlay1" },
-      }
+        hl = { fg = "yellow", bg = PILL },
+      })
 
-      local FileEncoding = {
+      -- ── 行列 / 进度胶囊 ────────────────────────────────────
+      local Ruler = pill({
+        {
+          provider = "%l",
+          hl = { fg = "red", bg = PILL },
+        },
+        { provider = "  ", hl = { fg = "overlay1", bg = PILL } },
+        {
+          provider = "%2c",
+          hl = { fg = "mauve", bg = PILL },
+        },
+        { provider = "  ", hl = { fg = "overlay1", bg = PILL } },
+        {
+          provider = "%P",
+          hl = { fg = "lavender", bg = PILL },
+        },
+        { provider = " ", hl = { bg = PILL } },
+      })
+
+      -- ── 时间胶囊 ───────────────────────────────────────────
+      local Clock = pill({
         provider = function()
-          local enc = (vim.bo.fenc ~= "" and vim.bo.fenc) or vim.o.enc
-          return enc ~= "utf-8" and enc:upper() or ""
+          return " 󰥔 " .. os.date("%H:%M") .. " "
         end,
-        hl = { fg = "overlay1" },
-      }
-
-      local FileFormat = {
-        provider = function()
-          local fmt = vim.bo.fileformat
-          return fmt ~= "unix" and fmt:upper() or ""
-        end,
-        hl = { fg = "overlay1" },
-      }
-
-      local Ruler = {
-        provider = function()
-          return string.format("%d:%d", vim.fn.line("."), vim.fn.col("."))
-        end,
-        hl = { fg = "subtext0" },
-      }
-
-      local Progress = {
-        provider = "%P",
-        hl = { fg = "overlay2" },
-      }
-
-      local Clock = {
-        provider = function()
-          return icons.clock .. os.date("%H:%M")
-        end,
-        hl = { fg = "overlay2" },
-      }
+        hl = { fg = "overlay2", bg = PILL },
+      })
 
       -- ── 装配 ───────────────────────────────────────────────
       local DefaultStatusline = {
         ViMode,
-        GitBlock,
+        Git,
+        Diagnostics,
         Align,
         FileName,
-        Space,
         LSPActive,
-        Space,
         FileType,
-        Space,
-        FileEncoding,
-        Space,
-        FileFormat,
-        Space,
         Ruler,
-        Space,
-        Progress,
-        Space,
         Clock,
-        Space,
       }
 
       local StatusLine = {
-        hl = { bg = "crust" },
+        hl = { fg = "text", bg = BAR },
         fallthrough = false,
         DefaultStatusline,
       }
