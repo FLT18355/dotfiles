@@ -60,12 +60,14 @@ return {
       local Align = { provider = "%=" }
 
       -- 圆角胶囊：分隔符和内容都是胶囊色，外侧透出状态栏底色
+      -- 胶囊自带尾部空格，所以隐藏时不会留下多余空白
       local function pill(widget, cond)
         return {
           condition = cond,
           { provider = "", hl = { fg = PILL } },
           widget,
           { provider = "", hl = { fg = PILL } },
+          { provider = " " },
         }
       end
 
@@ -80,7 +82,7 @@ return {
       end
 
       -- ── 模式胶囊 ───────────────────────────────────────────
-      -- 参考 szorfein 的短名写法，配一个图标
+      -- 参考 szorfein 的短名写法
       local mode_names = {
         n = "N",
         niI = "Ni",
@@ -170,7 +172,7 @@ return {
           end,
           {
             provider = function(self)
-              return "  " .. (self.status_dict.head or "HEAD") .. " "
+              return " " .. (self.status_dict.head or "HEAD")
             end,
             hl = { fg = "lavender", bg = PILL, bold = true },
           },
@@ -178,7 +180,7 @@ return {
             condition = function(self)
               return self.has_changes
             end,
-            provider = "(",
+            provider = " (",
             hl = { fg = "overlay1", bg = PILL },
           },
           {
@@ -212,9 +214,10 @@ return {
             condition = function(self)
               return self.has_changes
             end,
-            provider = ") ",
+            provider = " )",
             hl = { fg = "overlay1", bg = PILL },
           },
+          { provider = " ", hl = { bg = PILL } },
         },
         conditions.is_git_repo
       )
@@ -235,7 +238,7 @@ return {
               return self.errors > 0
             end,
             provider = function(self)
-              return "  " .. self.errors
+              return " " .. self.errors
             end,
             hl = { fg = "red", bg = PILL, bold = true },
           },
@@ -244,7 +247,7 @@ return {
               return self.warnings > 0
             end,
             provider = function(self)
-              return "  " .. self.warnings
+              return " " .. self.warnings
             end,
             hl = { fg = "yellow", bg = PILL, bold = true },
           },
@@ -253,7 +256,7 @@ return {
               return self.info > 0
             end,
             provider = function(self)
-              return "  " .. self.info
+              return " " .. self.info
             end,
             hl = { fg = "mauve", bg = PILL },
           },
@@ -262,11 +265,11 @@ return {
               return self.hints > 0
             end,
             provider = function(self)
-              return "  " .. self.hints
+              return " " .. self.hints
             end,
             hl = { fg = "teal", bg = PILL },
           },
-          { provider = " " },
+          { provider = " ", hl = { bg = PILL } },
         },
         conditions.has_diagnostics
       )
@@ -281,7 +284,7 @@ return {
         end,
         {
           provider = function(self)
-            return self.icon and (self.icon .. " ") or ""
+            return self.icon and (" " .. self.icon) or ""
           end,
           hl = function(self)
             return { fg = self.icon_color, bg = PILL }
@@ -291,12 +294,12 @@ return {
           provider = function(self)
             local filename = vim.fn.fnamemodify(self.filename, ":.")
             if filename == "" then
-              return " [No Name] "
+              return " [No Name]"
             end
             if not conditions.width_percent_below(#filename, 0.25) then
               filename = vim.fn.pathshorten(filename)
             end
-            return " " .. filename .. " "
+            return " " .. filename
           end,
           hl = function()
             if vim.bo.modified then
@@ -309,7 +312,7 @@ return {
           condition = function()
             return vim.bo.modified
           end,
-          provider = "●",
+          provider = " ●",
           hl = { fg = "mauve", bg = PILL, bold = true },
         },
         {
@@ -319,13 +322,7 @@ return {
           provider = " ",
           hl = { fg = "peach", bg = PILL },
         },
-        {
-          condition = function()
-            return vim.bo.modified or not vim.bo.modifiable or vim.bo.readonly
-          end,
-          provider = " ",
-          hl = { bg = PILL },
-        },
+        { provider = " ", hl = { bg = PILL } },
       })
 
       -- ── LSP 胶囊 ───────────────────────────────────────────
@@ -349,7 +346,7 @@ return {
       local FileType = pill({
         provider = function()
           local ft = vim.bo.filetype
-          return ft ~= "" and (" 󱀺 " .. string.lower(ft) .. " ") or " 󱀺 - "
+          return " 󱀺 " .. (ft ~= "" and string.lower(ft) or "-") .. " "
         end,
         hl = { fg = "yellow", bg = PILL },
       })
@@ -357,7 +354,7 @@ return {
       -- ── 行列 / 进度胶囊 ────────────────────────────────────
       local Ruler = pill({
         {
-          provider = "%l",
+          provider = " %l",
           hl = { fg = "red", bg = PILL },
         },
         { provider = "  ", hl = { fg = "overlay1", bg = PILL } },
