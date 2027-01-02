@@ -20,7 +20,6 @@ alias ex exit
 alias fs fish
 
 # ---- 杂项工具 ----
-alias t ttt
 alias f fastfetch
 alias h herdr
 alias l lazygit
