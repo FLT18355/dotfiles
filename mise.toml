@@ -25,6 +25,7 @@ echo " 󰁔 mise run sync pi-list        生成 pi 扩展清单 → doc/pi-exten
 echo " 󰁔 mise run sync get-packages   用 luna snapshot 导出包清单 [管理器…]"
 echo " 󰁔 mise run sync pi-sync        同步 pi 配置 [-n 预览]"
 echo " 󰁔 mise run sync ocjson         同步 opencode 配置（去密，单向）[-n 预览]"
+echo " 󰁔 mise run sync copilot        同步 copilot 个人指令 [-n 预览] [--push 反向]"
 echo " 󰁔 mise run sync crush          同步 crush 配置 [-n 预览] [--push 反向] [--prune]"
 echo " 󰁔 mise run sync fish           同步 fish 配置 [-n 预览] [--push 反向] [--prune]"
 echo " 󰁔 mise run sync mise           同步 mise 配置 [-n 预览] [--push 反向] [--prune]"
@@ -35,7 +36,7 @@ echo " 󰁔 mise run sync magpie         同步 magpie 配置（provider 密钥�
 echo " 󰁔 mise run sync dust           同步 dust 配置 [-n 预览] [--push 反向]"
 echo " 󰁔 mise run sync nvim           同步 neovim 配置 [-n 预览] [--push 反向] [--prune]"
 echo " 󰁔 mise run sync fastfetch      同步 fastfetch 配置 [-n 预览] [--push 反向]"
-echo " 󰁔 mise run sync all            依次跑 pi-list + get-packages + pi-sync + ocjson + mise + git + yazi + tuios + magpie + dust + fastfetch + nvim"
+echo " 󰁔 mise run sync all            依次跑 pi-list + get-packages + pi-sync + ocjson + copilot + mise + git + yazi + tuios + magpie + dust + fastfetch + nvim"
 echo " 󰁔 mise run sync check          看看本地和仓库差在哪（只读，安全）"
 '''
 
@@ -77,6 +78,9 @@ case "$TARGET" in
         ;;
     ocjson)
         scripts/sync/conf_sync.py ocjson "${ARGS[@]}"
+        ;;
+    copilot)
+        scripts/sync/conf_sync.py copilot "${ARGS[@]}"
         ;;
     crush)
         scripts/sync/conf_sync.py crush "${ARGS[@]}"
@@ -145,6 +149,9 @@ case "$TARGET" in
         echo
         echo "✦ neovim 配置差异"
         scripts/sync/conf_sync.py nvim -n -q || true
+        echo
+        echo "✦ copilot 个人指令差异"
+        scripts/sync/conf_sync.py copilot -n -q || true
         ;;
     all)
         # ✦ fish 方向敏感，故意不放进 all
@@ -176,6 +183,8 @@ case "$TARGET" in
         scripts/sync/conf_sync.py fastfetch
         echo "✦ 同步 neovim 配置..."
         scripts/sync/conf_sync.py nvim
+        echo "✦ 同步 copilot 个人指令..."
+        scripts/sync/conf_sync.py copilot
         ;;
     *)
         echo "󰅚 未知目标：$TARGET"

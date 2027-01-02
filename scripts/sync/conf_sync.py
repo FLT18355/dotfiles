@@ -15,6 +15,7 @@
   dust      ~/.config/dust                → config/dust         (只同步 config.toml)
   nvim      ~/.config/nvim                → config/nvim         (lazy-lock / 备份 / .git 等不进仓库)
   ocjson    ~/.config/opencode/{opencode,cli}.json → config/opencode/  (opencode.json 去密单向，cli.json 双向)
+  copilot   ~/.copilot/copilot-instructions.md → config/copilot/  (只同步个人指令)
 
 默认方向是「收进仓库」，换机器部署用 --push 反向喵~
 
@@ -415,6 +416,11 @@ TARGETS: dict[str, tuple[str, list[Job]]] = {
         # ✦ cli.json 没有密钥，双向同步（TUI 插件 / 侧边栏等）
         _job("", HOME / ".config" / "opencode" / "cli.json",
              REPO / "config" / "opencode" / "cli.json"),
+    ]),
+    # ── copilot：只同步个人指令喵~
+    "copilot": ("copilot 配置", [
+        _job("", HOME / ".copilot" / "copilot-instructions.md",
+             REPO / "config" / "copilot" / "copilot-instructions.md"),
     ]),
 }
 
