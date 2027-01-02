@@ -98,7 +98,8 @@
                 "regex": "(?P<version>[0-9]+(?:\\.[0-9]+)+)"
               }
             ]
-          }
+          },
+          "alias": "C"
         },
         {
           "type": "rust",
@@ -106,7 +107,7 @@
           "powerline_symbol": "",
           "foreground": "p:crust",
           "background": "p:blue",
-          "template": " v{{ .Full }} "
+          "template": "{{ if not (.Segments.Contains \"C\") }} {{ end }} v{{ .Full }} "
         },
         {
           "type": "golang",
@@ -114,7 +115,7 @@
           "powerline_symbol": "",
           "foreground": "p:crust",
           "background": "p:blue",
-          "template": " v{{ .Full }} "
+          "template": "{{ if not (or (.Segments.Contains \"C\") (.Segments.Contains \"Rust\")) }} {{ end }} v{{ .Full }} "
         },
         {
           "type": "node",
@@ -122,7 +123,7 @@
           "powerline_symbol": "",
           "foreground": "p:crust",
           "background": "p:blue",
-          "template": " v{{ .Full }} "
+          "template": "{{ if not (or (.Segments.Contains \"C\") (.Segments.Contains \"Rust\") (.Segments.Contains \"Golang\")) }} {{ end }} v{{ .Full }} "
         },
         {
           "type": "bun",
@@ -130,7 +131,7 @@
           "powerline_symbol": "",
           "foreground": "p:crust",
           "background": "p:blue",
-          "template": " v{{ .Full }} "
+          "template": "{{ if not (or (.Segments.Contains \"C\") (.Segments.Contains \"Rust\") (.Segments.Contains \"Golang\") (.Segments.Contains \"Node\")) }} {{ end }} v{{ .Full }} "
         },
         {
           "type": "python",
@@ -138,7 +139,7 @@
           "powerline_symbol": "",
           "foreground": "p:crust",
           "background": "p:blue",
-          "template": " v{{ .Full }} "
+          "template": "{{ if not (or (.Segments.Contains \"C\") (.Segments.Contains \"Rust\") (.Segments.Contains \"Golang\") (.Segments.Contains \"Node\") (.Segments.Contains \"Bun\")) }} {{ end }} v{{ .Full }} "
         },
         {
           "type": "lua",
@@ -146,7 +147,7 @@
           "powerline_symbol": "",
           "foreground": "p:crust",
           "background": "p:blue",
-          "template": " v{{ .Full }} "
+          "template": "{{ if not (or (.Segments.Contains \"C\") (.Segments.Contains \"Rust\") (.Segments.Contains \"Golang\") (.Segments.Contains \"Node\") (.Segments.Contains \"Bun\") (.Segments.Contains \"Python\")) }} {{ end }} v{{ .Full }} "
         },
         {
           "type": "text",
@@ -154,7 +155,8 @@
           "powerline_symbol": "",
           "foreground": "p:crust",
           "background": "p:blue",
-          "template": "{{ if glob (printf \"%s/mise.toml\" .AbsolutePWD) }}󰏖 {{ first (splitList \" \" (cmd \"mise\" \"--version\")) }} {{ end }}"
+          "template": "{{ if glob (printf \"%s/mise.toml\" .AbsolutePWD) }}{{ if not (or (.Segments.Contains \"C\") (.Segments.Contains \"Rust\") (.Segments.Contains \"Golang\") (.Segments.Contains \"Node\") (.Segments.Contains \"Bun\") (.Segments.Contains \"Python\") (.Segments.Contains \"Lua\")) }} {{ end }}󰏖 {{ first (splitList \" \" (cmd \"mise\" \"--version\")) }} {{ end }}",
+          "alias": "Mise"
         },
         {
           "type": "text",
