@@ -28,7 +28,7 @@
 
 <br>
 
-<img src="./assets/p1.png" alt="screenshot">
+<img src="./assets/p1.webp" alt="screenshot">
 
 <br>
 
