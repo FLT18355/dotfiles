@@ -11,12 +11,9 @@ if status is-interactive
     # 1. 工具链版本管理 (mise)
     type -q mise; and mise activate fish | source
 
-    # 2. 提示符配置 (Starship)
-    if type -q starship
-        starship init fish | source
-        if type -q enable_transience
-            enable_transience
-        end
+    # 2. 提示符配置 (Oh My Posh)
+    if type -q oh-my-posh
+        oh-my-posh init fish --config ~/.config/oh-my-posh/config.json | source
     end
 
     # 3. 模糊搜索与目录跳转 (注意：fzf 必须放在 Atuin 前面)
