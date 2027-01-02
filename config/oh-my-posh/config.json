@@ -58,7 +58,10 @@
           "options": {
             "style": "agnoster_short",
             "max_depth": 3,
-            "folder_icon": "…"
+            "folder_icon": "…",
+            "mapped_locations": {
+              "~/Daily/projects": "…"
+            }
           }
         },
         {
@@ -136,6 +139,22 @@
           "foreground": "p:crust",
           "background": "p:blue",
           "template": "  v{{ .Full }} "
+        },
+        {
+          "type": "lua",
+          "style": "powerline",
+          "powerline_symbol": "",
+          "foreground": "p:crust",
+          "background": "p:blue",
+          "template": "  v{{ .Full }} "
+        },
+        {
+          "type": "text",
+          "style": "powerline",
+          "powerline_symbol": "",
+          "foreground": "p:crust",
+          "background": "p:blue",
+          "template": "{{ if glob (printf \"%s/mise.toml\" .AbsolutePWD) }} 󰏖 mise {{ end }}"
         },
         {
           "type": "text",
