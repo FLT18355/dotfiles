@@ -34,7 +34,6 @@
     {
       "type": "prompt",
       "alignment": "left",
-      "leading_diamond": "",
       "segments": [
         {
           "type": "os",
@@ -45,7 +44,8 @@
           "template": "{{ .Icon }}",
           "options": {
             "arch": "󰣇"
-          }
+          },
+          "leading_powerline_symbol": ""
         },
         {
           "type": "session",
@@ -155,7 +155,7 @@
         {
           "type": "time",
           "style": "powerline",
-          "powerline_symbol": "",
+          "powerline_symbol": "",
           "foreground": "p:text",
           "background": "p:surface1",
           "template": " 󱑎 {{ .CurrentDate | date .Format }} ",
@@ -165,7 +165,7 @@
         },
         {
           "type": "executiontime",
-          "style": "powerline",
+          "style": "accordion",
           "powerline_symbol": "",
           "foreground": "p:peach",
           "background": "p:surface1",
@@ -175,7 +175,8 @@
             "style": "austin"
           }
         }
-      ]
+      ],
+      "trailing_diamond": ""
     },
     {
       "type": "prompt",
@@ -193,5 +194,13 @@
         }
       ]
     }
-  ]
+  ],
+  "transient_prompt": {
+    "background": "transparent",
+    "foreground": "p:mauve",
+    "foreground_templates": [
+      "{{ if gt .Code 0 }}p:red{{ else }}p:mauve{{ end }}"
+    ],
+    "template": "<b>{{ if gt .Code 0 }}  {{ else }}  {{ end }}</b>"
+  }
 }
