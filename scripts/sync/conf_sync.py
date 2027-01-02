@@ -297,7 +297,7 @@ TARGETS: dict[str, tuple[str, list[Job]]] = {
     "pi": ("pi 配置", [
         _job("", HOME / ".pi" / "agent", REPO / "config" / "pi" / "agent",
              files=("APPEND_SYSTEM.md", "keybindings.json",
-                    "kitty-header.json", "pi-tuck.json",
+                    "kitty-header.json",
                     "starline.json",
                     "themes/catppuccin-mocha.json",
                     "themes/catppuccin-mocha-flt18355+.json"),
@@ -307,7 +307,7 @@ TARGETS: dict[str, tuple[str, list[Job]]] = {
                  "auth.json", "token", "models.json", "models-store.json",
                  "bansos-models.json", "crashes.json", "fcm-cache.json",
                  "model-picker.json", "trust.json", "lazy.json",
-                 "pi-freeflow-onboarded", "pi-tuck-semantic-removed",
+                 "pi-freeflow-onboarded",
                  # ✦ 各工具自动生成的扩展，换机器会自己装，别进仓库喵
                  "magpie.ts", "tuios-agent-state.ts", "herdr-agent-state.ts",
              }),

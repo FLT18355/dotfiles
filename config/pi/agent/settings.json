@@ -8,7 +8,6 @@
   "packages": [
     "npm:@bytetrue/pi-web-search",
     "npm:pi-ask-user",
-    "npm:pi-tuck",
     "npm:pi-extmgr",
     "npm:pi-working-vibe",
     "npm:pi-tidy",
