@@ -13,9 +13,18 @@ if status is-interactive
 
     # 2. 提示符配置 (Oh My Posh)
     if type -q oh-my-posh
-        # 清掉旧的 init 脚本缓存，避免改配置后 transient 等设置不刷新喵
-        find ~/.cache/oh-my-posh -maxdepth 1 -name 'init.*.fish' -delete 2>/dev/null
-        oh-my-posh init fish --config ~/.config/oh-my-posh/config.json | source
+        set -l omp_cfg ~/.config/oh-my-posh/config.json
+        set -l omp_init ~/.cache/oh-my-posh/init.*.fish
+        # init 脚本带缓存：配置比脚本新（或脚本不存在）才重新生成，
+        # 否则直接 source，省掉每次启动都跑一遍 oh-my-posh 的开销喵
+        if not test -e "$omp_init[1]"; or test "$omp_cfg" -nt "$omp_init[1]"
+            rm -f $omp_init
+            oh-my-posh init fish --config $omp_cfg | source
+        else
+            set -gx POSH_CONFIG $omp_cfg
+            set -gx POSH_SESSION_ID (uuidgen 2>/dev/null; or printf '%s-%s' (date +%s%N) (random))
+            source $omp_init[1]
+        end
 
         # 提示符前空一行，让命令输出和提示符分开
         if functions -q fish_prompt

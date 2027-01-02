@@ -68,6 +68,10 @@
           "template": " {{ .HEAD }} {{ if or .Working.Untracked .Working.Modified .Staging.Added .Working.Deleted .Ahead .Behind .StashCount }}{{ if .Working.Untracked }}?{{ .Working.Untracked }} {{ end }}{{ if .Working.Modified }}!{{ .Working.Modified }} {{ end }}{{ if .Staging.Added }}+{{ .Staging.Added }} {{ end }}{{ if .Working.Deleted }}✘{{ .Working.Deleted }} {{ end }}{{ if .StashCount }}⚑{{ .StashCount }} {{ end }}{{ if .Ahead }}⇡{{ .Ahead }} {{ end }}{{ if .Behind }}⇣{{ .Behind }} {{ end }}{{ end }}",
           "options": {
             "branch_icon": "󰊢 "
+          },
+          "cache": {
+            "duration": "30s",
+            "strategy": "folder"
           }
         },
         {
@@ -102,7 +106,11 @@
               }
             ]
           },
-          "alias": "C"
+          "alias": "C",
+          "cache": {
+            "duration": "24h",
+            "strategy": "folder"
+          }
         },
         {
           "type": "rust",
@@ -110,7 +118,11 @@
           "powerline_symbol": "",
           "foreground": "p:crust",
           "background": "p:blue",
-          "template": "{{ if not (.Segments.Contains \"C\") }} {{ end }} v{{ .Full }} "
+          "template": "{{ if not (.Segments.Contains \"C\") }} {{ end }} v{{ .Full }} ",
+          "cache": {
+            "duration": "24h",
+            "strategy": "folder"
+          }
         },
         {
           "type": "golang",
@@ -118,7 +130,11 @@
           "powerline_symbol": "",
           "foreground": "p:crust",
           "background": "p:blue",
-          "template": "{{ if not (or (.Segments.Contains \"C\") (.Segments.Contains \"Rust\")) }} {{ end }} v{{ .Full }} "
+          "template": "{{ if not (or (.Segments.Contains \"C\") (.Segments.Contains \"Rust\")) }} {{ end }} v{{ .Full }} ",
+          "cache": {
+            "duration": "24h",
+            "strategy": "folder"
+          }
         },
         {
           "type": "node",
@@ -126,7 +142,11 @@
           "powerline_symbol": "",
           "foreground": "p:crust",
           "background": "p:blue",
-          "template": "{{ if not (or (.Segments.Contains \"C\") (.Segments.Contains \"Rust\") (.Segments.Contains \"Golang\")) }} {{ end }} v{{ .Full }} "
+          "template": "{{ if not (or (.Segments.Contains \"C\") (.Segments.Contains \"Rust\") (.Segments.Contains \"Golang\")) }} {{ end }} v{{ .Full }} ",
+          "cache": {
+            "duration": "24h",
+            "strategy": "folder"
+          }
         },
         {
           "type": "bun",
@@ -134,7 +154,11 @@
           "powerline_symbol": "",
           "foreground": "p:crust",
           "background": "p:blue",
-          "template": "{{ if not (or (.Segments.Contains \"C\") (.Segments.Contains \"Rust\") (.Segments.Contains \"Golang\") (.Segments.Contains \"Node\")) }} {{ end }} v{{ .Full }} "
+          "template": "{{ if not (or (.Segments.Contains \"C\") (.Segments.Contains \"Rust\") (.Segments.Contains \"Golang\") (.Segments.Contains \"Node\")) }} {{ end }} v{{ .Full }} ",
+          "cache": {
+            "duration": "24h",
+            "strategy": "folder"
+          }
         },
         {
           "type": "python",
@@ -142,7 +166,11 @@
           "powerline_symbol": "",
           "foreground": "p:crust",
           "background": "p:blue",
-          "template": "{{ if not (or (.Segments.Contains \"C\") (.Segments.Contains \"Rust\") (.Segments.Contains \"Golang\") (.Segments.Contains \"Node\") (.Segments.Contains \"Bun\")) }} {{ end }} v{{ .Full }} "
+          "template": "{{ if not (or (.Segments.Contains \"C\") (.Segments.Contains \"Rust\") (.Segments.Contains \"Golang\") (.Segments.Contains \"Node\") (.Segments.Contains \"Bun\")) }} {{ end }} v{{ .Full }} ",
+          "cache": {
+            "duration": "24h",
+            "strategy": "folder"
+          }
         },
         {
           "type": "lua",
@@ -150,7 +178,11 @@
           "powerline_symbol": "",
           "foreground": "p:crust",
           "background": "p:blue",
-          "template": "{{ if not (or (.Segments.Contains \"C\") (.Segments.Contains \"Rust\") (.Segments.Contains \"Golang\") (.Segments.Contains \"Node\") (.Segments.Contains \"Bun\") (.Segments.Contains \"Python\")) }} {{ end }} v{{ .Full }} "
+          "template": "{{ if not (or (.Segments.Contains \"C\") (.Segments.Contains \"Rust\") (.Segments.Contains \"Golang\") (.Segments.Contains \"Node\") (.Segments.Contains \"Bun\") (.Segments.Contains \"Python\")) }} {{ end }} v{{ .Full }} ",
+          "cache": {
+            "duration": "24h",
+            "strategy": "folder"
+          }
         },
         {
           "type": "text",
@@ -159,7 +191,11 @@
           "foreground": "p:crust",
           "background": "p:blue",
           "template": "{{ if glob (printf \"%s/mise.toml\" .AbsolutePWD) }}{{ if not (or (.Segments.Contains \"C\") (.Segments.Contains \"Rust\") (.Segments.Contains \"Golang\") (.Segments.Contains \"Node\") (.Segments.Contains \"Bun\") (.Segments.Contains \"Python\") (.Segments.Contains \"Lua\")) }} {{ end }}󰏖 {{ first (splitList \" \" (cmd \"mise\" \"--version\")) }} {{ end }}",
-          "alias": "Mise"
+          "alias": "Mise",
+          "cache": {
+            "duration": "24h",
+            "strategy": "folder"
+          }
         },
         {
           "type": "text",
