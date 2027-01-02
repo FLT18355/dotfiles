@@ -19,11 +19,7 @@
       "context",
       "time",
       "cost",
-      "tps",
-      "queue",
-      "subagents",
-      "mcp",
-      "extensionStatus"
+      "tps"
     ]
   },
   "features": {
