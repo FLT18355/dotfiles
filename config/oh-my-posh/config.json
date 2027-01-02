@@ -67,26 +67,10 @@
           "powerline_symbol": "",
           "foreground": "p:crust",
           "background": "p:lavender",
-          "template": " {{ .HEAD }}{{ if or .Working.Changed .Staging.Changed .Ahead .Behind }} {{ end }}{{ if .Working.Untracked }}?{{ .Working.Untracked }} {{ end }}{{ if .Working.Modified }}!{{ .Working.Modified }} {{ end }}{{ if .Staging.Added }}+{{ .Staging.Added }} {{ end }}{{ if .Working.Deleted }}✘{{ .Working.Deleted }} {{ end }}{{ if .Ahead }}⇡{{ .Ahead }} {{ end }}{{ if .Behind }}⇣{{ .Behind }} {{ end }}",
+          "template": " {{ .HEAD }} {{ if or .Working.Untracked .Working.Modified .Staging.Added .Working.Deleted .Ahead .Behind }}{{ if .Working.Untracked }}?{{ .Working.Untracked }} {{ end }}{{ if .Working.Modified }}!{{ .Working.Modified }} {{ end }}{{ if .Staging.Added }}+{{ .Staging.Added }} {{ end }}{{ if .Working.Deleted }}✘{{ .Working.Deleted }} {{ end }}{{ if .Ahead }}⇡{{ .Ahead }} {{ end }}{{ if .Behind }}⇣{{ .Behind }} {{ end }}{{ end }}",
           "options": {
             "branch_icon": "󰊢 "
           }
-        },
-        {
-          "type": "node",
-          "style": "powerline",
-          "powerline_symbol": "",
-          "foreground": "p:crust",
-          "background": "p:blue",
-          "template": "  {{ .Full }} "
-        },
-        {
-          "type": "bun",
-          "style": "powerline",
-          "powerline_symbol": "",
-          "foreground": "p:crust",
-          "background": "p:blue",
-          "template": "  {{ .Full }} "
         },
         {
           "type": "language",
@@ -94,7 +78,7 @@
           "powerline_symbol": "",
           "foreground": "p:crust",
           "background": "p:blue",
-          "template": "  {{ .Full }} ",
+          "template": "  v{{ .Full }} ",
           "options": {
             "name": "c",
             "extensions": [
@@ -119,7 +103,7 @@
           "powerline_symbol": "",
           "foreground": "p:crust",
           "background": "p:blue",
-          "template": "  {{ .Full }} "
+          "template": "  v{{ .Full }} "
         },
         {
           "type": "golang",
@@ -127,7 +111,23 @@
           "powerline_symbol": "",
           "foreground": "p:crust",
           "background": "p:blue",
-          "template": "  {{ .Full }} "
+          "template": "  v{{ .Full }} "
+        },
+        {
+          "type": "node",
+          "style": "powerline",
+          "powerline_symbol": "",
+          "foreground": "p:crust",
+          "background": "p:blue",
+          "template": "  v{{ .Full }} "
+        },
+        {
+          "type": "bun",
+          "style": "powerline",
+          "powerline_symbol": "",
+          "foreground": "p:crust",
+          "background": "p:blue",
+          "template": "  v{{ .Full }} "
         },
         {
           "type": "python",
@@ -135,7 +135,7 @@
           "powerline_symbol": "",
           "foreground": "p:crust",
           "background": "p:blue",
-          "template": "  {{ .Full }} "
+          "template": "  v{{ .Full }} "
         },
         {
           "type": "text",
@@ -180,10 +180,10 @@
           "type": "text",
           "style": "plain",
           "foreground": "p:mauve",
+          "template": "<b>{{ if gt .Code 0 }} {{ else }} {{ end }}</b>",
           "foreground_templates": [
             "{{ if gt .Code 0 }}p:red{{ else }}p:mauve{{ end }}"
-          ],
-          "template": "<b>{{ if gt .Code 0 }}  {{ else }}  {{ end }}</b>"
+          ]
         }
       ]
     }
@@ -194,6 +194,6 @@
     "foreground_templates": [
       "{{ if gt .Code 0 }}p:red{{ else }}p:mauve{{ end }}"
     ],
-    "template": "<b>{{ if gt .Code 0 }}  {{ else }}  {{ end }}</b>"
+    "template": "<b>{{ if gt .Code 0 }} {{ else }} {{ end }}</b> "
   }
 }
