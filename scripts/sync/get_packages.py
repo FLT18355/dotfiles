@@ -1,16 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""get_packages — 导出当前环境的包清单喵~ ✦
+"""get_packages — 用 luna snapshot 导出当前环境的包清单喵~ ✦
 
-两种来源各写一个文件到 scripts/packages/：
-  pacman  → Pacmanfile   已显式安装的包，一行空格分隔
-  bun     → Bunfile      全局顶层包，压成一行 name@ver，跟 Pacmanfile 同款
+调用 luna snapshot 生成 scripts/packages/luna-snapshot.toml，
+一份 TOML 覆盖 luna 纳入的所有包管理器（pacman / bun / mise / uv …），
+在另一台机器上 `luna restore` 就能还原喵。
 
 用法:
-  scripts/sync/get_packages.py           # 两者都导出
-  scripts/sync/get_packages.py pacman    # 只导 pacman
-  scripts/sync/get_packages.py pacman bun  # 可以一次给好几个
-  scripts/sync/get_packages.py -n        # 只预览，不写文件
+  scripts/sync/get_packages.py                # 导出全部管理器
+  scripts/sync/get_packages.py pacman bun     # 只导出指定管理器
+  scripts/sync/get_packages.py -n             # 只预览，不写文件
 """
 
 import argparse
@@ -18,44 +17,44 @@ import re
 import shutil
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 # _style.py 在 scripts/lib/ 下喵~ 补上模块搜索路径
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lib"))
 
 from _style import (  # noqa: E402
-    console, header, step, path, dim, hl, done, warn, err, section,
+    console, header, step, path, dim, hl, done, warn, err,
 )
 
 # ✦ 仓库根目录 = scripts/ 的上上一级喵~
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 PACKAGES_DIR = REPO_ROOT / "scripts" / "packages"
+SNAPSHOT = PACKAGES_DIR / "luna-snapshot.toml"
 
-SOURCES = ("pacman", "bun")
-
-# ✦ bun 树里只有顶层条目是以 ├── / └── 开头的，缩进的子依赖都不匹配喵
-TOP_ENTRY = re.compile(r"^[├└]── (.+)$")
-
-
-def run(cmd, timeout: int = 120) -> str:
-    """跑一条命令抓 stdout 喵~ 失败时返回空串，让调用方决定怎么报"""
-    try:
-        proc = subprocess.run(
-            cmd,
-            capture_output=True,
-            text=True,
-            timeout=timeout,
-        )
-    except (FileNotFoundError, subprocess.TimeoutExpired):
-        return ""
-    if proc.returncode != 0:
-        return ""
-    return proc.stdout
+# ✦ luna 每次都会刷新这行时间戳，内容没变时保留旧的，免得 diff 里全是噪音喵
+CREATED_AT = re.compile(r'^created_at = ".*"$', re.MULTILINE)
 
 
 def have(tool: str) -> bool:
     """这个命令本机有没有呀喵~"""
     return shutil.which(tool) is not None
+
+
+def run_luna(managers: list[str]) -> str:
+    """跑 luna snapshot 抓 TOML 到 stdout 喵~ 失败返回空串"""
+    cmd = ["luna", "snapshot", "-o", "-"]
+    for m in managers:
+        cmd += ["-m", m]
+    try:
+        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+    except (FileNotFoundError, subprocess.TimeoutExpired):
+        return ""
+    if proc.returncode != 0:
+        if proc.stderr.strip():
+            console.print(f"  {dim(proc.stderr.strip())}")
+        return ""
+    return proc.stdout
 
 
 def write_out(dst: Path, content: str, dry_run: bool) -> None:
@@ -68,104 +67,60 @@ def write_out(dst: Path, content: str, dry_run: bool) -> None:
     step(f"已写入 {path(dst)}", "ok")
 
 
-def dump_pacman(dry_run: bool) -> bool:
-    """pacman 显式安装的包喵~ 原本是一行一个，这里压成一行"""
-    if not have("pacman"):
-        warn("找不到 pacman，跳过喵~")
-        return False
-    names = [line.strip() for line in run(["pacman", "-Qqe"]).splitlines() if line.strip()]
-    if not names:
-        warn("pacman -Qqe 没有输出，跳过喵~")
-        return False
-    content = " ".join(names) + "\n"
-    step(f"{hl(len(names))} 个包", "info")
-    write_out(PACKAGES_DIR / "Pacmanfile", content, dry_run)
-    return True
+def stabilize(content: str) -> str:
+    """内容没变就把旧快照的 created_at 叼回来喵~"""
+    if not SNAPSHOT.exists():
+        return content
+    old = SNAPSHOT.read_text(encoding="utf-8")
+    old_ts = CREATED_AT.search(old)
+    if not old_ts:
+        return content
+    if CREATED_AT.sub("", old) == CREATED_AT.sub("", content):
+        return CREATED_AT.sub(lambda _: old_ts.group(0), content, count=1)
+    return content
 
 
-def parse_bun_tree(raw: str) -> list[str]:
-    """把 bun list -g 的树状输出拆成顶层 name@ver 喵~
-
-    bun 的输出长这样，子依赖会缩进，这里只留顶层：
-        /home/xx/.bun/install/global node_modules (125 installed)
-        ├── @earendil-works/pi-coding-agent@1.11.0
-        └── @opencode/cli@2.6.7
-    """
-    pkgs = []
-    for line in raw.splitlines():
-        m = TOP_ENTRY.match(line)
-        if not m:
-            continue
-        entry = m.group(1).strip()
-        if not entry:
-            continue
-        # ✦ 版本在末段，scoped 包名里的 @ 不能当分隔符喵
-        name, sep, ver = entry.rpartition("@")
-        if sep and name and ver[:1].isdigit():
-            pkgs.append(f"{name}@{ver}")
-        else:
-            pkgs.append(entry)
-    return pkgs
-
-
-def dump_bun(dry_run: bool) -> bool:
-    """bun 全局包喵~ 压成和 Pacmanfile 一样的一行空格分隔，带版本号"""
-    if not have("bun"):
-        warn("找不到 bun，跳过喵~")
-        return False
-    raw = run(["bun", "list", "-g"])
-    if not raw.strip():
-        warn("bun list -g 没有输出，跳过喵~")
-        return False
-    pkgs = parse_bun_tree(raw)
-    if not pkgs:
-        warn("bun list -g 里没找到全局包，跳过喵~")
-        return False
-    content = " ".join(pkgs) + "\n"
-    step(f"{hl(len(pkgs))} 个包", "info")
-    write_out(PACKAGES_DIR / "Bunfile", content, dry_run)
-    return True
-
-
-DUMPERS = {
-    "pacman": dump_pacman,
-    "bun": dump_bun,
-}
+def summarize(content: str) -> None:
+    """从快照里数数每个管理器有几个包喵~"""
+    try:
+        data = tomllib.loads(content)
+    except tomllib.TOMLDecodeError:
+        return
+    pkgs = data.get("packages", {})
+    for name, table in pkgs.items():
+        step(f"{hl(name)}: {hl(len(table))} 个包", "info")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="导出当前环境的包清单到 scripts/packages/ 喵~",
+        description="用 luna snapshot 导出包清单到 scripts/packages/ 喵~",
     )
-    parser.add_argument("sources", nargs="*", metavar="来源",
-                        help="pacman / bun，不给就全部导出")
+    parser.add_argument("managers", nargs="*", metavar="管理器",
+                        help="只导出指定管理器（pacman / bun / mise / uv …），不给就全部")
     parser.add_argument("-n", "--dry-run", action="store_true",
                         help="只预览，不真的写文件")
     args = parser.parse_args()
 
-    chosen = args.sources or list(SOURCES)
-    bad = [s for s in chosen if s not in DUMPERS]
-    if bad:
-        err(f"未知来源: {hl(', '.join(bad))}，可选 {hl('|'.join(SOURCES))}")
+    header("get_packages", "用 luna snapshot 把本机装的包叼进仓库喵~")
+
+    if not have("luna"):
+        err("找不到 luna，先装好再来喵~")
         return 1
 
-    header("get_packages", "把本机装的包叼进仓库喵~")
+    raw = run_luna(args.managers)
+    if not raw.strip():
+        err("luna snapshot 没有输出，检查一下配置喵~")
+        return 1
 
-    ok_count = 0
-    for i, name in enumerate(chosen):
-        if len(chosen) > 1:
-            section(name)
-        if DUMPERS[name](args.dry_run):
-            ok_count += 1
+    content = stabilize(raw)
+    summarize(content)
+    write_out(SNAPSHOT, content, args.dry_run)
 
     console.print()
-    if ok_count == 0:
-        err("一个都没导出成功，检查一下工具装没装喵~")
-        return 1
     if args.dry_run:
         console.print(f"  {dim('dry-run 模式，什么都没写喵~')}")
     else:
-        done(f"{ok_count}/{len(chosen)} 份清单导出好啦~")
+        done("包快照导出好啦~")
     return 0
 
 

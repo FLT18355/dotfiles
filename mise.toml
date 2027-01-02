@@ -22,7 +22,7 @@ run = '''
 set -euo pipefail
 echo "󰍉 可同步的目标有："
 echo " 󰁔 mise run sync pi-list        生成 pi 扩展清单 → doc/pi-extensions.md"
-echo " 󰁔 mise run sync get-packages   导出包清单 [pacman|bun]"
+echo " 󰁔 mise run sync get-packages   用 luna snapshot 导出包清单 [管理器…]"
 echo " 󰁔 mise run sync pi-sync        同步 pi 配置 [-n 预览]"
 echo " 󰁔 mise run sync ocjson         同步 opencode 配置（去密，单向）[-n 预览]"
 echo " 󰁔 mise run sync crush          同步 crush 配置 [-n 预览] [--push 反向] [--prune]"
