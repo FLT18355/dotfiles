@@ -4,7 +4,12 @@
  * 已和 kitty-header 融为一体：一张 header 同时画出
  * ① kitty 图片 logo（配置读 ~/.pi/agent/kitty-header.json）
  * ② 渐变欢迎横幅 + 问候语 + 今日小句子
- * ③ 紫色信息小卡片（extensions / skills / ctx / cwd / git / model…）
+ * ③ 左右两个紫色信息框（宽终端并排，窄终端退回单栏）：
+ *    左框 = extensions / skills / ctx；右框 = cwd / git / model / think /
+ *    session / 启动耗时 / 磁盘 / 运行时长
+ *
+ * kitty-header.json 里可配置：logoPath / cols / cellAspect / nickname /
+ * phrases（小句子数组，不写就用内置默认）
  *
  * 命令：/kitty-logo <png> [cols] [cellAspect] · /kitty-logo-reload
  * 配套设置：~/.pi/agent/settings.json 里要有 "quietStartup": "header"，
@@ -80,6 +85,7 @@ interface LogoConfig {
 	cols: number;
 	cellAspect: number;
 	nickname?: string;
+	phrases?: string[];
 }
 
 const DEFAULT_LOGO: LogoConfig = {
@@ -448,7 +454,7 @@ function dateLabel(d: Date): string {
 	return `${d.getMonth() + 1}月${d.getDate()}日 周${week}`;
 }
 
-const PHRASES = [
+const DEFAULT_PHRASES = [
 	"今天也要闪闪发光喵~",
 	"要不要先来一杯热牛奶？",
 	"尾巴已经摇起来了喵~",
@@ -461,10 +467,50 @@ const PHRASES = [
 	"愿今天没有 bug，也没有打雷喵~",
 ];
 
+/** 小句子：kitty-header.json 的 phrases 优先，没配就用内置的喵~ */
+function currentPhrases(): string[] {
+	refreshLogo();
+	const list = logoCfg.phrases;
+	if (Array.isArray(list) && list.length > 0) {
+		const cleaned = list.filter((p) => typeof p === "string" && p.trim());
+		if (cleaned.length > 0) return cleaned;
+	}
+	return DEFAULT_PHRASES;
+}
+
 /** 同一天固定同一句，不每帧乱跳喵~ */
 function phraseFor(d: Date): string {
+	const list = currentPhrases();
 	const seed = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
-	return PHRASES[seed % PHRASES.length];
+	return list[seed % list.length];
+}
+
+/** 启动耗时：第一次渲染时冻结，之后每帧都一样喵~ */
+let bootMs: number | undefined;
+function startupMs(): number {
+	if (bootMs === undefined) bootMs = Math.round(process.uptime() * 1000);
+	return bootMs;
+}
+
+function diskFree(): string | undefined {
+	try {
+		const st = (fs as any).statfsSync(HOME) as { bsize: number; blocks: number; bavail: number };
+		const free = (st.bavail * st.bsize) / 1024 ** 3;
+		const total = (st.blocks * st.bsize) / 1024 ** 3;
+		return `${free.toFixed(1)} / ${total.toFixed(0)} GB`;
+	} catch {
+		return undefined;
+	}
+}
+
+function uptimeLabel(): string {
+	const s = Math.floor(os.uptime());
+	const d = Math.floor(s / 86400);
+	const h = Math.floor((s % 86400) / 3600);
+	const m = Math.floor((s % 3600) / 60);
+	if (d > 0) return `${d}天 ${h}小时`;
+	if (h > 0) return `${h}小时 ${m}分`;
+	return `${m}分钟`;
 }
 
 /** 往上找 .git/HEAD，读分支名（不 spawn git，快喵~） */
@@ -554,29 +600,61 @@ class StartupCard {
 		private env: EnvInfo,
 	) {}
 
-	private row(
-		labelPlain: string,
-		labelColored: string,
-		value: string,
-		inner: number,
-		indent: string,
-		border: (s: string) => string,
-	): string {
+	/** 一行内宽 inner 的 env 行喵~ */
+	private rowInner(labelPlain: string, labelColored: string, value: string, inner: number): string {
 		const labelCol = 9;
 		const gap = Math.max(1, labelCol - dw(labelPlain));
 		const prefixPlain = labelPlain + " ".repeat(gap);
-		const prefixColored = labelColored + " ".repeat(gap);
-		const valueW = Math.max(8, inner - dw(prefixPlain));
+		const valueW = Math.max(6, inner - dw(prefixPlain));
 		const v = truncate(value, valueW);
 		const fill = Math.max(0, inner - dw(prefixPlain) - dw(v));
-		return (
-			indent +
-			border("│ ") +
-			prefixColored +
-			this.theme.fg("muted", v) +
-			" ".repeat(fill) +
-			border(" │")
-		);
+		return labelColored + " ".repeat(gap) + this.theme.fg("muted", v) + " ".repeat(fill);
+	}
+
+	/** section 渲染成若干行（每行恰好 inner 宽）喵~ */
+	private sectionInner(section: { icon: string; name: string; items: string[] }, inner: number): string[] {
+		const t = this.theme;
+		const labelPlain = `${section.icon} ${section.name}`;
+		const labelCol = 9;
+		const countStr = String(section.items.length).padStart(3);
+		const prefixPlain = `${labelPlain}${" ".repeat(Math.max(0, labelCol - dw(labelPlain)))}${countStr}  `;
+		const namesW = Math.max(12, inner - dw(prefixPlain));
+
+		const { lines, rest } = fitItems(section.items, namesW, 2);
+		if (rest > 0 && lines.length > 0) {
+			const suffix = ` +${rest}`;
+			lines[lines.length - 1] = truncate(lines[lines.length - 1], Math.max(1, namesW - dw(suffix))) + suffix;
+		}
+
+		const coloredPrefix =
+			t.fg("accent", labelPlain) +
+			" ".repeat(Math.max(0, labelCol - dw(labelPlain))) +
+			t.fg("text", countStr) +
+			"  ";
+		const contPrefix = " ".repeat(dw(prefixPlain));
+
+		return lines.map((line, i) => {
+			const plainLen = dw((i === 0 ? prefixPlain : contPrefix) + line);
+			const fill = Math.max(0, inner - plainLen);
+			const body = i === 0 ? coloredPrefix + t.fg("muted", line) : contPrefix + t.fg("muted", line);
+			return body + " ".repeat(fill);
+		});
+	}
+
+	/** 把一个框画出来；body 项是 \x00DIV 时画分隔线喵~ */
+	private box(title: string, body: string[], boxW: number): string[] {
+		const t = this.theme;
+		const border = (s: string) => t.fg("borderAccent", s);
+		const inner = boxW - 4;
+		const dashes = Math.max(0, boxW - 5 - dw(title));
+		const out: string[] = [];
+		out.push(border("╭─ ") + t.fg("accent", title) + border(` ${"─".repeat(dashes)}╮`));
+		for (const b of body) {
+			if (b === "\x00DIV") out.push(border(`├${"─".repeat(boxW - 2)}┤`));
+			else out.push(border("│ ") + b + border(" │"));
+		}
+		out.push(border(`╰${"─".repeat(boxW - 2)}╯`));
+		return out;
 	}
 
 	render(width: number): string[] {
@@ -609,6 +687,10 @@ class StartupCard {
 		if (this.env.model) envRows.push({ icon: "󰚩", name: "model", value: this.env.model });
 		if (this.env.thinking) envRows.push({ icon: "󰔚", name: "think", value: this.env.thinking });
 		if (this.env.session) envRows.push({ icon: "󰆍", name: "session", value: this.env.session });
+		envRows.push({ icon: "󱎫", name: "启动", value: `${startupMs()} ms` });
+		const disk = diskFree();
+		if (disk) envRows.push({ icon: "󰋊", name: "磁盘", value: disk });
+		envRows.push({ icon: "󰔛", name: "运行", value: uptimeLabel() });
 
 		if (sections.length === 0 && envRows.length === 0) {
 			// 卡片空空的就只画小句子喵~
@@ -617,58 +699,38 @@ class StartupCard {
 			return out;
 		}
 
-		const boxW = Math.max(34, Math.min(width - 4, 78));
-		const pad = Math.max(0, Math.floor((width - boxW) / 2));
-		const indent = " ".repeat(pad);
-		const inner = boxW - 4; // "│ " + 内容 + " │"
+		const gap = 2;
+		const split = width >= 80 && sections.length > 0 && envRows.length > 0;
 
-		const border = (s: string) => t.fg("borderAccent", s);
-
-		// 顶边：╭─ ✦ 启动 ──────╮
-		const title = "✦ 启动";
-		const dashes = Math.max(0, boxW - 5 - dw(title));
-		out.push(
-			indent + border("╭─ ") + t.fg("accent", title) + border(` ${"─".repeat(dashes)}╮`),
-		);
-
-		for (const section of sections) {
-			const labelPlain = `${section.icon} ${section.name}`;
-			const labelCol = 9;
-			const countStr = String(section.items.length).padStart(3);
-			const prefixPlain = `${labelPlain}${" ".repeat(Math.max(0, labelCol - dw(labelPlain)))}${countStr}  `;
-			const namesW = Math.max(12, inner - dw(prefixPlain));
-
-			const { lines, rest } = fitItems(section.items, namesW, 2);
-			if (rest > 0 && lines.length > 0) {
-				const suffix = ` +${rest}`;
-				lines[lines.length - 1] = truncate(lines[lines.length - 1], Math.max(1, namesW - dw(suffix))) + suffix;
+		if (split) {
+			// 左右两个框喵~
+			const boxW = Math.max(34, Math.min(Math.floor((width - gap) / 2), 78));
+			const indent = " ".repeat(Math.max(0, Math.floor((width - (boxW * 2 + gap)) / 2)));
+			const inner = boxW - 4;
+			const leftBody = sections.flatMap((s) => this.sectionInner(s, inner));
+			const rightBody = envRows.map((e) =>
+				this.rowInner(`${e.icon} ${e.name}`, t.fg("accent", `${e.icon} ${e.name}`), e.value, inner),
+			);
+			const left = this.box("✦ 启动", leftBody, boxW);
+			const right = this.box("✦ 环境", rightBody, boxW);
+			const blank = " ".repeat(boxW);
+			const h = Math.max(left.length, right.length);
+			for (let i = 0; i < h; i++) {
+				out.push(indent + (left[i] ?? blank) + " ".repeat(gap) + (right[i] ?? blank));
 			}
-
-			const coloredPrefix =
-				t.fg("accent", labelPlain) +
-				" ".repeat(Math.max(0, labelCol - dw(labelPlain))) +
-				t.fg("text", countStr) +
-				"  ";
-			const contPrefix = " ".repeat(dw(prefixPlain));
-
-			lines.forEach((line, i) => {
-				const plainLen = dw((i === 0 ? prefixPlain : contPrefix) + line);
-				const fill = Math.max(0, inner - plainLen);
-				const body = i === 0 ? coloredPrefix + t.fg("muted", line) : contPrefix + t.fg("muted", line);
-				out.push(indent + border("│ ") + body + " ".repeat(fill) + border(" │"));
-			});
+		} else {
+			// 单栏（窄终端回退）
+			const boxW = Math.max(34, Math.min(width - 4, 78));
+			const indent = " ".repeat(Math.max(0, Math.floor((width - boxW) / 2)));
+			const inner = boxW - 4;
+			const body: string[] = [];
+			for (const s of sections) body.push(...this.sectionInner(s, inner));
+			if (sections.length > 0 && envRows.length > 0) body.push("\x00DIV");
+			for (const e of envRows) {
+				body.push(this.rowInner(`${e.icon} ${e.name}`, t.fg("accent", `${e.icon} ${e.name}`), e.value, inner));
+			}
+			out.push(...this.box("✦ 启动", body, boxW).map((l) => indent + l));
 		}
-
-		if (sections.length > 0 && envRows.length > 0) {
-			out.push(indent + border(`├${"─".repeat(boxW - 2)}┤`));
-		}
-
-		for (const env of envRows) {
-			const labelPlain = `${env.icon} ${env.name}`;
-			out.push(this.row(labelPlain, t.fg("accent", labelPlain), env.value, inner, indent, border));
-		}
-
-		out.push(indent + border(`╰${"─".repeat(boxW - 2)}╯`));
 
 		// 4) 今天的小句子喵~
 		const phrase = `~ ${phraseFor(now)} ~`;
