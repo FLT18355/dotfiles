@@ -52,8 +52,8 @@ return {
         }
       end
 
-      -- 状态栏底色（比胶囊浅一档）和胶囊底色
-      local BAR = "surface1"
+      -- 状态栏底色用 mantle（和原来 lualine 一样深），胶囊用 surface0
+      local BAR = "mantle"
       local PILL = "surface0"
 
       -- ── 通用 ───────────────────────────────────────────────
