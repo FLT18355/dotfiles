@@ -56,12 +56,7 @@
           "background": "p:pink",
           "template": " 󰉋 {{ .Path }} ",
           "options": {
-            "style": "agnoster_short",
-            "max_depth": 3,
-            "folder_icon": "…",
-            "mapped_locations": {
-              "~/Daily/projects": "…"
-            }
+            "style": "folder"
           }
         },
         {
@@ -80,7 +75,7 @@
           "style": "powerline",
           "powerline_symbol": "",
           "foreground": "p:crust",
-          "background": "p:peach",
+          "background": "p:mauve",
           "template": " {{ if .Version }}󰏖 v{{ .Version }}{{ end }}{{ if .Name }} {{ .Name }}{{ end }} "
         },
         {
@@ -179,7 +174,7 @@
           "style": "powerline",
           "powerline_symbol": "",
           "foreground": "p:crust",
-          "background": "p:teal",
+          "background": "p:flamingo",
           "template": " 󰆍 {{ .Name }} "
         },
         {
