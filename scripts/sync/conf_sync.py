@@ -15,7 +15,7 @@
   dust      ~/.config/dust                → config/dust         (只同步 config.toml)
   nvim      ~/.config/nvim                → config/nvim         (lazy-lock / 备份 / .git 等不进仓库)
   ocjson    ~/.config/opencode/{opencode,cli}.json → config/opencode/  (opencode.json 去密单向，cli.json 双向)
-  copilot   ~/.copilot/copilot-instructions.md → config/copilot/  (只同步个人指令)
+  copilot   ~/.copilot                    → config/copilot       (白名单，providers 密钥 / config.json 不同步)
 
 默认方向是「收进仓库」，换机器部署用 --push 反向喵~
 
@@ -417,10 +417,16 @@ TARGETS: dict[str, tuple[str, list[Job]]] = {
         _job("", HOME / ".config" / "opencode" / "cli.json",
              REPO / "config" / "opencode" / "cli.json"),
     ]),
-    # ── copilot：只同步个人指令喵~
+    # ── copilot：白名单，providers.json 带密钥 / config.json、permissions-config.json 是单机状态不进仓库喵~
     "copilot": ("copilot 配置", [
-        _job("", HOME / ".copilot" / "copilot-instructions.md",
-             REPO / "config" / "copilot" / "copilot-instructions.md"),
+        _job("", HOME / ".copilot", REPO / "config" / "copilot",
+             files=("copilot-instructions.md", "settings.json",
+                    "mcp-config.json"),
+             dirs=("hooks", "agents", "skills", "instructions"),
+             deny_names=frozenset({"providers.json", "config.json",
+                                   ".DS_Store"}),
+             deny_dirs=frozenset({"__pycache__"}),
+             deny_globs=("*.lock", "*.bak", "*.bak.*", "*.swp")),
     ]),
 }
 

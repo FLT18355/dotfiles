@@ -1,0 +1,8 @@
+{
+  "model": "magpie/agnes/agnes-3.0-flash",
+  "theme": "default",
+  "enabledPlugins": {},
+  "footer": {
+    "showContextWindow": true
+  }
+}

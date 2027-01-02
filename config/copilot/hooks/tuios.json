@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "hooks": {
+    "SessionStart": [
+      {
+        "bash": "tuios agent-hook copilot --integration 2",
+        "powershell": "tuios agent-hook copilot --integration 2",
+        "timeoutSec": 5,
+        "type": "command"
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "bash": "tuios agent-hook copilot --integration 2",
+        "powershell": "tuios agent-hook copilot --integration 2",
+        "timeoutSec": 5,
+        "type": "command"
+      }
+    ],
+    "PreToolUse": [
+      {
+        "bash": "tuios agent-hook copilot --integration 2",
+        "powershell": "tuios agent-hook copilot --integration 2",
+        "timeoutSec": 5,
+        "type": "command"
+      }
+    ],
+    "PostToolUse": [
+      {
+        "bash": "tuios agent-hook copilot --integration 2",
+        "powershell": "tuios agent-hook copilot --integration 2",
+        "timeoutSec": 5,
+        "type": "command"
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "bash": "tuios agent-hook copilot --integration 2",
+        "powershell": "tuios agent-hook copilot --integration 2",
+        "timeoutSec": 5,
+        "type": "command"
+      }
+    ],
+    "notification": [
+      {
+        "bash": "tuios agent-hook copilot --integration 2",
+        "powershell": "tuios agent-hook copilot --integration 2",
+        "timeoutSec": 5,
+        "type": "command"
+      }
+    ],
+    "Stop": [
+      {
+        "bash": "tuios agent-hook copilot --integration 2",
+        "powershell": "tuios agent-hook copilot --integration 2",
+        "timeoutSec": 5,
+        "type": "command"
+      }
+    ],
+    "ErrorOccurred": [
+      {
+        "bash": "tuios agent-hook copilot --integration 2",
+        "powershell": "tuios agent-hook copilot --integration 2",
+        "timeoutSec": 5,
+        "type": "command"
+      }
+    ],
+    "SessionEnd": [
+      {
+        "bash": "tuios agent-hook copilot --integration 2",
+        "powershell": "tuios agent-hook copilot --integration 2",
+        "timeoutSec": 5,
+        "type": "command"
+      }
+    ]
+  }
+}
