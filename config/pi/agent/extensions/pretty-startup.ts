@@ -25,23 +25,29 @@ const KITTY_CFG = path.join(AGENT_DIR, "kitty-header.json");
 //  宽度计算（CJK 双宽）喵~
 // ══════════════════════════════════════════════════════════
 
+const widthCache = new Map<string, number>();
+
 function charWidth(ch: string): number {
+	const cached = widthCache.get(ch);
+	if (cached !== undefined) return cached;
 	const cp = ch.codePointAt(0) ?? 0;
-	if (cp < 0x1100) return 1;
+	let w = 1;
 	if (
-		cp <= 0x115f ||
-		(cp >= 0x2e80 && cp <= 0xa4cf) ||
-		(cp >= 0xac00 && cp <= 0xd7a3) ||
-		(cp >= 0xf900 && cp <= 0xfaff) ||
-		(cp >= 0xfe30 && cp <= 0xfe6f) ||
-		(cp >= 0xff00 && cp <= 0xff60) ||
-		(cp >= 0xffe0 && cp <= 0xffe6) ||
-		(cp >= 0x1f300 && cp <= 0x1faff) ||
-		(cp >= 0x20000 && cp <= 0x3fffd)
+		cp >= 0x1100 &&
+		(cp <= 0x115f ||
+			(cp >= 0x2e80 && cp <= 0xa4cf) ||
+			(cp >= 0xac00 && cp <= 0xd7a3) ||
+			(cp >= 0xf900 && cp <= 0xfaff) ||
+			(cp >= 0xfe30 && cp <= 0xfe6f) ||
+			(cp >= 0xff00 && cp <= 0xff60) ||
+			(cp >= 0xffe0 && cp <= 0xffe6) ||
+			(cp >= 0x1f300 && cp <= 0x1faff) ||
+			(cp >= 0x20000 && cp <= 0x3fffd))
 	) {
-		return 2;
+		w = 2;
 	}
-	return 1;
+	widthCache.set(ch, w);
+	return w;
 }
 
 function dw(s: string): number {
@@ -54,9 +60,13 @@ function truncate(s: string, width: number): string {
 	if (width <= 0) return "";
 	if (dw(s) <= width) return s;
 	let out = "";
+	let w = 0;
+	const limit = width - 1;
 	for (const ch of s) {
-		if (dw(out + ch) > width - 1) break;
+		const cw = charWidth(ch);
+		if (w + cw > limit) break;
 		out += ch;
+		w += cw;
 	}
 	return `${out}…`;
 }
@@ -102,8 +112,14 @@ function pngSize(buf: Buffer): { width: number; height: number } {
 	return { width: 1, height: 1 };
 }
 
-/** 按 mtime 缓存：/kitty-logo 改了配置也能立刻跟上喵~ */
-function refreshLogo() {
+/** 按 mtime 缓存：/kitty-logo 改了配置也能立刻跟上喵~
+ *  节流：每帧都 statSync 太浪费，1 秒内只查一次；invalidateLogo() 会重置喵~ */
+let lastStat = 0;
+
+function refreshLogo(force = false) {
+	const now = Date.now();
+	if (!force && now - lastStat < 1000) return;
+	lastStat = now;
 	let stamp = "-";
 	try {
 		stamp = String(fs.statSync(KITTY_CFG).mtimeMs);
@@ -386,7 +402,10 @@ function mixHex(a: string, b: string, t: number): string {
 }
 
 /** 按字符位置在色标间插值，做出淡淡的虹光感喵~ */
+let gradientCache = { text: "", theme: null as any, out: "" };
+
 function gradient(text: string, theme: any, stops = GRADIENT_STOPS): string {
+	if (gradientCache.text === text && gradientCache.theme === theme) return gradientCache.out;
 	const chars = [...text];
 	const n = chars.length;
 	if (n === 0) return "";
@@ -401,6 +420,7 @@ function gradient(text: string, theme: any, stops = GRADIENT_STOPS): string {
 			out += ch;
 		}
 	});
+	gradientCache = { text, theme, out };
 	return out;
 }
 
@@ -410,12 +430,8 @@ function gradient(text: string, theme: any, stops = GRADIENT_STOPS): string {
 
 /** 用户名：kitty-header.json 的 nickname 优先，其次 $USER / 系统登录名喵~ */
 function nickname(): string {
-	try {
-		const cfg = JSON.parse(fs.readFileSync(KITTY_CFG, "utf8")) as { nickname?: unknown };
-		if (typeof cfg.nickname === "string" && cfg.nickname.trim()) return cfg.nickname.trim();
-	} catch {
-		// 没配置就用环境里的名字喵~
-	}
+	refreshLogo();
+	if (typeof logoCfg.nickname === "string" && logoCfg.nickname.trim()) return logoCfg.nickname.trim();
 	return (process.env.USER || os.userInfo().username || "主人").trim();
 }
 
@@ -509,6 +525,27 @@ interface EnvInfo {
 	session?: string;
 }
 
+// 整卡渲染缓存：header 每帧重绘都重算一遍太浪费，按 width + 分钟缓存喵~
+let cardCacheTheme: any = null;
+let cardCacheKey = "";
+let cardCacheLines: string[] = [];
+
+function renderCard(
+	theme: any,
+	data: StartupData,
+	cwd: string,
+	env: EnvInfo,
+	width: number,
+): string[] {
+	const key = `${width}|${Math.floor(Date.now() / 60000)}`;
+	if (theme === cardCacheTheme && key === cardCacheKey) return cardCacheLines;
+	const lines = new StartupCard(theme, data, cwd, env).render(width);
+	cardCacheTheme = theme;
+	cardCacheKey = key;
+	cardCacheLines = lines;
+	return lines;
+}
+
 class StartupCard {
 	constructor(
 		private theme: any,
@@ -516,8 +553,6 @@ class StartupCard {
 		private cwd: string,
 		private env: EnvInfo,
 	) {}
-
-	invalidate() {}
 
 	private row(
 		labelPlain: string,
@@ -652,6 +687,8 @@ function invalidateLogo() {
 	logoStamp = "";
 	logoCacheKey = "";
 	logoCacheLines = [];
+	lastStat = 0;
+	cardCacheKey = "";
 }
 
 /** 只画 logo 的 header（quietStartup: true 时用，跟老 kitty-header 一样喵~） */
@@ -684,7 +721,7 @@ export default function (pi: ExtensionAPI) {
 			if (parts[2]) logoCfg.cellAspect = Number(parts[2]) || logoCfg.cellAspect;
 			saveLogoCfg(logoCfg);
 			invalidateLogo();
-			refreshLogo();
+			refreshLogo(true);
 			apply?.(ctx);
 			if (logoPng) {
 				ctx.ui.notify(`Logo loaded: ${logoCfg.logoPath} (${logoW}x${logoH}px)`, "info");
@@ -698,7 +735,7 @@ export default function (pi: ExtensionAPI) {
 		description: "重新加载 Kitty header 配置与 logo 并刷新显示",
 		handler: async (_args, ctx) => {
 			invalidateLogo();
-			refreshLogo();
+			refreshLogo(true);
 			apply?.(ctx);
 			if (logoPng) {
 				ctx.ui.notify(
@@ -744,12 +781,11 @@ export default function (pi: ExtensionAPI) {
 			}
 			c.ui.setHeader((_tui: any, theme: any) => ({
 				render(width: number): string[] {
-					return [
-						...logoLines(width),
-						...new StartupCard(theme, data, cwd, env).render(width),
-					];
+					return [...logoLines(width), ...renderCard(theme, data, cwd, env, width)];
 				},
-				invalidate() {},
+				invalidate() {
+					cardCacheKey = "";
+				},
 			}));
 		};
 
