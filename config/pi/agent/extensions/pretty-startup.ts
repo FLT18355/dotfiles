@@ -1,10 +1,12 @@
 /**
  * pretty-startup — 启动页美化喵~ ✦
  *
- * 把启动页的 [Extensions] / [Skills] / [Context] 压成一张紫色小卡片，
- * 紧跟 kitty logo 下面；上面再贴一条渐变欢迎横幅 + 问候语 + 今天的小句子喵~
- * logo 完全不动（沿用 kitty-header 的配置 + 同样的 kitty 图像协议）。
+ * 已和 kitty-header 融为一体：一张 header 同时画出
+ * ① kitty 图片 logo（配置读 ~/.pi/agent/kitty-header.json）
+ * ② 渐变欢迎横幅 + 问候语 + 今日小句子
+ * ③ 紫色信息小卡片（extensions / skills / ctx / cwd / git / model…）
  *
+ * 命令：/kitty-logo <png> [cols] [cellAspect] · /kitty-logo-reload
  * 配套设置：~/.pi/agent/settings.json 里要有 "quietStartup": "header"，
  * 不然 pi 内置的那三节还会照旧画一遍喵~
  */
@@ -67,6 +69,7 @@ interface LogoConfig {
 	logoPath: string;
 	cols: number;
 	cellAspect: number;
+	nickname?: string;
 }
 
 const DEFAULT_LOGO: LogoConfig = {
@@ -74,6 +77,15 @@ const DEFAULT_LOGO: LogoConfig = {
 	cols: 42,
 	cellAspect: 0.48,
 };
+
+function saveLogoCfg(cfg: LogoConfig) {
+	try {
+		fs.mkdirSync(path.dirname(KITTY_CFG), { recursive: true });
+		fs.writeFileSync(KITTY_CFG, JSON.stringify(cfg, null, 2));
+	} catch {
+		// 写不进去就算了喵~
+	}
+}
 
 let logoCfg: LogoConfig = DEFAULT_LOGO;
 let logoStamp = "";
@@ -632,28 +644,81 @@ class StartupCard {
 }
 
 // ══════════════════════════════════════════════════════════
-//  插件入口喵~
+//  插件入口喵~（header 的安装 / 命令 / 启动喵~）
 // ══════════════════════════════════════════════════════════
 
+/** 强制下次渲染重读 logo（配置刚改过，mtime 可能还没变喵~） */
+function invalidateLogo() {
+	logoStamp = "";
+	logoCacheKey = "";
+	logoCacheLines = [];
+}
+
+/** 只画 logo 的 header（quietStartup: true 时用，跟老 kitty-header 一样喵~） */
+function logoHeader(theme: any) {
+	return {
+		render(width: number): string[] {
+			const lines = logoLines(width);
+			return lines.length > 0 ? lines : [" ".repeat(width)];
+		},
+		invalidate() {
+			logoCacheKey = "";
+			logoCacheLines = [];
+		},
+	};
+}
+
 export default function (pi: ExtensionAPI) {
-	// 供 kitty-header 重新加载时叫我们重画，别把 header 抢回去喵~
-	let reapply: (() => void) | null = null;
-	pi.events.on("kitty-header:reload", (data: unknown) => {
-		if (!reapply) return;
-		const claim = data as { claimed?: boolean } | undefined;
-		if (claim) claim.claimed = true;
-		reapply();
+	let apply: ((ctx: ExtensionContext) => void) | null = null;
+
+	pi.registerCommand("kitty-logo", {
+		description: "Set Kitty header logo: /kitty-logo <png-path> [cols=42] [cellAspect=0.48]",
+		handler: async (args, ctx) => {
+			const parts = (args ?? "").trim().split(/\s+/).filter(Boolean);
+			if (!parts[0]) {
+				ctx.ui.notify("用法: /kitty-logo /path/to/logo.png [列数=42] [字符宽高比=0.48]", "info");
+				return;
+			}
+			logoCfg = { ...logoCfg, logoPath: parts[0].replace(/^~(?=$|[\\/])/, HOME) };
+			if (parts[1]) logoCfg.cols = Number(parts[1]) || logoCfg.cols;
+			if (parts[2]) logoCfg.cellAspect = Number(parts[2]) || logoCfg.cellAspect;
+			saveLogoCfg(logoCfg);
+			invalidateLogo();
+			refreshLogo();
+			apply?.(ctx);
+			if (logoPng) {
+				ctx.ui.notify(`Logo loaded: ${logoCfg.logoPath} (${logoW}x${logoH}px)`, "info");
+			} else {
+				ctx.ui.notify(`Logo 不存在: ${logoCfg.logoPath}`, "error");
+			}
+		},
+	});
+
+	pi.registerCommand("kitty-logo-reload", {
+		description: "重新加载 Kitty header 配置与 logo 并刷新显示",
+		handler: async (_args, ctx) => {
+			invalidateLogo();
+			refreshLogo();
+			apply?.(ctx);
+			if (logoPng) {
+				ctx.ui.notify(
+					`Kitty header 已重新加载: ${logoCfg.logoPath} (${logoW}x${logoH}px, cols=${logoCfg.cols})`,
+					"info",
+				);
+			} else {
+				ctx.ui.notify(`Logo 不存在: ${logoCfg.logoPath}`, "error");
+			}
+		},
 	});
 
 	pi.on("session_start", async (_event, ctx) => {
-		// 用户要完全静默（quietStartup: true）就不打扰喵~
+		// 用户要完全静默（quietStartup: true）就只留 logo，不打扰喵~
 		let quietStartup: unknown = false;
 		try {
 			quietStartup = (pi.getSettings() as { quietStartup?: unknown })?.quietStartup ?? false;
 		} catch {
 			quietStartup = false;
 		}
-		if (quietStartup === true) return;
 
 		const data = collectData(ctx, pi);
 		const cwd = ctx.cwd ?? process.cwd();
@@ -672,8 +737,12 @@ export default function (pi: ExtensionAPI) {
 			})(),
 		};
 
-		const apply = () => {
-			ctx.ui.setHeader((_tui: any, theme: any) => ({
+		apply = (c: ExtensionContext) => {
+			if (quietStartup === true) {
+				c.ui.setHeader((_tui: any, theme: any) => logoHeader(theme));
+				return;
+			}
+			c.ui.setHeader((_tui: any, theme: any) => ({
 				render(width: number): string[] {
 					return [
 						...logoLines(width),
@@ -684,12 +753,9 @@ export default function (pi: ExtensionAPI) {
 			}));
 		};
 
-		apply();
-		// kitty-header 的 session_start 可能比我们晚跑，下一拍再抢回来喵~
-		setTimeout(apply, 0);
-		reapply = apply;
+		apply(ctx);
 
-		if (quietStartup !== "header") {
+		if (quietStartup !== true && quietStartup !== "header") {
 			ctx.ui.notify('pretty-startup: 建议在 settings.json 里设 "quietStartup": "header"，隐藏内置三节喵~', "info");
 		}
 	});
